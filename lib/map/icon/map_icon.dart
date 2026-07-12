@@ -1,18 +1,13 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:sportm8s/core/enums/enums_container.dart';
 import 'package:sportm8s/core/extensions/string_extensions.dart';
-import 'package:sportm8s/core/logger/logger_config.dart';
 import 'package:sportm8s/core/utility/event_utility.dart';
 import 'package:sportm8s/core/utility/sport_utility.dart';
 import 'package:sportm8s/map/map_side_view_controller.dart';
 import 'package:sportm8s/map/models/map_event_data.dart';
 import 'package:sportm8s/map/icon/marker_info_row.dart';
 import 'package:sportm8s/map/models/map_marker_rect.dart';
-import 'package:sportm8s/map/models/map_sport_event_marker.dart';
 
-import '../../core/utility/random_utility.dart';
 import 'map_icon_controller.dart';
 
 class MapIcon extends StatefulWidget{
@@ -88,91 +83,6 @@ class _MapIcon extends State<MapIcon>{
     WidgetsBinding.instance.addPostFrameCallback((_) => measurePanel());
   }
 
-  Widget _getMarkerChild_SportEvent(double Function() getZoomMultiplier){
-    double sportIconSize = 60 * getZoomMultiplier();
-    MapEventData? mapEventData = widget.mapEventData;
-    Image sportEventAssetImage = SportEventUtils.getTransparentIconBasedOnSportEventType(mapEventData!.sportEventType , sportIconSize , sportIconSize);
-    return GestureDetector(
-      child:
-      Column(
-        mainAxisSize: MainAxisSize.min,          // <- important
-        children: [
-          SizedBox(width: 60 * getZoomMultiplier() , height:  60 * getZoomMultiplier() , child: sportEventAssetImage),
-          ClipRRect(
-              borderRadius: BorderRadius.circular(10 * getZoomMultiplier()),
-              child: Container(
-                padding: EdgeInsets.all(4 * getZoomMultiplier()),
-                constraints: BoxConstraints(
-                    minWidth: 120,
-                    maxWidth: 160,
-                    minHeight: 200,
-                    maxHeight: 360,),
-                decoration: BoxDecoration(color: SportEventUtils.getSportEventBackgroundColor(type: mapEventData!.sportEventType),
-                    borderRadius: BorderRadius.circular(
-                        8 * getZoomMultiplier()),
-                    border: Border.all(
-                        color: SportEventUtils.getSportEventColor(mapEventData!.sportEventType), width: 8 * getZoomMultiplier())),
-                //child: Flexible(
-                  child: Column(
-                      mainAxisSize: MainAxisSize.min,          // <- important
-                      children: [
-                        RichText(
-                            text: TextSpan(
-                                style: TextStyle(fontSize: 20 * getZoomMultiplier() , color: Colors.black),
-                                children: [
-                                  WidgetSpan(
-                                      alignment: PlaceholderAlignment.middle,
-                                      child: EventUtility.GetEventIconBasedOnEventParam(EventParamType.EventName ,18 , 18)),
-                                  TextSpan(
-                                      text: mapEventData!.eventName
-                                  ),
-                                ]
-                            )),
-                        RichText(
-                            text: TextSpan(
-                                style: TextStyle(fontSize: 20 * getZoomMultiplier() , color: Colors.black),
-                                children: [
-                                  WidgetSpan(
-                                      alignment: PlaceholderAlignment.middle,
-                                      child: EventUtility.GetEventIconBasedOnEventParam(EventParamType.EventDescription ,18 , 18)),
-                                  TextSpan(
-                                      text: mapEventData!.eventDescription
-                                  ),
-                                ]
-                            )),
-                        RichText(
-                            text: TextSpan(
-                                style: TextStyle(fontSize: 20 * getZoomMultiplier() , color: Colors.black),
-                                children: [
-                                  WidgetSpan(
-                                      alignment: PlaceholderAlignment.middle,
-                                      child: EventUtility.GetEventIconBasedOnEventParam(EventParamType.EventParticipants ,18, 18)),
-                                  TextSpan(
-                                      text: '${mapEventData!.capacity.currentParticipants}/${mapEventData!.capacity.maxParticipants}'
-                                  ),
-                                ]
-                            )),
-                        RichText(
-                            text: TextSpan(
-                              style: TextStyle(fontSize: 20 * getZoomMultiplier() , color: Colors.black),
-                              children: [
-                                WidgetSpan(
-                                    alignment: PlaceholderAlignment.middle,
-                                    child: SportEventUtils.getTransparentIconBasedOnSportEventType(mapEventData!.sportEventType , 18 , 18)),
-                                TextSpan(
-                                    text: SportEventUtils.getSportNameLocalisedBasedOnSportEventType(mapEventData!.sportEventType)
-                                ),
-                              ]
-                        ))
-                      ]),
-                //),
-              )),
-        ],
-      ),
-    );
-  }
-
-
   Widget _getMarkerChild_SportEventV2(double Function() getZoomMultiplier , BuildContext context) {
     final zoom = getZoomMultiplier();
     final double sportIconSize = 60 * zoom;
@@ -246,7 +156,7 @@ class _MapIcon extends State<MapIcon>{
                           18,
                           18,
                         ),
-                        text: mapEventData!.eventName,
+                        text: mapEventData.eventName,
                         maxLines: 1,
                         isTitle: true,
                       ),
@@ -261,7 +171,7 @@ class _MapIcon extends State<MapIcon>{
                           18,
                           18,
                         ),
-                        text: mapEventData!.eventDescription,
+                        text: mapEventData.eventDescription,
                         maxLines: 2, // description can be a bit longer
                       ),
 
@@ -276,7 +186,7 @@ class _MapIcon extends State<MapIcon>{
                           18,
                         ),
                         text:
-                        '${mapEventData!.capacity.currentParticipants}/${mapEventData!.capacity.maxParticipants}',
+                        '${mapEventData.capacity.currentParticipants}/${mapEventData.capacity.maxParticipants}',
                         maxLines: 1,
                       ),
 
@@ -304,7 +214,7 @@ class _MapIcon extends State<MapIcon>{
                             18,
                             18
                         ),
-                        text: mapEventData!.eventStartDate.toDate(),
+                        text: mapEventData.eventStartDate.toDate(),
                         maxLines: 1,
                       ),
 
@@ -317,7 +227,7 @@ class _MapIcon extends State<MapIcon>{
                             18,
                             18
                         ),
-                        text: mapEventData!.eventDuration.to24h(),
+                        text: mapEventData.eventDuration.to24h(),
                         maxLines: 1,
                       ),
                     ],
@@ -354,25 +264,4 @@ class _MapIcon extends State<MapIcon>{
   }
 
 
-  Widget _getMarkerChild_Test(double Function() getZoomMultiplier){
-    String randomString = RandomUtility.randomString(10, 30);
-    return GestureDetector(
-      //onTap: () => LoggerConfig.logger.log(level: Level.debug , message: "On GestureDetector Tapped");
-      onTap: () => log.d("Gesture Detector tapped"),
-      child:
-      Column(
-        children: [
-          Icon(Icons.location_on, size: 40 * getZoomMultiplier(), color: Colors.red),
-          ClipRRect(
-              borderRadius: BorderRadius.circular(25 * getZoomMultiplier()),
-              child: Container(
-                padding: EdgeInsets.all(4 * getZoomMultiplier()),
-                constraints: BoxConstraints(minWidth:  10 * getZoomMultiplier() , maxWidth:  120 * getZoomMultiplier() ,minHeight:  10 * getZoomMultiplier(),maxHeight:  140 * getZoomMultiplier()),
-                child: Text(randomString, style: TextStyle(fontSize: 20 * getZoomMultiplier()) , textAlign: TextAlign.center,),
-                decoration: BoxDecoration(color: Colors.white , borderRadius: BorderRadius.circular(25 * getZoomMultiplier()) , border: Border.all(color: Colors.cyan ,width:  10 * getZoomMultiplier())),
-              )),
-        ],
-      ),
-    );
-  }
 }

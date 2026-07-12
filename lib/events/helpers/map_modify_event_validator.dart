@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:sportm8s/core/logger/logger_config.dart';
@@ -60,7 +59,7 @@ class MapModifyEventValidator{
       controller.maxParticipantsSelected = false;
       return;
     }
-    int? intValue = int.tryParse(fieldValue!);
+    int? intValue = int.tryParse(fieldValue);
     if(intValue == null){
       loggerService.log.e("Could not parse: ${fieldValue} as MaxParticipants number");
       controller.maxParticipantsSelected = false;

@@ -9,7 +9,6 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:sportm8s/core/enums/enums_container.dart';
 import 'package:sportm8s/core/utility/location_name_utility.dart';
-import 'package:vector_map_tiles/vector_map_tiles.dart';
 
 import '../logger/logger_service.dart';
 

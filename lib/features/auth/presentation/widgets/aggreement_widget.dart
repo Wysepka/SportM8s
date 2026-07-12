@@ -27,7 +27,6 @@ class _AggreementWidgetState extends State<AggreementWidget> {
 
   bool _hasScrolledToBottom = false;
   bool _hasClickedCheckbox = false;
-  bool _isCheckboxOn = false;
 
   Widget buildScrollableView_TextComponent() {
     return SingleChildScrollView(
@@ -43,7 +42,7 @@ class _AggreementWidgetState extends State<AggreementWidget> {
         padding: const EdgeInsets.all(12),
         child: Html(
           data: widget.text,
-          style: widget.textHtmlStyles!
+          style: widget.textHtmlStyles
         ),
       )
     );

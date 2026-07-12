@@ -1,8 +1,6 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:logger/logger.dart';
 import 'package:sportm8s/core/enums/enums_container.dart';
 import 'package:sportm8s/core/logger/logger_service.dart';
 import 'package:sportm8s/core/utility/sport_utility.dart';
@@ -19,41 +17,37 @@ class MapSportEventData
   factory MapSportEventData.fromJson(Map<String,dynamic> value , OSMMarkerDataCallbacks markerData){
     MapSportEventData mapSportEventDataParsed;
     
-    LatLng position;
-    if(value['eventPosition']['latitude'] is double && value['eventPosition']['longitude'] is double) {
-      position = LatLng(value['eventPosition']['latitude'] as double,
-          value['eventPosition']['longitude'] as double);
-    }
-    else if(value['eventPosition']['latitude'] is int && value['eventPosition']['longitude'] is int){
-      position = LatLng((value['eventPosition']['latitude'] as int).toDouble(),
-          (value['eventPosition']['longitude'] as int).toDouble());
-    }
-    else{
+    final positionJson = value['eventPosition'];
+    final num? latitude = positionJson is Map ? positionJson['latitude'] as num? : null;
+    final num? longitude = positionJson is Map ? positionJson['longitude'] as num? : null;
+    if(latitude == null || longitude == null){
       throw Exception("Could not parse EventPosition for Event: ${value['eventName']} , ID: ${value['eventID']}");
     }
+    final LatLng position = LatLng(latitude.toDouble(), longitude.toDouble());
 
-    SportEventType sportEventType = SportEventUtils.parseIntToSportEventType(value['sportEventType']);
+    final rawSportType = value['sportEventType'];
+    SportEventType sportEventType = SportEventUtils.parseIntToSportEventType(rawSportType is int ? rawSportType : -1);
 
     final Map<String, Participant> participantsIDs =
     (value['participantsIDs'] as Map<String, dynamic>? ?? {})
         .map(
           (key, val) => MapEntry(
         key,
-        Participant.fromJson(val as Map<String, dynamic>),
+        Participant.fromJson(val is Map<String, dynamic> ? val : null),
       ),
     );
 
     MapEventData eventData = MapEventData(
-        eventName: value['eventName'] as String,
-        eventDescription: value['eventDescription'] as String,
+        eventName: value['eventName'] as String? ?? '',
+        eventDescription: value['eventDescription'] as String? ?? '',
         sportEventType: sportEventType,
         position: position,
-        eventID: value['eventID'],
-        creatorID: value['creatorID'],
+        eventID: value['eventID'] as String? ?? '',
+        creatorID: value['creatorID'] as String? ?? '',
         participantsIDs: participantsIDs,
-        eventStartDate: DateTime.parse(value["eventDateTime"]),
-        eventDuration: parseTimeOfDay(value["eventTime"]),
-        capacity: Capacity.fromJson(value['capacity']),
+        eventStartDate: DateTime.tryParse(value["eventDateTime"] as String? ?? '') ?? DateTime.now(),
+        eventDuration: parseTimeOfDay(value["eventTime"] as String?),
+        capacity: Capacity.fromJson(value['capacity'] as Map<String, dynamic>?),
     );
 
     Marker marker = Marker(point: position, child: markerData.mapIconEvent(eventData) , width: 160, height: 360 , alignment: Alignment.bottomCenter);
@@ -72,10 +66,10 @@ class MapSportEventData
     this.eventData.update(mapEventData.eventData , loggerService);
   }
 
-  static TimeOfDay parseTimeOfDay(String timeString) {
-    final parts = timeString.split(':');
-    final hour = int.parse(parts[0]);
-    final minute = int.parse(parts[1]);
-    return TimeOfDay(hour: hour, minute: minute);
+  static TimeOfDay parseTimeOfDay(String? timeString) {
+    final parts = (timeString ?? '').split(':');
+    final hour = parts.isNotEmpty ? (int.tryParse(parts[0]) ?? 0) : 0;
+    final minute = parts.length > 1 ? (int.tryParse(parts[1]) ?? 0) : 0;
+    return TimeOfDay(hour: hour.clamp(0, 23), minute: minute.clamp(0, 59));
   }
 }

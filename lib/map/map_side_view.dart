@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -8,8 +7,6 @@ import 'package:sportm8s/core/logger/logger_service.dart';
 import 'package:sportm8s/core/utility/event_utility.dart';
 import 'package:sportm8s/core/utility/location_utility.dart';
 import 'package:sportm8s/dto/api_result.dart';
-import 'package:sportm8s/events/map_edit_event.dart';
-import 'package:sportm8s/events/map_join_event.dart';
 import 'package:sportm8s/map/containers/map_callbacks_container.dart';
 import 'package:sportm8s/map/icon/map_icon.dart';
 import 'package:sportm8s/map/icon/map_icon_controller.dart';
@@ -181,7 +178,6 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
   }
 
   Widget getMapWidget(LatLng initialPosition , Style mapStyle) {
-    final l10n = AppLocalizations.of(context);
       return Stack(
           children: [
             FlutterMap(
@@ -396,6 +392,7 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
       _eventRequestType = EventServiceRequestType.LoadingEventScreen;
     });
     final isEventCreatorResult = await widget.sportEventEngine.sportService.getIsCurrentUserEventCreator(mapEventData.eventID);
+    if(!mounted) return;
     setState(() {
       _eventRequestType = EventServiceRequestType.Idle;
     });

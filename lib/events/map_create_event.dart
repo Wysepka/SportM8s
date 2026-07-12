@@ -1,9 +1,6 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:sportm8s/core/containers/localised_key_value.dart';
-import 'package:sportm8s/core/enums/enums_container.dart';
 import 'package:sportm8s/core/extensions/formatters_extensions.dart';
 import 'package:sportm8s/core/logger/logger_service.dart';
 import 'package:sportm8s/core/styles/map_event_widget_text_style.dart';
@@ -11,7 +8,6 @@ import 'package:sportm8s/core/utility/sport_utility.dart';
 import 'package:sportm8s/events/controllers/map_modify_event_controller.dart';
 import 'package:sportm8s/events/helpers/map_modify_event_validator.dart';
 import 'package:sportm8s/events/widgets/map_create_event_date_picker.dart';
-import 'package:sportm8s/events/map_event_top_panel.dart';
 import 'package:sportm8s/events/map_event_widget_container.dart';
 import 'package:sportm8s/events/widgets/map_event_text_field_widget.dart';
 import '../map/containers/map_event_panel_container.dart';

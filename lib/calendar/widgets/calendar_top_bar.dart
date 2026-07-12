@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class CalendarTopBar extends StatelessWidget{
@@ -33,7 +32,4 @@ class CalendarTopBar extends StatelessWidget{
     );
   }
 
-  void _searchButtonClicked(){
-
-  }
 }

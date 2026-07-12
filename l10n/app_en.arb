@@ -96,6 +96,7 @@
     "map_Event_Button_Leave": "Leave Event",
     "map_Event_Button_Delete": "Delete Event",
     "map_Event_Button_PastDate": "Past Date",
+    "map_Event_Button_Full": "Full",
 
     "map_Event_EventScreenTitle_PastDate": "View Event",
     "map_Event_EventScreenTitle_JoinEvent": "Join Event",

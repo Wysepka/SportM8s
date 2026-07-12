@@ -1,10 +1,7 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sportm8s/calendar/calendar_screen.dart';
 import 'package:sportm8s/core/logger/logger_service.dart';
-import 'package:sportm8s/events/map_create_event.dart';
 import 'package:sportm8s/map/engine/sport_event_calculator.dart';
 import 'package:sportm8s/map/engine/sport_event_controller.dart';
 import 'package:sportm8s/map/engine/sport_event_engine.dart';
@@ -12,7 +9,6 @@ import 'package:sportm8s/map/engine/sport_event_repository.dart';
 import 'package:sportm8s/map/map_root_drawer.dart';
 import 'package:sportm8s/map/map_side_view.dart';
 import 'package:sportm8s/map/map_side_view_controller.dart';
-import 'package:sportm8s/map/panels/map_view_bottom_panel_controller.dart';
 import 'package:sportm8s/profile/views/change_display_profile_screen.dart';
 import 'package:sportm8s/services/server_service.dart';
 import 'package:sportm8s/services/server_sport_service.dart';

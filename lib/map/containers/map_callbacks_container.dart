@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:sportm8s/map/models/map_event_data.dart';
 
 class MapCallbacksContainer{

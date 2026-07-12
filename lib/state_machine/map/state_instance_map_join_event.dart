@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:sportm8s/core/enums/enums_container.dart';
 import 'package:sportm8s/core/utility/event_utility.dart';
@@ -20,7 +19,6 @@ class StateInstanceMapJoinEvent extends StateInstance{
   void onEntered(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     MapEventData currentMapEventData = _getCurrentMapEventData();
-    bool isEventPastDate = EventUtility.isEventPastDate(currentMapEventData);
     EventTimeDisplayType eventTimeDisplayType = EventUtility.eventTimeDisplayType(currentMapEventData, false);
     String appBarLabelLocValue = EventUtility.getEventTimeDisplayTitleLocValue(eventTimeDisplayType , l10n);
     if(context.mounted) {

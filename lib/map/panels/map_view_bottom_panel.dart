@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:sportm8s/core/styles/map_event_widget_text_style.dart';
 import 'package:sportm8s/map/panels/map_view_bottom_panel_controller.dart';

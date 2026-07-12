@@ -1,5 +1,3 @@
-import 'dart:ffi';
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -12,7 +10,6 @@ import 'package:sportm8s/map/models/map_sport_event_marker.dart';
 
 abstract class SportEventRepository
 {
-  final List<void Function(MapSportEventData)> _changeSportEventSubscribers = [];
   final LoggerService _logger = new LoggerService();
   final List<MapMarkerRect> _osmMarkersRects = [];
   UpdateSportEventsResult updateSportEvents(List<MapSportEventData> events);
@@ -110,7 +107,7 @@ class MainSportEventRepository extends SportEventRepository
   MapSportIconWidgetResult getMapSportIconWidgetBasedOnID(String id) {
     // TODO: implement getMapSportEventDataBasedOnIDl
     for(int i = 0; i < _osmMarkersRects.length; i++){
-      if(_osmMarkersRects.any((x) => x.iconID == id)){
+      if(_osmMarkersRects[i].iconID == id){
         return MapSportIconWidgetResult(true, _osmMarkersRects[i].mapIcon);
       }
     }

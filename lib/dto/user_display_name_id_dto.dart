@@ -6,8 +6,8 @@ class UserDisplayNameIDDTO{
 
   factory UserDisplayNameIDDTO.fromJson(Map<String,dynamic> jsonMap){
     return UserDisplayNameIDDTO(
-      jsonMap['displayName'] as String ?? "",
-      jsonMap['id'] as String ?? ""
+      jsonMap['displayName'] as String? ?? "",
+      jsonMap['id'] as String? ?? ""
     );
   }
 }

@@ -1,5 +1,4 @@
 import 'package:flutter/cupertino.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:sportm8s/core/enums/enums_container.dart';
 import 'package:sportm8s/map/initializers/map_view_initializer.dart';
 
