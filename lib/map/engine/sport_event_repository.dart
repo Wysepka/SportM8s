@@ -35,6 +35,10 @@ abstract class SportEventRepository
 
 class MainSportEventRepository extends SportEventRepository
 {
+  final LoggerService loggerService;
+
+  MainSportEventRepository(this.loggerService);
+
   List<void Function(MapSportEventData)> _changeSportEventSubscribers = [];
   List<MapSportEventData> _mapSportEventDatas = [];
 
@@ -50,6 +54,14 @@ class MainSportEventRepository extends SportEventRepository
     for(int i=0; i < idsToDelete.length; i++){
       MapSportEventData eventToDelete = _mapSportEventDatas.where((e) => e.eventData.eventID == idsToDelete[i]).first;
       _mapSportEventDatas.remove(eventToDelete);
+    }
+
+    for(int i = 0; i < _mapSportEventDatas.length; i++){
+      MapSportEventData? matchingData = events.where((e) => e.eventData.eventID == _mapSportEventDatas[i].eventData.eventID).firstOrNull;
+      if(matchingData == null){
+        continue;
+      }
+      _mapSportEventDatas[i].update(matchingData , loggerService);
     }
 
     for(int i = 0; i < idsToInclude.length; i++){

@@ -13,13 +13,11 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 class MapJoinEvent extends StatefulWidget
 {
   MapEventData mapEventData;
-  final Function(MapEventData mapEventData) onApplyJointEventEvent;
-  final Function() onUserDeletedEvent;
   final ServerSportService serverSportService;
   final Future<void> Function(UserEventRequestType requestType) onUserButtonRequestSend;
   final SportEventRepository sportRepository;
 
-  MapJoinEvent(this.mapEventData , this.onApplyJointEventEvent, this.serverSportService , this.onUserDeletedEvent , this.onUserButtonRequestSend , this.sportRepository, {super.key});
+  MapJoinEvent(this.mapEventData, this.serverSportService , this.onUserButtonRequestSend , this.sportRepository, {super.key});
 
   @override
   State<StatefulWidget> createState() => _MapJoinEvent();
@@ -27,6 +25,8 @@ class MapJoinEvent extends StatefulWidget
 }
 
 class _MapJoinEvent extends State<MapJoinEvent>{
+
+  bool isPerformingAsyncOperation = false;
 
   @override
   Widget build(BuildContext context) {
@@ -37,22 +37,43 @@ class _MapJoinEvent extends State<MapJoinEvent>{
 
   Widget _getJoinEventMainPanelWidget(AppLocalizations? l10n){
     return MapEventPanelContainer(
-        child: Column(
-          children: [
-            Flexible(
-                fit: FlexFit.loose,
-                child: MapEventJoinScrollView(widget.mapEventData , widget.serverSportService ,_onUserDeletedEvent , _onUserButtonRequestSend , widget.sportRepository)
-            ),
-          ],
+        child: IgnorePointer(
+          ignoring: isPerformingAsyncOperation,
+          child: Stack(
+            children:
+            [
+              if(isPerformingAsyncOperation)...{
+                Positioned.fill(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text("Event is being updated"),
+                        CircularProgressIndicator(),
+                      ],
+                    )
+                ),
+              },
+              Column(
+                children: [
+                  Flexible(
+                      fit: FlexFit.loose,
+                      child: MapEventJoinScrollView(widget.mapEventData , widget.serverSportService , _onUserButtonRequestSend , widget.sportRepository)
+                  ),
+                ],
+              ),
+            ]
+          ),
         )
     );
   }
 
-  void _onUserDeletedEvent(){
-    widget.onUserDeletedEvent();
-  }
-
   Future<void> _onUserButtonRequestSend(UserEventRequestType requestType) async {
+    setState(() {
+      isPerformingAsyncOperation = true;
+    });
     await widget.onUserButtonRequestSend(requestType);
+    setState(() {
+      isPerformingAsyncOperation = false;
+    });
   }
 }

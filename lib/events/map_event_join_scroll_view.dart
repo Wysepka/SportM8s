@@ -7,8 +7,8 @@ import 'package:sportm8s/core/utility/sport_utility.dart';
 import 'package:sportm8s/dto/api_result.dart';
 import 'package:sportm8s/dto/list_response.dart';
 import 'package:sportm8s/dto/user_display_name_id_dto.dart';
-import 'package:sportm8s/events/map_event_join_button.dart';
-import 'package:sportm8s/events/map_event_participant_widget.dart';
+import 'package:sportm8s/events/widgets/map_event_join_button.dart';
+import 'package:sportm8s/events/widgets/map_event_participant_widget.dart';
 import 'package:sportm8s/events/map_event_widget_container.dart';
 import 'package:sportm8s/map/engine/sport_event_repository.dart';
 import 'package:sportm8s/map/models/map_event_data.dart';
@@ -20,10 +20,9 @@ class MapEventJoinScrollView extends StatefulWidget{
   MapEventData mapEventData;
   final ServerSportService sportService;
   final SportEventRepository sportRepository;
-  final Function() onUserDeletedEvent;
   final Future<void> Function(UserEventRequestType requestType) onUserButtonRequestSend;
 
-  MapEventJoinScrollView(this.mapEventData , this.sportService , this.onUserDeletedEvent, this.onUserButtonRequestSend , this.sportRepository);
+  MapEventJoinScrollView(this.mapEventData , this.sportService , this.onUserButtonRequestSend , this.sportRepository);
 
   @override
   State<StatefulWidget> createState() => _MapEventJoinScrollView();
@@ -115,7 +114,7 @@ class _MapEventJoinScrollView extends State<MapEventJoinScrollView>{
                     itemBuilder: (context, index) {
                       String participantDisplayName = snapshot.data![index].displayName;
                       String participantID = snapshot.data![index].id;
-                      return MapEventParticipantWidget(participantDisplayName, 20, participantID , index);
+                      return MapEventParticipantWidget(participantDisplayName, 20, participantID , index , false, false , null);
                     }
                   );
                 },
@@ -123,7 +122,7 @@ class _MapEventJoinScrollView extends State<MapEventJoinScrollView>{
 
             ])
         ),
-        MapEventJoinButton(widget.sportService,widget.mapEventData , _onUserEventButtonRequestReceived , _onUserDeletedEvent),
+        MapEventJoinButton(widget.sportService,widget.mapEventData , _onUserEventButtonRequestReceived),
         SizedBox(
           height: 48,
         )
@@ -139,10 +138,6 @@ class _MapEventJoinScrollView extends State<MapEventJoinScrollView>{
         widget.mapEventData = tryGetMapEventUpdated.data!.eventData;
       }
     });
-  }
-
-  void _onUserDeletedEvent(){
-    widget.onUserDeletedEvent();
   }
 
   Future<List<UserDisplayNameIDDTO>> _getEventParticipantsDisplayNames() async {

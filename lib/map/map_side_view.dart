@@ -8,6 +8,7 @@ import 'package:sportm8s/core/logger/logger_service.dart';
 import 'package:sportm8s/core/utility/event_utility.dart';
 import 'package:sportm8s/core/utility/location_utility.dart';
 import 'package:sportm8s/dto/api_result.dart';
+import 'package:sportm8s/events/map_edit_event.dart';
 import 'package:sportm8s/events/map_join_event.dart';
 import 'package:sportm8s/map/containers/map_callbacks_container.dart';
 import 'package:sportm8s/map/icon/map_icon.dart';
@@ -20,6 +21,7 @@ import 'package:sportm8s/map/panels/map_location_pin_widget.dart';
 import 'package:sportm8s/map/panels/map_view_bottom_panel.dart';
 import 'package:sportm8s/map/panels/map_view_bottom_panel_controller.dart';
 import 'package:sportm8s/state_machine/map/state_instance_map_create_event_select_point.dart';
+import 'package:sportm8s/state_machine/map/state_instance_map_edit_event.dart';
 import 'package:sportm8s/state_machine/map/state_instance_map_idle.dart';
 import 'package:sportm8s/state_machine/map/state_instance_map_join_event.dart';
 import 'package:sportm8s/state_machine/map/state_machine_map_resolver.dart';
@@ -70,8 +72,8 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
     final mapCallbacksContainer = MapCallbacksContainer(
       onCreateEventCallback: _applyCreateEvent,
       onJoinEventCallback: _applyJoinEvent,
-      getMapJoinWidget: _getMapJoinEventScreen,
-      getCurrentMapEventData: getCurrentClickedMapEvent
+      getCurrentMapEventData: getCurrentClickedMapEvent,
+      onEditEventCallback: _applyEditEvent
     );
 
     _stateMachineResolver = StateMachineMapResolver(widget.sportEventEngine , mapCallbacksContainer , widget.sideViewController , widget.sideViewController.mapViewDataContainer);
@@ -234,6 +236,7 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
                       color: Colors.white38.withOpacity(0.5),
                       child: Center(
                         child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             CircularProgressIndicator(),
                             Text(
@@ -252,30 +255,7 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
       );
   }
 
-
-  Widget _getMapJoinEventScreen(MapEventData mapEventData){
-    return MapJoinEvent(
-      mapEventData,
-      _applyJoinEvent,
-      widget.sportEventEngine.sportService,
-      _onUserDeletedEvent,
-      _onUserButtonRequestSend,
-      widget.sportEventEngine.eventRepository,
-    );
-  }
-
-  Future<void> _onUserButtonRequestSend(UserEventRequestType requestType) async {
-    await widget.sportEventEngine.update(force: true);
-  }
-
-  void _onUserDeletedEvent(){
-    _stateMachineResolver.goToState(StateInstanceMapIdle, context);
-    Navigator.of(context).pop();
-    widget.sportEventEngine.update();
-  }
-
   void _onCreateEventTap(){
-
     setState(() {
       if(context.mounted) {
         _stateMachineResolver.goToState(StateInstanceMapCreateEventSelectPoint , context);
@@ -309,13 +289,6 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
         }
       }
     }
-    else{
-      setState(() {
-        if(context.mounted) {
-          _stateMachineResolver.goToState(StateInstanceMapIdle , context);
-        }
-      });
-    }
 
     if(context.mounted) {
       _stateMachineResolver.goToState(StateInstanceMapIdle , context);
@@ -324,7 +297,7 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
     widget.sportEventEngine.update();
   }
 
-  void _applyJoinEvent(MapEventData mapEventData) async {
+  Future<void> _applyJoinEvent(MapEventData mapEventData) async {
     setState(() {
       if(context.mounted) {
         _eventRequestType = EventServiceRequestType.JoiningEvent;
@@ -342,12 +315,35 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
             content: Text("Could not send MapEventData E: ${(result as ErrorResult<bool>).error.errorMessage}")));
       }
     }
-    else{
-      setState(() {
-        if(context.mounted) {
-          _stateMachineResolver.goToState(StateInstanceMapIdle , context);
-        }
-      });
+
+    if(mounted) {
+      _stateMachineResolver.goToState(StateInstanceMapIdle, context);
+    }
+  }
+
+  Future<void> _applyEditEvent(MapEventData mapEventData) async {
+    setState(() {
+      if(context.mounted) {
+        _eventRequestType = EventServiceRequestType.ModifyingEvent;
+      }
+    });
+    ApiResult<bool> result = await widget.sportEventEngine.sportService.updateMapEventData(mapEventData);
+    setState(() {
+      if(context.mounted) {
+        _eventRequestType = EventServiceRequestType.Idle;
+      }
+    });
+    if(!result.success){
+      if(mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text("Could not send MapEventData E: ${(result as ErrorResult<bool>).error.errorMessage}")));
+      }
+    }
+
+    widget.sportEventEngine.update();
+
+    if(mounted) {
+      _stateMachineResolver.goToState(StateInstanceMapIdle, context);
     }
   }
 
@@ -392,11 +388,32 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
 
   double _getZoomMultiplier() => (_zoomValue / 14.0).clamp(0.85, 1.25);
 
-  void _onMapIconClicked(MapEventData mapEventData)
+  void _onMapIconClicked(MapEventData mapEventData) async
   {
     _currentClickedMapEvent = mapEventData;
-    
-    _stateMachineResolver.goToState(StateInstanceMapJoinEvent , context);
+
+    setState(() {
+      _eventRequestType = EventServiceRequestType.LoadingEventScreen;
+    });
+    final isEventCreatorResult = await widget.sportEventEngine.sportService.getIsCurrentUserEventCreator(mapEventData.eventID);
+    setState(() {
+      _eventRequestType = EventServiceRequestType.Idle;
+    });
+
+    if(isEventCreatorResult is! OkResult<bool>){
+      _loggerService.error("Could not get getIsCurrentUserEventCreator endpoint result");
+      return;
+    }
+
+    OkResult<bool> isEventCreatorOkResult = isEventCreatorResult;
+    bool isEventPastDate = EventUtility.isEventPastDate(mapEventData);
+
+    if(isEventCreatorOkResult.data && !isEventPastDate){
+      _stateMachineResolver.goToState(StateInstanceMapEditEvent, context);
+    }
+    else {
+      _stateMachineResolver.goToState(StateInstanceMapJoinEvent, context);
+    }
   }
 
   void _trySetBottomPanelEventType(MapViewBottomPanelType type){

@@ -24,11 +24,11 @@ class _MapCreateEventDatePicker extends State<MapCreateEventDatePicker>{
   
   @override
   Widget build(BuildContext context) {
-    if(widget.defaultEventDate != null){
+    if(widget.defaultEventDate != null && selectedEventDate == null){
       selectedEventDate = widget.defaultEventDate;
     }
 
-    if(widget.defaultEventTime != null){
+    if(widget.defaultEventTime != null && selectedEventTime == null){
       selectedEventTime = widget.defaultEventTime;
     }
 

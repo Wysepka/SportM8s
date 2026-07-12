@@ -2,7 +2,9 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:logger/logger.dart';
 import 'package:sportm8s/core/enums/enums_container.dart';
+import 'package:sportm8s/core/logger/logger_service.dart';
 import 'package:sportm8s/core/utility/sport_utility.dart';
 import 'package:sportm8s/map/map_side_view.dart';
 import 'package:sportm8s/map/models/map_event_data.dart';
@@ -64,6 +66,10 @@ class MapSportEventData
   factory MapSportEventData.rebuild(MapSportEventData other, LatLng position , Widget iconWidget){
     Marker marker = Marker(point: position, child: iconWidget , width: 160 , height: 360, alignment: Alignment.bottomCenter);
     return MapSportEventData(marker, other.eventData);
+  }
+
+  void update(MapSportEventData mapEventData , LoggerService loggerService){
+    this.eventData.update(mapEventData.eventData , loggerService);
   }
 
   static TimeOfDay parseTimeOfDay(String timeString) {

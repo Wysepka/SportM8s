@@ -5,6 +5,7 @@ import 'package:sportm8s/map/initializers/map_view_initializer.dart';
 import 'package:sportm8s/map/map_side_view_controller.dart';
 import 'package:sportm8s/state_machine/map/state_instance_map_create_event_screen.dart';
 import 'package:sportm8s/state_machine/map/state_instance_map_create_event_select_point.dart';
+import 'package:sportm8s/state_machine/map/state_instance_map_edit_event.dart';
 import 'package:sportm8s/state_machine/map/state_instance_map_idle.dart';
 import 'package:sportm8s/state_machine/map/state_instance_map_join_event.dart';
 import 'package:sportm8s/state_machine/state_machine_resolver.dart';
@@ -23,10 +24,12 @@ class StateMachineMapResolver extends StateMachineResolver{
     StateInstanceMapIdle mapIdleState = StateInstanceMapIdle(this , mapInitializationDataResult);
     StateInstanceMapCreateEventSelectPoint selectPointState = StateInstanceMapCreateEventSelectPoint(this , mapSideViewController , mapInitializationDataResult , sportEventEngine);
     StateInstanceMapCreateEventScreen eventScreenState = StateInstanceMapCreateEventScreen(this ,sportEventEngine.sportService , mapCallbacksContainer.onCreateEventCallback);
-    StateInstanceMapJoinEvent mapJoinEvent = StateInstanceMapJoinEvent(this , mapCallbacksContainer.onJoinEventCallback , mapCallbacksContainer.getMapJoinWidget , mapCallbacksContainer.getCurrentMapEventData);
+    StateInstanceMapJoinEvent mapJoinEvent = StateInstanceMapJoinEvent(this , mapCallbacksContainer.onJoinEventCallback, mapCallbacksContainer.getCurrentMapEventData , sportEventEngine);
+    StateInstanceMapEditEvent mapEditEvent = StateInstanceMapEditEvent(this, mapCallbacksContainer.getCurrentMapEventData, mapCallbacksContainer.onEditEventCallback , sportEventEngine);
 
     mapIdleState.registerConnection(selectPointState);
     mapIdleState.registerConnection(mapJoinEvent);
+    mapIdleState.registerConnection(mapEditEvent);
     selectPointState.registerConnection(eventScreenState);
     eventScreenState.registerConnection(mapIdleState);
 
@@ -34,6 +37,7 @@ class StateMachineMapResolver extends StateMachineResolver{
     selectPointState.registerConnection(mapIdleState);
     eventScreenState.registerConnection(selectPointState);
     mapJoinEvent.registerConnection(mapIdleState);
+    mapEditEvent.registerConnection(mapIdleState);
 
     enterDefaultState(mapIdleState , context);
   }

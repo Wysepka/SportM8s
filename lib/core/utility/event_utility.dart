@@ -8,7 +8,7 @@ import 'package:sportm8s/core/utility/time_utility.dart';
 import 'package:sportm8s/gen/assets.gen.dart';
 import 'package:sportm8s/map/models/map_event_data.dart';
 import 'package:sportm8s/map/models/map_sport_event_marker.dart';
-
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../enums/enums_container.dart';
 
 class EventUtility{
@@ -57,6 +57,10 @@ class EventUtility{
         return "Create Event Request is being send to server";
       case EventServiceRequestType.JoiningEvent:
         return "Join Event Request is being send to server";
+      case EventServiceRequestType.ModifyingEvent:
+        return "Modifying Event Request is being send to server";
+      case EventServiceRequestType.LoadingEventScreen:
+        return "Loading Event Screen";
     }
   }
 
@@ -178,6 +182,39 @@ class EventUtility{
     }
 
     return containerQueried;
+  }
+
+  static bool isEventPastDate(MapEventData mapEventData){
+    DateTime combinedDateTime = TimeUtility.combineDateAndTime(mapEventData.eventStartDate, mapEventData.eventDuration);
+    return  DateTime.now().compareTo(combinedDateTime) > 0;
+  }
+
+  static EventTimeDisplayType eventTimeDisplayType(MapEventData mapEventData , bool isEventCreator){
+    if(isEventPastDate(mapEventData)){
+      return EventTimeDisplayType.Past;
+    }
+    else{
+      if(isEventCreator){
+        return EventTimeDisplayType.Modify;
+      }
+      else{
+        return EventTimeDisplayType.Join;
+      }
+    }
+  }
+
+  static getEventTimeDisplayTitleLocValue(EventTimeDisplayType eventTimeDisplayTime , AppLocalizations? l10n){
+    switch(eventTimeDisplayTime){
+
+      case EventTimeDisplayType.Invalid:
+        return "Invalid Request";
+      case EventTimeDisplayType.Modify:
+        return l10n?.map_Event_EventScreenTitle_ModifyEvent;
+      case EventTimeDisplayType.Join:
+        return l10n?.map_Event_EventScreenTitle_JoinEvent;
+      case EventTimeDisplayType.Past:
+        return l10n?.map_Event_EventScreenTitle_PastDate;
+    }
   }
 }
 

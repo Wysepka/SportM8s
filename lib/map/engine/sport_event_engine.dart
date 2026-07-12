@@ -39,12 +39,16 @@ class SportEventEngine{
     final sportEvents = await sportService.fetchUpdate();
     UpdateSportEventsResult updateResult;
 
+    updateResult = eventRepository.updateSportEvents(sportEvents);
+    /*
     if(force){
       updateResult = eventRepository.forceUpdateSportEvents(sportEvents);
     }
     else {
       updateResult = eventRepository.updateSportEvents(sportEvents);
     }
+
+     */
 
     if(updateResult.hasChanged){
       eventController.onSportEventChanged();

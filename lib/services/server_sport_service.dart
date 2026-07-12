@@ -283,7 +283,9 @@ class ServerSportService
         'participantsIDs': EventUtility.toJson(mapEventData.participantsIDs),
       },);
 
-    if(result["statusCode"] == 200){
+    int statusCode = result['statusCode'] ?? result['okResult']['statusCode'];
+
+    if(statusCode == 200){
       final dataList = ListResponse.fromJson(result['data'], (e) => UserDisplayNameIDDTO.fromJson(e as Map<String,dynamic>));
       return OkResult(
           data: dataList,
@@ -317,6 +319,71 @@ class ServerSportService
           error: ApiError(
               errorCode: statusCode,
               errorMessage: result['detail'] ?? result['errorMessage'],
+          ),
+          statusCode: statusCode
+      );
+    }
+  }
+
+  Future<ApiResult<bool>> updateMapEventData(MapEventData mapEventData) async {
+    final result = await serverService.patch(
+      "SportMap/updateSportEvent",
+      body: {
+        'eventName': mapEventData.eventName,
+        'eventDescription': mapEventData.eventDescription,
+        'sportEventType': mapEventData.sportEventType.index,
+        'eventID': mapEventData.eventID,
+        'eventPosition':
+        {
+          'latitude': mapEventData.position.latitude,
+          'longitude': mapEventData.position.latitude,
+        },
+        'capacity':
+        {
+          "maxParticipants": mapEventData.capacity.maxParticipants,
+          "currentParticipants": mapEventData.capacity.currentParticipants,
+        },
+        'eventDateTime': mapEventData.eventStartDate.toIso8601String(),
+        'eventTime': '${mapEventData.eventDuration.hour.toString().padLeft(2, '0')}:'
+            '${mapEventData.eventDuration.minute.toString().padLeft(2, '0')}:00',
+      },);
+    int statusCode = result['statusCode'] ?? result['okResult']['statusCode'];
+    if(statusCode >= 200 && statusCode <= 299){
+      return OkResult(
+          data: result['okResult']['data'] as bool,
+          statusCode: statusCode
+      );
+    }
+    else {
+      return ErrorResult(
+          error: ApiError(
+            errorCode: statusCode,
+            errorMessage: result['detail'] ?? result['errorMessage'],
+          ),
+          statusCode: statusCode
+      );
+    }
+  }
+
+  Future<ApiResult<bool>> removeParticipantFromEvent(MapEventData mapEventData , String participantID) async {
+    final result = await serverService.patch(
+      "SportMap/removeParticipantFromEvent",
+      body: {
+        'eventID': mapEventData.eventID,
+        'participantID': participantID,
+      },);
+    int statusCode = result['statusCode'] ?? result['okResult']['statusCode'];
+    if(statusCode >= 200 && statusCode <= 299){
+      return OkResult(
+          data: result['okResult']['data'] as bool,
+          statusCode: statusCode
+      );
+    }
+    else {
+      return ErrorResult(
+          error: ApiError(
+            errorCode: statusCode,
+            errorMessage: result['detail'] ?? result['errorMessage'],
           ),
           statusCode: statusCode
       );

@@ -25,6 +25,39 @@ class CalendarEventsTile extends StatefulWidget{
 }
 
 class _CalendarEventsTile extends State<CalendarEventsTile>{
+
+  @override void initState() {
+    // TODO: implement initState
+    super.initState();
+
+    widget.mapSportEventData.registerToDataChange(onMapEventDataChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant CalendarEventsTile oldWidget) {
+    // TODO: implement didUpdateWidget
+    super.didUpdateWidget(oldWidget);
+
+    if(oldWidget.mapSportEventData != widget.mapSportEventData){
+      oldWidget.mapSportEventData.unregisterToDataChange(onMapEventDataChanged);
+      widget.mapSportEventData.registerToDataChange(onMapEventDataChanged);
+    }
+  }
+
+  @override
+  void dispose() {
+    // TODO: implement dispose
+    super.dispose();
+
+    widget.mapSportEventData.unregisterToDataChange(onMapEventDataChanged);
+  }
+
+  void onMapEventDataChanged(){
+    setState(() {
+
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
 
@@ -169,7 +202,7 @@ class _CalendarEventsTile extends State<CalendarEventsTile>{
   Future<Widget> getTileMiddlePanelWidget() async {
 
     String timeLocationFormated = TimeUtility.getRelativeDayLabel(widget.mapSportEventData.eventStartDate);
-    timeLocationFormated += " ${TimeUtility.formatHourMinute(widget.mapSportEventData.eventStartDate)}";
+    timeLocationFormated += " ${TimeUtility.formatHourMinute(widget.mapSportEventData.eventDuration)}";
     String locationShortname = await LocationUtility.getShortPlaceNameFromLatLng(widget.mapSportEventData.position);
     timeLocationFormated += " $locationShortname";
 

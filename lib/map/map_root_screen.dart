@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sportm8s/calendar/calendar_screen.dart';
+import 'package:sportm8s/core/logger/logger_service.dart';
 import 'package:sportm8s/events/map_create_event.dart';
 import 'package:sportm8s/map/engine/sport_event_calculator.dart';
 import 'package:sportm8s/map/engine/sport_event_controller.dart';
@@ -27,7 +28,7 @@ class MapRootScreen extends StatefulWidget{
 
 class _MapRootScreen extends State<MapRootScreen>{
   MapBodyType mapBodyType = MapBodyType.Map;
-  final MainSportEventRepository mainSportEventRepository = MainSportEventRepository();
+  final MainSportEventRepository mainSportEventRepository = MainSportEventRepository(LoggerService());
   late final SportEventEngine sportEventEngine;
 
   @override

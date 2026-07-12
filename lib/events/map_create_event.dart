@@ -1,94 +1,60 @@
-
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:sportm8s/core/containers/localised_key_value.dart';
 import 'package:sportm8s/core/enums/enums_container.dart';
+import 'package:sportm8s/core/extensions/formatters_extensions.dart';
+import 'package:sportm8s/core/logger/logger_service.dart';
 import 'package:sportm8s/core/styles/map_event_widget_text_style.dart';
 import 'package:sportm8s/core/utility/sport_utility.dart';
-import 'package:sportm8s/events/map_create_event_date_picker.dart';
+import 'package:sportm8s/events/controllers/map_modify_event_controller.dart';
+import 'package:sportm8s/events/helpers/map_modify_event_validator.dart';
+import 'package:sportm8s/events/widgets/map_create_event_date_picker.dart';
 import 'package:sportm8s/events/map_event_top_panel.dart';
 import 'package:sportm8s/events/map_event_widget_container.dart';
+import 'package:sportm8s/events/widgets/map_event_text_field_widget.dart';
 import '../map/containers/map_event_panel_container.dart';
 import '../map/models/map_event_data.dart';
 import '../services/server_sport_service.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class MapCreateEventPanel extends StatefulWidget{
-  void Function() onDismissClicked;
   void Function(MapEventData , BuildContext) onApplyClicked;
   ServerSportService serverSportService;
+  final MapModifyEventController mapModifyEventController = MapModifyEventController();
+  final MapModifyEventValidator mapModifyEventValidator = MapModifyEventValidator(LoggerService());
 
   @override
   State<StatefulWidget> createState() => _MapCreateEventPanel();
 
-  MapCreateEventPanel(this.onDismissClicked ,  this.onApplyClicked , this.serverSportService);
+  MapCreateEventPanel(this.onApplyClicked , this.serverSportService);
 }
 
 class _MapCreateEventPanel extends State<MapCreateEventPanel>{
-  TextEditingController eventNameController = TextEditingController();
-  TextEditingController eventDescriptionController = TextEditingController();
-  TextEditingController eventMaxParticipantsController = TextEditingController();
-
-  bool eventNameSelected = false;
-  String eventNameValue = "EventName";
-  bool eventDescriptionSelected = false;
-  String eventDescriptionValue = "EventDescription";
-  String maxParticipantsStringValue = "MaxParticipants";
-  bool maxParticipantsSelected = false;
-  int maxParticipantsValue = 0;
-  bool sportEventTypeSelected = false;
-  SportEventType sportEventTypeValue = SportEventType.Invalid;
-  bool eventDataSelected = false;
-  DateTime? eventDate;
-  bool eventTimeSelected = false;
-  TimeOfDay? eventTime;
-
-  FocusNode nameFieldFocusNode = FocusNode(
-      debugLabel:  "NameFieldFocusNode"
-  );
-
-  FocusNode descriptionFieldFocusNode = FocusNode(
-    debugLabel: "DescriptionFieldFocusNode"
-  );
-
-  FocusNode maxParticipantsFocusNode = FocusNode(
-    debugLabel: "MaxParticipantsFocusNode"
-  );
-
-  FocusNode sportTypeFocusNode = FocusNode(
-    debugLabel: "SportTypeFocusNode"
-  );
-
-  int focusStack = 0;
 
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
-    eventNameController.addListener(_onEventNameChanged);
-    eventDescriptionController.addListener(_onEventDescriptionChanged);
-    eventMaxParticipantsController.addListener(_onEventMaxParticipantsChanged);
 
-    nameFieldFocusNode.addListener(() => onFocusComponentChanged(nameFieldFocusNode));
-    descriptionFieldFocusNode.addListener(() => onFocusComponentChanged(descriptionFieldFocusNode));
-    maxParticipantsFocusNode.addListener(() => onFocusComponentChanged(maxParticipantsFocusNode));
-    sportTypeFocusNode.addListener(() => onFocusComponentChanged(sportTypeFocusNode));
+    widget.mapModifyEventController.init();
+    widget.mapModifyEventController.addListener(onControllerChanged);
   }
 
   @override
   void dispose() {
     // TODO: implement dispose
     super.dispose();
-    eventNameController.removeListener(_onEventNameChanged);
-    eventDescriptionController.removeListener(_onEventDescriptionChanged);
-    eventMaxParticipantsController.removeListener(_onEventMaxParticipantsChanged);
 
-    nameFieldFocusNode.dispose();
-    descriptionFieldFocusNode.dispose();
-    maxParticipantsFocusNode.dispose();
-    sportTypeFocusNode.dispose();
+    widget.mapModifyEventController.dispose();
+    widget.mapModifyEventController.removeListener(onControllerChanged);
+  }
+
+  void onControllerChanged(){
+    setState(() {
+
+    });
   }
 
   @override
@@ -98,7 +64,7 @@ class _MapCreateEventPanel extends State<MapCreateEventPanel>{
     return MapEventPanelContainer(
       child: Column(
           children: [
-            MapEventTopPanel(_onDismissCreateEvent, l10n?.event_Title_CreateEvent ?? "Create Event"),
+            //MapEventTopPanel(_onDismissCreateEvent, l10n?.event_Title_CreateEvent ?? "Create Event"),
             Expanded(
               child: ListView(
                 children: [
@@ -109,27 +75,17 @@ class _MapCreateEventPanel extends State<MapCreateEventPanel>{
                           l10n?.event_Title_EventName ?? "Event Name",
                           style: Theme.of(context).textTheme.titleMedium?.mapEventWidgetTitle(context),
                         ),
-                        TextField(
-                          focusNode: nameFieldFocusNode,
-                          textAlign: TextAlign.center,
-                          controller: eventNameController,
-                          minLines: 1,
-                          maxLines: null,
-                          maxLength: 50,
-                          inputFormatters: [
-                            LengthLimitingTextInputFormatter(50)
-                          ],
-                          decoration: InputDecoration(
-                            label: Text(eventNameController.text.isNotEmpty ? "" : "Event Name"),
-                            contentPadding: EdgeInsets.only(
-                              left: 10,
-                              right: 10,
-                              top: 0,
-                              bottom: 5,
-                            ),
-                            border: OutlineInputBorder(),
-                          ),
-                          keyboardType: TextInputType.text,
+                        SizedBox(
+                          height: 5,
+                        ),
+                        MapEventTextFieldWidget(
+                            50,
+                            null,
+                            null,
+                            focusNode: widget.mapModifyEventController.nameFieldFocusNode,
+                            controller: widget.mapModifyEventController.eventNameController,
+                            localisedKeyValue: LocalisedKeyValue(l10n?.event_Title_EventName, "Event Name"),
+                            textInputType: TextInputType.text,
                         ),
                       ],
                     ),
@@ -141,27 +97,17 @@ class _MapCreateEventPanel extends State<MapCreateEventPanel>{
                           l10n?.event_Title_EventDescription ?? "Event Description",
                           style: Theme.of(context).textTheme.titleMedium?.mapEventWidgetTitle(context),
                         ),
-                        TextField(
-                          focusNode: descriptionFieldFocusNode,
-                          textAlign: TextAlign.center,
-                          controller: eventDescriptionController,
-                          minLines: 1,
-                          maxLines: null,
-                          maxLength: 150,
-                          inputFormatters: [
-                            LengthLimitingTextInputFormatter(150)
-                          ],
-                          decoration: InputDecoration(
-                            label: Text(eventDescriptionController.text.isNotEmpty ? "" : "Event Description"),
-                            contentPadding: EdgeInsets.only(
-                              left: 10,
-                              right: 10,
-                              top: 5,
-                              bottom: 15,
-                            ),
-                            border: OutlineInputBorder(),
-                          ),
-                          keyboardType: TextInputType.text,
+                        SizedBox(
+                          height: 5,
+                        ),
+                        MapEventTextFieldWidget(
+                            150,
+                            null,
+                            null,
+                            focusNode: widget.mapModifyEventController.descriptionFieldFocusNode,
+                            controller: widget.mapModifyEventController.eventDescriptionController,
+                            localisedKeyValue: LocalisedKeyValue(l10n?.event_Title_EventDescription, "Event Description"),
+                            textInputType: TextInputType.text,
                         ),
                       ],
                     ),
@@ -173,23 +119,17 @@ class _MapCreateEventPanel extends State<MapCreateEventPanel>{
                           l10n?.event_Title_MaxParticipants ?? "Max Participants",
                           style: Theme.of(context).textTheme.titleMedium?.mapEventWidgetTitle(context),
                         ),
-                        TextField(
-                          focusNode: maxParticipantsFocusNode,
-                          textAlign: TextAlign.center,
-                          controller: eventMaxParticipantsController,
-                          minLines: 1,
-                          maxLines: null,
-                          decoration: InputDecoration(
-                              label: Text(eventMaxParticipantsController.text.isNotEmpty ? "" : l10n?.event_Title_MaxParticipants ?? "Max Participants"),
-                              contentPadding: EdgeInsets.only(
-                                left: 10,
-                                right: 10,
-                                top: 5,
-                                bottom: 15,
-                              ),
-                              border: OutlineInputBorder(),
-                          ),
-                          keyboardType: TextInputType.number,
+                        SizedBox(
+                          height: 5,
+                        ),
+                        MapEventTextFieldWidget(
+                            null,
+                            [GreaterThanFormatter(0)],
+                            null,
+                            focusNode: widget.mapModifyEventController.maxParticipantsFocusNode,
+                            controller: widget.mapModifyEventController.eventMaxParticipantsController,
+                            localisedKeyValue: LocalisedKeyValue(l10n?.event_Title_MaxParticipants, "Max Participants"),
+                            textInputType: TextInputType.number,
                         ),
                       ],
                     ),
@@ -202,11 +142,11 @@ class _MapCreateEventPanel extends State<MapCreateEventPanel>{
                               l10n?.event_Title_SportType ?? "Sport Type",
                               style: Theme.of(context).textTheme.titleMedium?.mapEventWidgetTitle(context),
                             ),
-                            SportEventUtils.getSportTypeDropdownButton_CreateEvent(_onDropdownSportEventTypeChanged , _getSelectedSportEventType ,20 , sportTypeFocusNode , context)
+                            SportEventUtils.getSportTypeDropdownButton_CreateEvent(widget.mapModifyEventController.onDropdownSportEventTypeChanged , widget.mapModifyEventController.getSelectedSportEventType ,20 , widget.mapModifyEventController.sportTypeFocusNode , context)
                           ]
                       ),
                   ),
-                  MapCreateEventDatePicker(_onEventDateTimeSelected, eventDate, _onEventTimeOfDatSelected , eventTime),
+                  MapCreateEventDatePicker(widget.mapModifyEventController.onEventDateTimeSelected, widget.mapModifyEventController.eventDate, widget.mapModifyEventController.onEventTimeOfDatSelected , widget.mapModifyEventController.eventTime),
                   ElevatedButton(
                       onPressed: _onAppliedCreateEvent,
                       child: Text(
@@ -220,143 +160,26 @@ class _MapCreateEventPanel extends State<MapCreateEventPanel>{
     );
   }
 
-  void onFocusComponentChanged(FocusNode focusNode){
-    if(focusNode.hasFocus){
-      focusStack++;
-    }
-    else{
-      focusStack--;
-    }
-  }
-
-  String _getSelectedSportEventType(){
-    return sportEventTypeValue.name.split('.').last;
-  }
-
-  void _onDismissCreateEvent(){
-    widget.onDismissClicked();
-  }
-
   void _onAppliedCreateEvent(){
-    if(_checkIfMissingSomeData()){
+    if(widget.mapModifyEventValidator.checkIfMissingSomeData(context , widget.mapModifyEventController)){
       return;
     }
 
     MapEventData mapEventData = MapEventData(
-        eventName: eventNameValue,
-        eventDescription: eventDescriptionValue,
-        sportEventType: sportEventTypeValue,
+        eventName: widget.mapModifyEventController.eventNameValue,
+        eventDescription: widget.mapModifyEventController.eventDescriptionValue,
+        sportEventType: widget.mapModifyEventController.sportEventTypeValue,
         //This is zero, but in MapSideView is providing a value
         position: LatLng(0, 0),
-        capacity: Capacity(maxParticipants: maxParticipantsValue, currentParticipants: 1),
+        capacity: Capacity(maxParticipants: widget.mapModifyEventController.maxParticipantsValue, currentParticipants: 1),
         eventID: "",
         creatorID: "",
         participantsIDs: <String,Participant>{},
-        eventStartDate: eventDate!,
-        eventDuration: eventTime!
+        eventStartDate: widget.mapModifyEventController.eventDate!,
+        eventDuration: widget.mapModifyEventController.eventTime!
     );
     widget.onApplyClicked(mapEventData , context);
     //widget.onApplyClicked();
-  }
-
-  bool _checkIfMissingSomeData(){
-
-    final l10n = AppLocalizations.of(context);
-
-    if(!eventNameSelected){
-      _showMissingDataSnackbar( l10n?.event_Validation_EventNameEmpty ?? "Event Name not edited, Write Event Name.");
-      return true;
-    }
-
-    if(!eventDescriptionSelected){
-      _showMissingDataSnackbar(l10n?.event_Validation_EventDescriptionEmpty ?? "Event Description not edited, Write Event Description");
-      return true;
-    }
-
-    if(!sportEventTypeSelected){
-      _showMissingDataSnackbar(l10n?.event_Validation_EventTypeEmpty ?? "Event Type not selected. Choose activity type");
-      return true;
-    }
-
-    if(!maxParticipantsSelected){
-      _showMissingDataSnackbar(l10n?.event_Validation_MaxParticipantsEmpty ?? "Max Participants not selected , choose how many Sport M8s can join");
-      return true;
-    }
-
-    if(!eventDataSelected){
-      _showMissingDataSnackbar(l10n?.event_Validation_EventStartDateEmpty ?? "Event Date not selected. Select Date of this activity");
-      return true;
-    }
-
-    if(!eventTimeSelected){
-      _showMissingDataSnackbar(l10n?.event_Validation_EventTimeEmpty ?? "Event Time not selected. Select time of this Activity");
-      return true;
-    }
-
-    return false;
-  }
-
-  void _showMissingDataSnackbar(String info){
-    if(context.mounted){
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(info)));
-    }
-  }
-
-  void _onDropdownSportEventTypeChanged(String? value){
-    if(value != null) {
-      setState(() {
-        sportEventTypeValue = SportEventType.values.firstWhere(
-                (e) => e.name.toLowerCase() == value.toLowerCase(),
-            orElse: () => SportEventType.Invalid);
-        if(sportEventTypeValue != SportEventType.Invalid){
-          sportEventTypeSelected = true;
-        }
-      });
-    }
-  }
-
-  void _onEventNameChanged(){
-    setState(() {
-      eventNameValue = eventNameController.text;
-      if(eventNameValue.isNotEmpty){
-        eventNameSelected = true;
-      }
-    });
-  }
-
-  void _onEventDescriptionChanged(){
-    setState(() {
-      eventDescriptionValue = eventDescriptionController.text;
-      if(eventDescriptionValue.isNotEmpty){
-        eventDescriptionSelected = true;
-      }
-    });
-  }
-  void _onEventMaxParticipantsChanged(){
-    maxParticipantsStringValue = eventMaxParticipantsController.text;
-    int? possibleValue = int.tryParse(maxParticipantsStringValue);
-    if(possibleValue != null){
-      setState(() {
-        maxParticipantsValue = possibleValue;
-        if(maxParticipantsValue > 0){
-          maxParticipantsSelected = true;
-        }
-      });
-    }
-  }
-
-  void _onEventDateTimeSelected(DateTime dateTime){
-    setState(() {
-      eventDataSelected = true;
-      eventDate = dateTime;
-    });
-  }
-
-  void _onEventTimeOfDatSelected(TimeOfDay timeOfDay){
-    setState(() {
-      eventTimeSelected = true;
-      eventTime = timeOfDay;
-    });
   }
 
 }

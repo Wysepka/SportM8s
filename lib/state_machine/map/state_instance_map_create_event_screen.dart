@@ -29,7 +29,7 @@ class StateInstanceMapCreateEventScreen extends StateInstance{
                       ),
                     ),
                     body: SafeArea(
-                        child: MapCreateEventPanel(_onDismissClicked , _onApplyClicked , _serverSportService),
+                        child: MapCreateEventPanel(_onApplyClicked , _serverSportService),
                     ),
                   )
           )
