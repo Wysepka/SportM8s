@@ -7,12 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sportm8s/core/enums/enums_container.dart';
 import 'package:sportm8s/core/services/storage_service.dart';
 import 'package:sportm8s/features/auth/presentation/screens/privacy_policy_screen.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:sportm8s/core/logger/logger_service.dart';
-import 'package:sportm8s/core/logger/logger_config.dart';
 import 'package:sportm8s/graphics/sportm8s_themes.dart';
-import 'package:sportm8s/services/server_user_service.dart';
-import 'package:sportm8s/core/models/server_response.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 
@@ -29,16 +25,6 @@ class _AggreementsScreenState extends ConsumerState<AggreementsScreen>{
 
   final LoggerService _logger = LoggerService();
   bool _isLoading = false;
-  bool _termsAccepted = false;
-  bool _privacyAccepted = false;
-  bool _marketingAccepted = false;
-  late final ServerUserService _serverUserService;
-
-  @override
-  void initState() {
-    super.initState();
-    _serverUserService = ref.read(serverUserServiceProvider);
-  }
 
   /*
   Future<bool> hasAcceptedPrivacyPolicy() async

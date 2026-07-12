@@ -96,6 +96,7 @@
     "map_Event_Button_Leave": "Opuść Wydarzenie",
     "map_Event_Button_Delete": "Usuń Wydarzenie",
     "map_Event_Button_PastDate": "Wydarzenie mineło",
+    "map_Event_Button_Full": "Pełne",
 
     "map_Event_EventScreenTitle_PastDate": "Zobacz Wydarzenie",
     "map_Event_EventScreenTitle_JoinEvent": "Dołącz do wydarzenia",

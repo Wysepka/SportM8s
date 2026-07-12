@@ -1,7 +1,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:sportm8s/core/enums/enums_container.dart';
-import 'package:sportm8s/events/map_create_event.dart';
 
 class MapRootDrawer extends StatefulWidget{
   final Function(MapBodyType) onMapBodyTypeChanged;

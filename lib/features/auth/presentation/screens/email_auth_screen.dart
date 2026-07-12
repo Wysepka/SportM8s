@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sportm8s/core/enums/enums_container.dart';
-import 'package:sportm8s/core/logger/logger_config.dart';
 import 'package:sportm8s/core/logger/logger_service.dart';
 import 'package:sportm8s/features/auth/presentation/screens/reset_password_screen.dart';
 import 'package:sportm8s/shared/widgets/auth_field_validation_helper.dart';
 import 'package:sportm8s/shared/widgets/input_decoration_factory.dart';
 import '../../../../core/services/auth_service.dart';
-import '../../../../graphics/sportm8s_themes.dart';
 import '../../../../services/server_service.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 

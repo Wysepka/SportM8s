@@ -1,7 +1,5 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:logger/logger.dart';
 import 'package:sportm8s/bloc/calendar_sorter/calendar_query_container_bloc.dart';
 import 'package:sportm8s/calendar/widgets/calendar_events_browser.dart';
 import 'package:sportm8s/calendar/widgets/calendar_events_sorter.dart';
@@ -63,6 +61,8 @@ class _CalendarScreen extends State<CalendarScreen>{
 
   void onCalendarEventTileClicked(CalendarEventsTile eventsTile) async{
     final isEventCreatorResult = await widget.sportEventEngine.sportService.getIsCurrentUserEventCreator(eventsTile.mapSportEventData.eventID);
+
+    if(!mounted) return;
 
     if(!isEventCreatorResult.success){
       widget.loggerService.error("Could not get api endpoint result getIsCurrentUserEventCreator");

@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sportm8s/bloc/calendar_sorter/calendar_query_container_event.dart';
 import 'package:sportm8s/bloc/calendar_sorter/calendar_query_container_state.dart';
-import 'package:sportm8s/calendar/container/calendar_date_range.dart';
 import 'package:sportm8s/calendar/widgets/calendar_week_bar.dart';
 import 'package:sportm8s/core/enums/enums_container.dart';
 

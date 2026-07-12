@@ -1,7 +1,6 @@
 import 'dart:ui';
 
 import 'package:flutter_map/flutter_map.dart';
-import 'package:sportm8s/map/engine/sport_event_repository.dart';
 import 'package:sportm8s/map/models/map_marker_rect.dart';
 
 class SportEventCalculator{
@@ -26,10 +25,6 @@ class SportEventCalculator{
         bool isARendered = mapBounds.contains(mapIconA.mapIcon.mapEventData.position);
         bool isBRendered = mapBounds.contains(mapIconB.mapIcon.mapEventData.position);
 
-        if(mapIconA.mapIcon.mapEventData.eventName == "jvyjb" || mapIconB.mapIcon.mapEventData.eventName == "jvyjb"){
-          final s = 's';
-        }
-
         mapIconA.mapIcon.controller.setRendered(isARendered);
         mapIconB.mapIcon.controller.setRendered(isBRendered);
 
@@ -39,28 +34,28 @@ class SportEventCalculator{
         bool anyNotRendered = !mapIconBRendered || !mapIconARendered;
 
         if (overlaps && !anyNotRendered) {
-          if (!collidingMapIcons.contains(idA)) {
+          if (!collidingMapIcons.any((x) => x.iconID == idA)) {
             collidingMapIcons.add(mapIconA);
           }
-          if (!collidingMapIcons.contains(idB)) {
+          if (!collidingMapIcons.any((x) => x.iconID == idB)) {
             collidingMapIcons.add(mapIconB);
           }
           continue;
         }
         if (aInsideB && !anyNotRendered) {
-          if (!collidingMapIcons.contains(idA)) {
+          if (!collidingMapIcons.any((x) => x.iconID == idA)) {
             collidingMapIcons.add(mapIconA);
           }
-          if (!collidingMapIcons.contains(idB)) {
+          if (!collidingMapIcons.any((x) => x.iconID == idB)) {
             collidingMapIcons.add(mapIconB);
           }
           continue;
         }
         if (bInsideA && !anyNotRendered) {
-          if (!collidingMapIcons.contains(idA)) {
+          if (!collidingMapIcons.any((x) => x.iconID == idA)) {
             collidingMapIcons.add(mapIconA);
           }
-          if (!collidingMapIcons.contains(idB)) {
+          if (!collidingMapIcons.any((x) => x.iconID == idB)) {
             collidingMapIcons.add(mapIconB);
           }
           continue;

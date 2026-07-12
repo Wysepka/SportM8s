@@ -37,6 +37,11 @@ class SportEventEngine{
 
   Future<void> update({bool force = false}) async {
     final sportEvents = await sportService.fetchUpdate();
+    // A null result means the fetch failed; skip the diff so we don't delete
+    // every marker on a transient error.
+    if(sportEvents == null){
+      return;
+    }
     UpdateSportEventsResult updateResult;
 
     updateResult = eventRepository.updateSportEvents(sportEvents);

@@ -1,5 +1,4 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -7,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 import 'package:sportm8s/core/enums/enums_container.dart';
 import 'package:sportm8s/core/logger/logger_service.dart';
-import 'package:sportm8s/gen/assets.gen.dart';
 import 'package:sportm8s/services/server_service.dart';
 import '../logger/logger_config.dart';
 
@@ -131,7 +129,7 @@ class AuthService {
         handleCodeInApp: false,                   // web first
       );
 
-      final emailVerResult = await userCredential.user!.sendEmailVerification(acs);
+      await userCredential.user!.sendEmailVerification(acs);
       loggerService.info("Email veryfication email sent succesfully");
 
       if(userCredential.user != null) {
@@ -229,7 +227,6 @@ class AuthService {
     catch(e){
       loggerService.error('Error during password-reset Error:${e.toString()}');
       throw Exception('Failed to reset password: $e');
-      return false;
     }
   }
 
@@ -239,23 +236,6 @@ class AuthService {
 
   // Stream of auth state changes
   Stream<User?> get authStateChanges => _auth.authStateChanges();
-
-  String _getErrorMessage(String code) {
-    switch (code) {
-      case 'user-not-found':
-        return 'No user found with this email.';
-      case 'wrong-password':
-        return 'Wrong password provided.';
-      case 'email-already-in-use':
-        return 'Email is already in use.';
-      case 'invalid-email':
-        return 'Invalid email address.';
-      case 'weak-password':
-        return 'Password is too weak.';
-      default:
-        return 'An error occurred. Please try again.';
-    }
-  }
 
   String _getPlatformErrorMessage(String code) {
     switch (code) {

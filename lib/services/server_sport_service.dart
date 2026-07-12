@@ -1,15 +1,8 @@
 
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
-import 'dart:ui';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sportm8s/core/logger/logger_service.dart';
-import 'package:sportm8s/core/models/cosmos_response.dart';
-import 'package:sportm8s/core/models/cosmos_result.dart';
-import 'package:sportm8s/core/models/server_response.dart';
 import 'package:sportm8s/core/utility/event_utility.dart';
 import 'package:sportm8s/dto/api_error.dart';
 import 'package:sportm8s/dto/api_result.dart';
@@ -19,7 +12,6 @@ import 'package:sportm8s/map/map_side_view.dart';
 import 'package:sportm8s/map/models/map_sport_event_marker.dart';
 import 'package:sportm8s/services/server_service.dart';
 
-import '../dto/sport_event_dto.dart';
 import '../map/models/map_event_data.dart';
 
 final serverSportServiceProvider = Provider((ref) {
@@ -35,20 +27,28 @@ class ServerSportService
   late OSMMarkerDataCallbacks markerData;
   ServerSportService(this.serverService);
 
-  Future<List<MapSportEventData>> fetchUpdate() async {
+  /// Returns the fetched events on success (possibly an empty list when the
+  /// server genuinely has none), or `null` when the fetch failed. Callers must
+  /// treat `null` as "no update" and skip diffing — otherwise a transient
+  /// failure would be interpreted as "server has zero events" and wipe every
+  /// marker until the next successful poll.
+  Future<List<MapSportEventData>?> fetchUpdate() async {
     logger.info("Started Checking Update from ServerSportService");
     //serverService.getDynamicMap("");
     String continuationToken = "";
     int pageSize = 50;
 
-    var eventsResult = await getSportEventsFromServer(pageSize, continuationToken);
-
-    List<MapSportEventData> events = [];
-    if(eventsResult is OkResultPaginated<List<MapSportEventData>>){
-      events = (eventsResult).data;
+    try {
+      var eventsResult = await getSportEventsFromServer(pageSize, continuationToken);
+      if(eventsResult is OkResultPaginated<List<MapSportEventData>>){
+        return eventsResult.data;
+      }
+      logger.error("fetchUpdate: server returned a non-Ok result, skipping event diff to avoid wiping markers");
+      return null;
+    } catch (e) {
+      logger.error("fetchUpdate: exception while fetching events: $e");
+      return null;
     }
-
-    return events;
   }
 
   Future<ApiResult<List<MapSportEventData>>> getSportEventsFromServer(int pageSize ,  String continuationToken) async {
@@ -70,12 +70,17 @@ class ServerSportService
             statusCode: response['statusCode']);
       }
 
-      statusCode = response['okResult']['statusCode'];
-      final eventsJson = response['okResult']['data'] as List;
+      statusCode = response['okResult']['statusCode'] as int? ?? 500;
+      final eventsJson = (response['okResult']['data'] as List?) ?? const [];
       for(int i = 0; i < eventsJson.length; i++)
       {
-          MapSportEventData event = MapSportEventData.fromJson(eventsJson[i], markerData);
-          eventsList.add(event);
+          try {
+            MapSportEventData event = MapSportEventData.fromJson(eventsJson[i], markerData);
+            eventsList.add(event);
+          } catch (e) {
+            // Skip a single malformed event instead of aborting the whole batch.
+            logger.error("Skipping malformed sport event at index $i: $e");
+          }
       }
 
       if(response['okResult']['continuationToken'] != null) {
@@ -141,7 +146,7 @@ class ServerSportService
         'eventPosition':
         {
           'latitude': mapEventData.position.latitude,
-          'longitude': mapEventData.position.latitude,
+          'longitude': mapEventData.position.longitude,
         },
         'capacity':
         {
@@ -188,7 +193,7 @@ class ServerSportService
         'eventPosition':
         {
           'latitude': mapEventData.position.latitude,
-          'longitude': mapEventData.position.latitude,
+          'longitude': mapEventData.position.longitude,
         },
         'capacity':
         {
@@ -283,17 +288,17 @@ class ServerSportService
         'participantsIDs': EventUtility.toJson(mapEventData.participantsIDs),
       },);
 
-    int statusCode = result['statusCode'] ?? result['okResult']['statusCode'];
+    int statusCode = (result['statusCode'] ?? result['okResult']?['statusCode'] ?? 500) as int;
 
     if(statusCode == 200){
-      final dataList = ListResponse.fromJson(result['data'], (e) => UserDisplayNameIDDTO.fromJson(e as Map<String,dynamic>));
+      final dataList = ListResponse.fromJson(result['data'] ?? const <String,dynamic>{}, (e) => UserDisplayNameIDDTO.fromJson(e as Map<String,dynamic>));
       return OkResult(
           data: dataList,
-          statusCode: result['statusCode'],
+          statusCode: statusCode,
       );
     }
     else{
-      String errorMessage = result['detail'];
+      String errorMessage = result['detail'] ?? result['errorMessage'] ?? 'Unknown error';
       logger.error("Could not Retrieve Participants Display Names | Error: ${errorMessage}");
       return ErrorResult(
           error: ApiError(
@@ -307,10 +312,10 @@ class ServerSportService
 
   Future<ApiResult<bool>> getIsCurrentUserEventCreator(String mapEventID) async {
     final result = await serverService.getDynamicMap("SportMap/${mapEventID}/isCurrentUserEventCreator");
-    int statusCode = result['statusCode'] ?? result['okResult']['statusCode'];
+    int statusCode = (result['statusCode'] ?? result['okResult']?['statusCode'] ?? 500) as int;
     if(statusCode >= 200 && statusCode <= 299){
       return OkResult(
-          data: result['okResult']['data'] as bool,
+          data: (result['okResult']?['data'] as bool?) ?? false,
           statusCode: statusCode
       );
     }
@@ -336,7 +341,7 @@ class ServerSportService
         'eventPosition':
         {
           'latitude': mapEventData.position.latitude,
-          'longitude': mapEventData.position.latitude,
+          'longitude': mapEventData.position.longitude,
         },
         'capacity':
         {

@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sportm8s/core/enums/enums_container.dart';
@@ -80,6 +79,8 @@ class _MapEventJoinButton extends State<MapEventJoinButton>{
                 }
 
                 bool alreadyParticipant = widget._mapEventData.participantsIDs.containsKey(userID);
+                bool isEventFull = widget._mapEventData.capacity.currentParticipants >= widget._mapEventData.capacity.maxParticipants;
+                bool blockJoinBecauseFull = !alreadyParticipant && isEventFull;
 
                 String sendingNetworkCurrentUserCreatorText = isCurrentUserCreator ? l10n?.map_Event_Button_Deleting ?? "Deleting..." : l10n?.map_Event_Button_Leaving ?? "Leaving...";
                 String notSendingNetworkCurrentUserCreatorText = isCurrentUserCreator ? l10n?.map_Event_Button_Delete ?? "Delete Event" : l10n?.map_Event_Button_Leave ?? "Leave Event";
@@ -88,6 +89,9 @@ class _MapEventJoinButton extends State<MapEventJoinButton>{
                 String notSendingThroughNetworkDisplayText = alreadyParticipant ? notSendingNetworkCurrentUserCreatorText : l10n?.map_Event_Button_Join ?? "Join Event";
 
                 String buttonFinalLabelValue = _isSendingDataThroughNetwork ? sendingThroughNetworkDisplayText : notSendingThroughNetworkDisplayText;
+                if(blockJoinBecauseFull){
+                  buttonFinalLabelValue = l10n?.map_Event_Button_Full ?? "Full";
+                }
                 if(isEventPastDate){
                   buttonFinalLabelValue = l10n?.map_Event_Button_PastDate ?? "Past Date";
                 }
@@ -95,22 +99,23 @@ class _MapEventJoinButton extends State<MapEventJoinButton>{
                 return SizedBox(
                   height: 48,
                   child: ElevatedButton.icon(
-                    onPressed: (isEventPastDate || _isSendingDataThroughNetwork) ? null :
+                    onPressed: (isEventPastDate || _isSendingDataThroughNetwork || blockJoinBecauseFull) ? null :
                       alreadyParticipant
                           ? () async {
                             setState(() {
                               _isSendingDataThroughNetwork = true;
                             });
                             if(isCurrentUserCreator){
-                              var result = await widget._sportService.deleteSportEvent(widget._mapEventData);
+                              await widget._sportService.deleteSportEvent(widget._mapEventData);
                               //widget._onDeleteButtonClicked();
                             }
                             else {
-                              var result = await widget._sportService
+                              await widget._sportService
                                   .leaveSportEvent(
                                   widget._mapEventData);
                               widget._onButtonRequestSend(UserEventRequestType.Leave);
                             }
+                            if(!mounted) return;
                             setState(() {
                               _isSendingDataThroughNetwork = false;
                             });
@@ -119,9 +124,10 @@ class _MapEventJoinButton extends State<MapEventJoinButton>{
                         setState(() {
                           _isSendingDataThroughNetwork = true;
                         });
-                        var result = await widget._sportService.joinSportEvent(widget
+                        await widget._sportService.joinSportEvent(widget
                             ._mapEventData);
                         widget._onButtonRequestSend(UserEventRequestType.Join);
+                        if(!mounted) return;
                         setState(() {
                           _isSendingDataThroughNetwork = false;
                         });

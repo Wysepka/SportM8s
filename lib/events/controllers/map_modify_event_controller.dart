@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:sportm8s/core/enums/enums_container.dart';
 import 'package:sportm8s/map/models/map_event_data.dart';
@@ -80,15 +79,20 @@ class MapModifyEventController extends ChangeNotifier{
 
   @override
   void dispose() {
-    super.dispose();
     eventNameController.removeListener(_onEventNameChanged);
     eventDescriptionController.removeListener(_onEventDescriptionChanged);
     eventMaxParticipantsController.removeListener(_onEventMaxParticipantsChanged);
+
+    eventNameController.dispose();
+    eventDescriptionController.dispose();
+    eventMaxParticipantsController.dispose();
 
     nameFieldFocusNode.dispose();
     descriptionFieldFocusNode.dispose();
     maxParticipantsFocusNode.dispose();
     sportTypeFocusNode.dispose();
+
+    super.dispose();
   }
 
   String getSelectedSportEventType(){

@@ -1,5 +1,4 @@
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:sportm8s/core/extensions/string_extensions.dart';
 import 'package:sportm8s/events/map_event_widget_container.dart';

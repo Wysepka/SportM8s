@@ -157,8 +157,12 @@ class Capacity{
 
   Capacity({required this.maxParticipants , required this.currentParticipants});
   
-  factory Capacity.fromJson(Map<String, dynamic> json){
-    return Capacity(maxParticipants: json['maxParticipants'], currentParticipants: json['currentParticipants']);
+  factory Capacity.fromJson(Map<String, dynamic>? json){
+    json ??= const {};
+    return Capacity(
+      maxParticipants: (json['maxParticipants'] as num?)?.toInt() ?? 0,
+      currentParticipants: (json['currentParticipants'] as num?)?.toInt() ?? 0,
+    );
   }
 }
 
@@ -169,11 +173,13 @@ class Participant{
 
   Participant({required this.participantID , required this.isConfirmed , required this.joinedAt});
 
-  factory Participant.fromJson(Map<String, dynamic> json) {
+  factory Participant.fromJson(Map<String, dynamic>? json) {
+    json ??= const {};
     return Participant(
-      participantID: json['participantID'] as String,
-      isConfirmed: json['isConfirmed'] as bool,
-      joinedAt: DateTime.parse(json['joinedAt'] as String).toLocal(), // ✅
+      participantID: json['participantID'] as String? ?? '',
+      isConfirmed: json['isConfirmed'] as bool? ?? false,
+      joinedAt: DateTime.tryParse(json['joinedAt'] as String? ?? '')?.toLocal()
+          ?? DateTime.fromMillisecondsSinceEpoch(0),
     );
   }
 

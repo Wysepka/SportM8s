@@ -48,14 +48,11 @@ class MapViewInitializer{
   Future<MapViewDataContainer> initializeMapData() async {
     try {
       final location = await LocationUtility.loadCurrentUserLocation(loggerService);
-      LatLng initialLocation = location;
       loggerService.info("Current user location initialized properly");
 
       bool locationInitialized = true;
 
       final style = await loadMapStyle();
-      // store style somewhere if needed
-      final darkStyle = style;
       loggerService.info("Map style loaded properly");
 
       bool styleInitialized = true;

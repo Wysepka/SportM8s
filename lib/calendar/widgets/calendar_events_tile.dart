@@ -1,6 +1,4 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:sportm8s/calendar/container/calendar_static_values.dart';
 import 'package:sportm8s/calendar/widgets/calendar_overlapping_avatars.dart';
 import 'package:sportm8s/core/logger/logger_service.dart';
@@ -9,9 +7,7 @@ import 'package:sportm8s/core/utility/sport_utility.dart';
 import 'package:sportm8s/core/utility/time_utility.dart';
 import 'package:sportm8s/graphics/sportm8s_themes.dart';
 import 'package:sportm8s/map/models/map_event_data.dart';
-import 'package:sportm8s/map/models/map_sport_event_marker.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:geolocator/geolocator.dart';
 
 class CalendarEventsTile extends StatefulWidget{
   final Function(CalendarEventsTile) calendarEventsTileClicked;

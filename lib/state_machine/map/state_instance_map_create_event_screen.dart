@@ -42,10 +42,6 @@ class StateInstanceMapCreateEventScreen extends StateInstance{
 
   }
 
-  void _onDismissClicked(){
-
-  }
-
   void _onApplyClicked(MapEventData mapEventData , BuildContext context){
     _onApplyCallback(mapEventData);
 

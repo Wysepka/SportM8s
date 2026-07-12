@@ -1,10 +1,8 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sportm8s/core/logger/logger_service.dart';
 import 'package:sportm8s/core/services/storage_service.dart';
 import 'package:sportm8s/events/map_event_widget_container.dart';
-import 'package:sportm8s/services/server_sport_service.dart';
 
 class MapEventParticipantWidget extends ConsumerStatefulWidget{
 
@@ -119,7 +117,6 @@ class _MapEventParticipantWidget extends ConsumerState<MapEventParticipantWidget
   }
 
   Widget _userDisplayNameWidget(int participantIndex){
-    ColorScheme colorScheme = Theme.of(context).colorScheme;
     return Expanded(
       child: Text(
         "$participantIndex. ${widget.displayName}",

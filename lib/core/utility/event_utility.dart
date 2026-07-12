@@ -1,8 +1,6 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:sportm8s/bloc/calendar_sorter/calendar_query_container_state.dart';
-import 'package:sportm8s/core/logger/logger_service.dart';
 import 'package:sportm8s/core/utility/location_utility.dart';
 import 'package:sportm8s/core/utility/time_utility.dart';
 import 'package:sportm8s/gen/assets.gen.dart';

@@ -1,12 +1,10 @@
 
 import 'package:flutter/material.dart';
-import 'package:flutter/src/widgets/framework.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sportm8s/core/logger/logger_service.dart';
 import 'package:sportm8s/core/services/storage_service.dart';
 import 'package:sportm8s/features/auth/presentation/widgets/profile_picture_widget.dart';
 import "package:sportm8s/core/enums/enums_container.dart";
-import 'package:sportm8s/services/server_user_service.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class ChangeDisplayProfileScreen extends ConsumerStatefulWidget
@@ -20,7 +18,6 @@ class ChangeDisplayProfileScreen extends ConsumerStatefulWidget
 
 class _ChangeDisplayProfileScreen extends ConsumerState<ChangeDisplayProfileScreen> {
   final LoggerService _logger = LoggerService();
-  late final StorageService _serverUserService;
 
   late TextFormField nameTextField;
   final TextEditingController nameTextController = TextEditingController();
@@ -345,9 +342,9 @@ class _ChangeDisplayProfileScreen extends ConsumerState<ChangeDisplayProfileScre
     final surnameOk = surnameTextController.text.trim().isNotEmpty;
     final displayOk = displayNameTextController.text.trim().isNotEmpty;
 
-    final changedName = nameTextController.text != (_nameFieldLoadedValue! ?? '');
-    final changedSurname = surnameTextController.text != (_surnameFieldLoadedValue! ?? '');
-    final changedDisplay = displayNameTextController.text != (_displayNameFieldLoadedValue! ?? '');
+    final changedName = nameTextController.text != (_nameFieldLoadedValue ?? '');
+    final changedSurname = surnameTextController.text != (_surnameFieldLoadedValue ?? '');
+    final changedDisplay = displayNameTextController.text != (_displayNameFieldLoadedValue ?? '');
 
     final shouldRebuild =
         nameOk != _canSendNameValues ||

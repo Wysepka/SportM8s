@@ -1,9 +1,7 @@
 import 'dart:math';
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:sportm8s/gen/assets.gen.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import '../../graphics/sportm8s_themes.dart';
 import '../enums/enums_container.dart';
 
 class SportEventUtils {
@@ -193,7 +191,6 @@ class SportEventUtils {
         return Colors.white;
 
       case SportEventType.Invalid:
-      default:
         return const Color(0xFFBDBDBD);
     }
   }
@@ -213,7 +210,6 @@ class SportEventUtils {
 
   //TODO Add localisation
   static DropdownButton<String> getSportTypeDropdownButton_CreateEvent(Function(String?)? onChanged , String Function() getValue , double iconSize , FocusNode focusNode , BuildContext context , {bool isExpanded = false}){
-    final l10n = AppLocalizations.of(context);
     return DropdownButton<String>(
       focusNode: focusNode,
       value: getValue(),
@@ -224,7 +220,6 @@ class SportEventUtils {
   }
 
   static DropdownButton<String> getSportTypeDropdownButton_Sorter(Function(String?)? onChanged , String Function() getValue , double iconSize , FocusNode focusNode , BuildContext context){
-    final l10n = AppLocalizations.of(context);
     return DropdownButton<String>(
       focusNode: focusNode,
       isExpanded: true,
@@ -257,7 +252,6 @@ class SportEventUtils {
   static List<DropdownMenuItem<String>> getSportEventDropdownButtons_CreateEvent(BuildContext context, double iconSize){
     final l10n = AppLocalizations.of(context);
 
-    TextStyle? textStyleDefault = Theme.of(context).textTheme.labelSmall;
     TextStyle? textStyleOption = Theme.of(context).textTheme.labelMedium;
 
     List<DropdownMenuItem<String>> buttons =

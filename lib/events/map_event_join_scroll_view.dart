@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:sportm8s/core/enums/enums_container.dart';
 import 'package:sportm8s/core/extensions/string_extensions.dart';
@@ -29,11 +28,18 @@ class MapEventJoinScrollView extends StatefulWidget{
 }
 
 class _MapEventJoinScrollView extends State<MapEventJoinScrollView>{
+  late Future<List<UserDisplayNameIDDTO>> _participantsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _participantsFuture = _getEventParticipantsDisplayNames();
+  }
+
   @override
   Widget build(BuildContext context) {
     // TODO: implement build
     final l10n = AppLocalizations.of(context);
-    ColorScheme colorScheme = Theme.of(context).colorScheme;
     return ListView(
       children: [
         MapEventWidgetContainer(
@@ -89,7 +95,7 @@ class _MapEventJoinScrollView extends State<MapEventJoinScrollView>{
                   style: Theme.of(context).textTheme.titleMedium?.mapEventWidgetTitle(context),
               ),
               FutureBuilder<List<UserDisplayNameIDDTO>>(
-                future: _getEventParticipantsDisplayNames(),
+                future: _participantsFuture,
                 builder: (BuildContext context, AsyncSnapshot<List<UserDisplayNameIDDTO>> snapshot) {
                   if(snapshot.connectionState == ConnectionState.waiting){
                     return Center(
@@ -132,11 +138,13 @@ class _MapEventJoinScrollView extends State<MapEventJoinScrollView>{
 
   void _onUserEventButtonRequestReceived(UserEventRequestType requestType) async {
     await widget.onUserButtonRequestSend(requestType);
+    if(!mounted) return;
     setState(() {
       var tryGetMapEventUpdated = widget.sportRepository.getMapSportEventDataBasedOnID(widget.mapEventData.eventID);
       if(tryGetMapEventUpdated.success){
         widget.mapEventData = tryGetMapEventUpdated.data!.eventData;
       }
+      _participantsFuture = _getEventParticipantsDisplayNames();
     });
   }
 

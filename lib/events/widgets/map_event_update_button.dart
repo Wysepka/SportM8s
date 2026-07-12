@@ -1,9 +1,4 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sportm8s/map/models/map_event_data.dart';
-import 'package:sportm8s/services/server_sport_service.dart';
 
 class MapEventUpdateButton extends StatelessWidget{
   final VoidCallback onUpdateButtonClicked;

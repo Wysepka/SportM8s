@@ -1,10 +1,7 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sportm8s/core/containers/localised_key_value.dart';
-import 'package:sportm8s/core/enums/enums_container.dart';
 import 'package:sportm8s/core/extensions/formatters_extensions.dart';
-import 'package:sportm8s/core/extensions/string_extensions.dart';
 import 'package:sportm8s/core/logger/logger_service.dart';
 import 'package:sportm8s/core/styles/map_event_widget_text_style.dart';
 import 'package:sportm8s/core/utility/sport_utility.dart';
@@ -13,7 +10,6 @@ import 'package:sportm8s/dto/list_response.dart';
 import 'package:sportm8s/dto/user_display_name_id_dto.dart';
 import 'package:sportm8s/events/controllers/map_modify_event_controller.dart';
 import 'package:sportm8s/events/helpers/map_modify_event_validator.dart';
-import 'package:sportm8s/events/map_event_join_scroll_view.dart';
 import 'package:sportm8s/events/map_event_widget_container.dart';
 import 'package:sportm8s/events/widgets/map_create_event_date_picker.dart';
 import 'package:sportm8s/events/widgets/map_event_delete_button.dart';
@@ -23,7 +19,6 @@ import 'package:sportm8s/map/containers/map_event_panel_container.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:sportm8s/map/models/map_event_data.dart';
 import 'package:sportm8s/services/server_sport_service.dart';
-import 'package:sportm8s/services/server_user_service.dart';
 
 import 'widgets/map_event_text_field_widget.dart';
 
@@ -43,6 +38,7 @@ class MapEditEvent extends ConsumerStatefulWidget{
 class _MapEditEvent extends ConsumerState<MapEditEvent>{
 
   bool isUpdatingData = false;
+  late Future<List<UserDisplayNameIDDTO>> _participantsFuture;
 
   @override
   void initState() {
@@ -50,15 +46,14 @@ class _MapEditEvent extends ConsumerState<MapEditEvent>{
     super.initState();
     widget.mapModifyEventController.initWithMapEventData(widget.mapEventData);
     widget.mapModifyEventController.addListener(onControllerChanged);
+    _participantsFuture = _getEventParticipantsDisplayNames();
   }
 
   @override
   void dispose() {
-    // TODO: implement dispose
-    super.dispose();
-
-    widget.mapModifyEventController.dispose();
     widget.mapModifyEventController.removeListener(onControllerChanged);
+    widget.mapModifyEventController.dispose();
+    super.dispose();
   }
 
   void onControllerChanged(){
@@ -168,7 +163,7 @@ class _MapEditEvent extends ConsumerState<MapEditEvent>{
                                     style: Theme.of(context).textTheme.titleMedium?.mapEventWidgetTitle(context),
                                   ),
                                   FutureBuilder<List<UserDisplayNameIDDTO>>(
-                                    future: _getEventParticipantsDisplayNames(),
+                                    future: _participantsFuture,
                                     builder: (BuildContext context, AsyncSnapshot<List<UserDisplayNameIDDTO>> snapshot) {
                                       if(snapshot.connectionState == ConnectionState.waiting){
                                         return Center(
@@ -226,13 +221,12 @@ class _MapEditEvent extends ConsumerState<MapEditEvent>{
     setState(() {
       isUpdatingData = true;
     });
-    var result = await sportServerService.deleteSportEvent(widget.mapEventData);
+    await sportServerService.deleteSportEvent(widget.mapEventData);
+    if(!mounted) return;
     setState(() {
       isUpdatingData = false;
     });
-    if(mounted) {
-      widget.onDeletedEvent(context);
-    }
+    widget.onDeletedEvent(context);
   }
 
   void deleteParticipant(MapEventParticipantWidget mapEventParticipantWidget) async {
@@ -241,8 +235,10 @@ class _MapEditEvent extends ConsumerState<MapEditEvent>{
       isUpdatingData = true;
     });
     await sportServerService.removeParticipantFromEvent(widget.mapEventData, mapEventParticipantWidget.participantID);
+    if(!mounted) return;
     setState(() {
       isUpdatingData = false;
+      _participantsFuture = _getEventParticipantsDisplayNames();
     });
   }
 
@@ -264,6 +260,7 @@ class _MapEditEvent extends ConsumerState<MapEditEvent>{
         eventDuration: widget.mapModifyEventController.eventTime!
     );
     await widget.onEditEvent(mapEventData);
+    if(!mounted) return;
     setState(() {
       isUpdatingData = false;
     });

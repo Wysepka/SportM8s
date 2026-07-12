@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:http/http.dart' as http;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/io_client.dart';
@@ -140,7 +139,7 @@ class ServerService {
       
       // Get the ID token
       final token = await user.getIdToken();
-      _logger.info('Got Firebase token: ${token?.substring(0, math.min(10, token!.length))}...');
+      _logger.info('Got Firebase token: ${token?.substring(0, math.min(10, token.length))}...');
       
       final uri = Uri.parse('$baseUrl/api/auth/connect');
       _logger.info('Making request to: ${uri.toString()}');
@@ -267,6 +266,12 @@ class ServerService {
       if (response.body.isNotEmpty) {
         return jsonDecode(response.body);
       }
+      // 2xx with an empty body: synthesize a success result so callers that index
+      // into the response (e.g. response['okResult']['statusCode']) don't crash.
+      return {
+        'statusCode': response.statusCode,
+        'okResult': {'statusCode': response.statusCode, 'data': true},
+      };
     } catch (e) {
       _logger.error('Error in POST request to $endpoint: $e');
       rethrow;
@@ -308,6 +313,12 @@ class ServerService {
       if (response.body.isNotEmpty) {
         return jsonDecode(response.body);
       }
+      // 2xx with an empty body: synthesize a success result so callers that index
+      // into the response (e.g. response['okResult']['statusCode']) don't crash.
+      return {
+        'statusCode': response.statusCode,
+        'okResult': {'statusCode': response.statusCode, 'data': true},
+      };
     } catch (e) {
       _logger.error('Error in PATCH request to $endpoint: $e');
       rethrow;
@@ -348,6 +359,12 @@ class ServerService {
       if (response.body.isNotEmpty) {
         return jsonDecode(response.body);
       }
+      // 2xx with an empty body: synthesize a success result so callers that index
+      // into the response (e.g. response['okResult']['statusCode']) don't crash.
+      return {
+        'statusCode': response.statusCode,
+        'okResult': {'statusCode': response.statusCode, 'data': true},
+      };
     } catch (e) {
       _logger.error('Error in POST request to $endpoint: $e');
       rethrow;
@@ -461,8 +478,6 @@ class ServerService {
       }
 
       final data = jsonDecode(response.body);
-
-      final nextToken = data["x-ms-continuation"];
 
       return data;
 

@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:sportm8s/calendar/container/calendar_date_range.dart';
 import 'package:sportm8s/core/enums/enums_container.dart';
@@ -142,7 +141,6 @@ class TimeUtility{
         return CalendarWeekDay.Sunday;
       default:
         return CalendarWeekDay.Invalid;
-        throw ArgumentError('Invalid weekDay index: $weekDay. Expected value in range 0..6.');
     }
   }
 
