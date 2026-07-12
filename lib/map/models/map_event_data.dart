@@ -1,26 +1,26 @@
-import 'dart:ffi';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:sportm8s/map/models/map_sport_event_marker.dart';
+import 'package:sportm8s/core/logger/logger_config.dart';
+import 'package:sportm8s/core/logger/logger_service.dart';
 
 import '../../core/enums/enums_container.dart';
 
 class MapEventData
 {
-  final String eventName;
-  final String eventDescription;
-  final SportEventType sportEventType;
+  String eventName;
+  String eventDescription;
+  SportEventType sportEventType;
   final LatLng position;
-  final Capacity capacity;
+  Capacity capacity;
   final String eventID;
   final String creatorID;
   final Map<String , Participant> participantsIDs;
-  final DateTime eventStartDate;
-  final TimeOfDay eventDuration;
+  DateTime eventStartDate;
+  TimeOfDay eventDuration;
 
-  const MapEventData({
+  List<VoidCallback> onDataChangeSubscriber = [];
+
+  MapEventData({
       required this.eventName,
       required this.eventDescription ,
       required this.sportEventType,
@@ -46,6 +46,108 @@ class MapEventData
         eventDuration: mapEventData.eventDuration,
         capacity: mapEventData.capacity,
     );
+  }
+
+  void update(MapEventData otherMatching , LoggerService loggerService){
+    if(otherMatching.eventID != eventID){
+      loggerService.log.e("Wrong MapEventData, eventID is different , current ${eventID} , matching: ${otherMatching.eventID}");
+    }
+    if(eventName != otherMatching.eventName) {
+      eventName = otherMatching.eventName;
+      invokeOnDataChangedCallbacks();
+    }
+    if(eventDescription != otherMatching.eventDescription){
+      eventDescription = otherMatching.eventDescription;
+      invokeOnDataChangedCallbacks();
+    }
+    if(sportEventType != otherMatching.sportEventType){
+      sportEventType = otherMatching.sportEventType;
+      invokeOnDataChangedCallbacks();
+    }
+
+    bool participantsChanged = syncParticipantsMap(participantsIDs, otherMatching.participantsIDs);
+    if(participantsChanged){
+      invokeOnDataChangedCallbacks();
+    }
+
+    if(eventStartDate != otherMatching.eventStartDate){
+      eventStartDate = otherMatching.eventStartDate;
+      invokeOnDataChangedCallbacks();
+    }
+    if(eventDuration != otherMatching.eventDuration){
+      eventDuration = otherMatching.eventDuration;
+      invokeOnDataChangedCallbacks();
+    }
+    if(capacity.currentParticipants != otherMatching.capacity.currentParticipants || capacity.maxParticipants != otherMatching.capacity.maxParticipants){
+      capacity = otherMatching.capacity;
+      invokeOnDataChangedCallbacks();
+    }
+  }
+
+  void invokeOnDataChangedCallbacks(){
+    for(int i=0; i<onDataChangeSubscriber.length; i++){
+      onDataChangeSubscriber[i]();
+    }
+  }
+
+  bool syncParticipantsMap(
+      Map<String, Participant> target,
+      Map<String, Participant> source,
+      ) {
+    bool hasChanged = false;
+
+    // Remove entries that no longer exist in source
+    final keysToRemove = target.keys
+        .where((key) => !source.containsKey(key))
+        .toList();
+
+    for (final key in keysToRemove) {
+      target.remove(key);
+      hasChanged = true;
+    }
+
+    // Insert or update entries from source
+    for (final entry in source.entries) {
+      final key = entry.key;
+      final sourceParticipant = entry.value;
+      final targetParticipant = target[key];
+
+      if (targetParticipant == null) {
+        target[key] = sourceParticipant;
+        hasChanged = true;
+        continue;
+      }
+
+      final isDifferent =
+          targetParticipant.participantID != sourceParticipant.participantID ||
+              targetParticipant.isConfirmed != sourceParticipant.isConfirmed ||
+              !targetParticipant.joinedAt.isAtSameMomentAs(sourceParticipant.joinedAt);
+
+      if (isDifferent) {
+        target[key] = sourceParticipant;
+        hasChanged = true;
+      }
+    }
+
+    return hasChanged;
+  }
+
+  void registerToDataChange(VoidCallback voidCallback){
+    if(!onDataChangeSubscriber.contains(voidCallback)) {
+      onDataChangeSubscriber.add(voidCallback);
+    }
+    else{
+      LoggerService().log.e("Trying to register twice the same method for MapEventDataChange Data: ${eventID} , Callback:${voidCallback}");
+    }
+  }
+
+  void unregisterToDataChange(VoidCallback voidCallback){
+    if(onDataChangeSubscriber.contains(voidCallback)){
+      onDataChangeSubscriber.remove(voidCallback);
+    }
+    else{
+      LoggerService().log.e("Trying to unregister twice the same method for MapEventDataChange Data: ${eventID} , Callback:${voidCallback}");
+    }
   }
 }
 

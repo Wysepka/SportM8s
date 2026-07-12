@@ -47,20 +47,12 @@ class TimeUtility{
         '${target.year}';
   }
 
-  static String formatHourMinute(DateTime dateTime) {
-    final int hour = dateTime.hour;
-    final int minute = dateTime.minute;
+  static String formatHourMinute(TimeOfDay timeOfDay) {
+    final hour = timeOfDay.hourOfPeriod == 0 ? 12 : timeOfDay.hourOfPeriod;
+    final minute = timeOfDay.minute.toString().padLeft(2, '0');
+    final period = timeOfDay.period == DayPeriod.am ? 'AM' : 'PM';
 
-    final int hour12 = hour == 0
-        ? 12
-        : hour > 12
-        ? hour - 12
-        : hour;
-
-    final String minuteString = minute.toString().padLeft(2, '0');
-    final String period = hour >= 12 ? 'PM' : 'AM';
-
-    return '$hour12:$minuteString $period';
+    return '$hour:$minute $period';
   }
 
   static CalendarDateRange getCalendarDateRange(DateTime selectedDate){
@@ -198,5 +190,15 @@ class TimeUtility{
     );
 
     return !target.isBefore(start) && !target.isAfter(end);
+  }
+
+  static DateTime combineDateAndTime(DateTime date, TimeOfDay time) {
+    return DateTime(
+      date.year,
+      date.month,
+      date.day,
+      time.hour,
+      time.minute,
+    );
   }
 }

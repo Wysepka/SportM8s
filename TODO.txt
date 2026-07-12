@@ -27,7 +27,7 @@
 
  REJECTED ----- 26. IMPORTANT !!! Replace UserModel.id with GUID -----
 
- 25.A Split MapSideView (location and style logic) to MapViewComponentLoader
+ 25.DONED A Split MapSideView (location and style logic) to MapViewComponentLoader
 
  27. DONED Calendar
  27.1 DONED Calendar view with sorting options (date, distance, sport type), participating at top
@@ -51,26 +51,32 @@
  39. Goggle sign in session, and re-auth when wanting another user
  40. Event Creation at start of map is not caching starting pos when not pinched/moved mouse
  41. Check on virtual machine different kind of aspect ratios and emulators
- 42. verify pushing/replacing screens
+ 42. DONED verify pushing/replacing screens
  43. Missing icons on some buttons
  44. Loaded Map data is empty bug
- 45. DONED IN-PROGRESS In map event details wrong avatar is loaded (probably wrong id and sorted alphabetically)
+ 45. DONED In map event details wrong avatar is loaded (probably wrong id and sorted alphabetically)
  46. Add loading indicator when logging with google
  47. Replace appbar with bottom nav bar panel
  48. Check what is wrong with Invalid SportEvent dropdown
- 49. IMPORTANT , exception thrown when map is being zoom out at max
- 50. Give moving constraints to the polish region only in OSM map
- 51. Add current_localization button and lerping when clicked in map stack overlay
- 52. mapEvent can be opened by single tap
- 53. currentPosition icon/indicator
+ 49. DONED , exception thrown when map is being zoom out at max
+ 50. DONED Give moving constraints to the polish region only in OSM map
+ 51. DONED Add current_localization button and lerping when clicked in map stack overlay
+ 52. DONED mapEvent can be opened by single tap
+ 53. DONED currentPosition icon/indicator
  54. Once happened that Join Event button did not work
  55. Add icons for event fields in MapJoinEvent
  56. Add User Session caching (email or google)
  57. add hero animation to MapJoinEvent
+ 58. JoinButton disabled when currParticipants == maxParticipants
+ 59. Update and add localisation string values
+ 60. Add overlay screen when backend request sending/receiving in Create/Join screens
+ 61. Add confirmation popup when deleting event
+ 62. check if exiting some pop view before backend result comes back breaks anything
+ 63. Add credits screen
+ 64. Check loading overlay when requesting patch/post in Map[Action]Screen
+ 65. Add MapIcon opacity 50% on past events and text overlay signalling that event is over
 
- NOW  49, 50 , 53
-
-1. Clone repository on Laptop and check whats missing and poppin
+1. DONED Clone repository on Laptop and check whats missing and poppin
 
 CREDITS
 1. https://unblast.com/12-free-sport-icons-ai-sketch ai icons give credtis

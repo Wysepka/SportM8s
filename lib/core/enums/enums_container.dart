@@ -46,6 +46,8 @@ enum EventServiceRequestType{
   Idle,
   CreatingEvent,
   JoiningEvent,
+  ModifyingEvent,
+  LoadingEventScreen,
 }
 
 enum UserEventRequestType{
@@ -119,4 +121,11 @@ enum MapScreenType{
   Invalid,
   MapSideView,
   MapSelectEventPosition,
+}
+
+enum EventTimeDisplayType{
+  Invalid,
+  Modify,
+  Join,
+  Past,
 }

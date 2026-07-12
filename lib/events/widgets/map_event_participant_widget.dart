@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sportm8s/core/logger/logger_service.dart';
 import 'package:sportm8s/core/services/storage_service.dart';
 import 'package:sportm8s/events/map_event_widget_container.dart';
+import 'package:sportm8s/services/server_sport_service.dart';
 
 class MapEventParticipantWidget extends ConsumerStatefulWidget{
 
@@ -11,10 +12,12 @@ class MapEventParticipantWidget extends ConsumerStatefulWidget{
   final double profileAvatarRadius;
   final String participantID;
   final int participantIndex;
+  final bool creatorView;
+  final bool isUserCreator;
 
-  MapEventParticipantWidget(this.displayName , this.profileAvatarRadius , this.participantID , this.participantIndex);
+  final void Function(MapEventParticipantWidget participantWidget)? deleteParticipantCallback;
 
-
+  MapEventParticipantWidget(this.displayName , this.profileAvatarRadius , this.participantID , this.participantIndex, this.creatorView, this.isUserCreator, this.deleteParticipantCallback);
 
   @override
   ConsumerState<ConsumerStatefulWidget> createState() => _MapEventParticipantWidget();
@@ -72,6 +75,26 @@ class _MapEventParticipantWidget extends ConsumerState<MapEventParticipantWidget
                         ),
                       ),
                       _userDisplayNameWidget(widget.participantIndex + 1),
+                      if(widget.creatorView && !widget.isUserCreator)...{
+                        SizedBox(
+                          width: 5,
+                        ),
+                        SizedBox(
+                          width: widget.profileAvatarRadius * 2,
+                          height: widget.profileAvatarRadius * 2,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.red,
+                            ),
+                            child: IconButton(
+                                onPressed: deleteParticipant,
+                                icon: Icon(Icons.person_remove),
+                                color: Colors.white,
+                            ),
+                          ),
+                        )
+                      },
                     ]
                   ),
                 );
@@ -87,6 +110,12 @@ class _MapEventParticipantWidget extends ConsumerState<MapEventParticipantWidget
           return CircularProgressIndicator();
         }
     );
+  }
+
+  void deleteParticipant(){
+    if(widget.deleteParticipantCallback != null) {
+      widget.deleteParticipantCallback!(widget);
+    }
   }
 
   Widget _userDisplayNameWidget(int participantIndex){
