@@ -15,25 +15,20 @@ class StateInstanceMapEditEvent extends StateInstance{
   @override
   void onEntered(BuildContext context) {
     if(context.mounted) {
-      Navigator.of(context).push(
-          MaterialPageRoute(
-              builder: (context) =>
-                  Scaffold(
-                    appBar: AppBar(
-                      title: Text("Edit Event"),
-                      leading: IconButton(
-                          onPressed: (){
-                            Navigator.of(context).pop();
-                            stateMachineResolver.goToState(StateInstanceMapIdle, context);
-                          },
-                          icon: Icon(Icons.arrow_back)
-                      ),
-                    ),
-                    body: SafeArea(
-                      child: MapEditEvent(mapEventData:  _getMapEventData() , onEditEvent: onEditEventCallback,onDeletedEvent: onDeletedEvent),
-                    ),
-                  )
-          )
+      pushStateRoute(
+        context,
+        MaterialPageRoute(
+            builder: (context) =>
+                Scaffold(
+                  appBar: AppBar(
+                    title: Text("Edit Event"),
+                  ),
+                  body: SafeArea(
+                    child: MapEditEvent(mapEventData:  _getMapEventData() , onEditEvent: onEditEventCallback,onDeletedEvent: onDeletedEvent),
+                  ),
+                )
+        ),
+        returnTo: StateInstanceMapIdle,
       );
     }
   }
@@ -45,7 +40,7 @@ class StateInstanceMapEditEvent extends StateInstance{
   }
 
   void onDeletedEvent(BuildContext context){
-    stateMachineResolver.goToState(StateInstanceMapIdle, context);
+    // Popping the route returns the state machine to Idle (see pushStateRoute).
     Navigator.of(context).pop();
     sportEventEngine.update();
   }

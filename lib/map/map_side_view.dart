@@ -19,7 +19,6 @@ import 'package:sportm8s/map/panels/map_view_bottom_panel.dart';
 import 'package:sportm8s/map/panels/map_view_bottom_panel_controller.dart';
 import 'package:sportm8s/state_machine/map/state_instance_map_create_event_select_point.dart';
 import 'package:sportm8s/state_machine/map/state_instance_map_edit_event.dart';
-import 'package:sportm8s/state_machine/map/state_instance_map_idle.dart';
 import 'package:sportm8s/state_machine/map/state_instance_map_join_event.dart';
 import 'package:sportm8s/state_machine/map/state_machine_map_resolver.dart';
 import 'package:vector_map_tiles/vector_map_tiles.dart';
@@ -277,8 +276,6 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
       }
     }
 
-    _stateMachineResolver.goToState(StateInstanceMapIdle , context);
-
     widget.sportEventEngine.update();
   }
 
@@ -297,8 +294,6 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
     }
 
     widget.sportEventEngine.update();
-
-    _stateMachineResolver.goToState(StateInstanceMapIdle, context);
   }
 
   List<Marker> _getMarkers(){
