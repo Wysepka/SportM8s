@@ -68,7 +68,6 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
 
     final mapCallbacksContainer = MapCallbacksContainer(
       onCreateEventCallback: _applyCreateEvent,
-      onJoinEventCallback: _applyJoinEvent,
       getCurrentMapEventData: getCurrentClickedMapEvent,
       onEditEventCallback: _applyEditEvent
     );
@@ -281,23 +280,6 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
     _stateMachineResolver.goToState(StateInstanceMapIdle , context);
 
     widget.sportEventEngine.update();
-  }
-
-  Future<void> _applyJoinEvent(MapEventData mapEventData) async {
-    setState(() {
-      _eventRequestType = EventServiceRequestType.JoiningEvent;
-    });
-    ApiResult<bool> result = await widget.sportEventEngine.sportService.joinSportEvent(mapEventData);
-    if(!mounted) return;
-    setState(() {
-      _eventRequestType = EventServiceRequestType.Idle;
-    });
-    if(!result.success){
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text("Could not send MapEventData E: ${(result as ErrorResult<bool>).error.errorMessage}")));
-    }
-
-    _stateMachineResolver.goToState(StateInstanceMapIdle, context);
   }
 
   Future<void> _applyEditEvent(MapEventData mapEventData) async {

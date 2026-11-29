@@ -9,11 +9,10 @@ import 'package:sportm8s/state_machine/state_instance.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class StateInstanceMapJoinEvent extends StateInstance{
-  final void Function(MapEventData mapEventData) onJoinEventCallback;
   final MapEventData Function() _getCurrentMapEventData;
   final SportEventEngine sportEventEngine;
 
-  StateInstanceMapJoinEvent(super.stateMachineResolver , this.onJoinEventCallback , this._getCurrentMapEventData , this.sportEventEngine);
+  StateInstanceMapJoinEvent(super.stateMachineResolver , this._getCurrentMapEventData , this.sportEventEngine);
 
   @override
   void onEntered(BuildContext context) {

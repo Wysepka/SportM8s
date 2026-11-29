@@ -34,12 +34,6 @@ class MapViewDataContainer extends ChangeNotifier{
   }
 }
 
-class MapViewDataController extends ChangeNotifier{
-
-
-
-}
-
 class MapViewInitializer{
   final LoggerService loggerService;
 
