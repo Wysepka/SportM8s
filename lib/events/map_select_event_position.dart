@@ -15,7 +15,7 @@ class MapSelectEventPosition extends StatefulWidget{
   final SportEventEngine sportEventEngine;
   final void Function(BuildContext) onConfirmedLocationCallback;
 
-  MapSelectEventPosition(this.mapViewDataContainer, this.sportEventEngine , this.onConfirmedLocationCallback);
+  const MapSelectEventPosition(this.mapViewDataContainer, this.sportEventEngine , this.onConfirmedLocationCallback, {super.key});
 
   @override
   State<StatefulWidget> createState() => _MapSelectEventPosition();
@@ -76,7 +76,7 @@ class _MapSelectEventPosition extends State<MapSelectEventPosition> with TickerP
               theme: widget.mapViewDataContainer.style!.theme,
               tileProviders: widget.mapViewDataContainer.style!.providers,
             ),
-            //MarkerLayer(markers: RandomUtility.getMarkers_Test(_getMarkerWidth, _getMarkerHeight, _getMapIcon , _getZoomMultiplier))
+            //MarkerLayer(markers: RandomUtility.getTestMarkers(_getMarkerWidth, _getMarkerHeight, _getMapIcon , _getZoomMultiplier))
             SafeArea(child: MarkerLayer(markers: _getMarkers()))
           ]
         ),

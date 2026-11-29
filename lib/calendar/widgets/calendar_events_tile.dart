@@ -193,6 +193,8 @@ class _CalendarEventsTile extends State<CalendarEventsTile>{
   }
 
   Future<Widget> getTileMiddlePanelWidget() async {
+    // Read the theme before the await: the context may be gone afterwards.
+    final textTheme = Theme.of(context).textTheme;
 
     String timeLocationFormated = TimeUtility.getRelativeDayLabel(widget.mapSportEventData.eventStartDate);
     timeLocationFormated += " ${TimeUtility.formatHourMinute(widget.mapSportEventData.eventDuration)}";
@@ -211,7 +213,7 @@ class _CalendarEventsTile extends State<CalendarEventsTile>{
               Expanded(
                 child: Text(
                   timeLocationFormated ,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(fontSize: 8),
+                  style: textTheme.labelSmall?.copyWith(fontSize: 8),
                   overflow: TextOverflow.fade,
                   maxLines: 1,
                   softWrap: false,
@@ -222,7 +224,7 @@ class _CalendarEventsTile extends State<CalendarEventsTile>{
           SizedBox(height: 2,),
           Text(
             widget.mapSportEventData.eventDescription,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(fontSize: 10),
+            style: textTheme.labelMedium?.copyWith(fontSize: 10),
             overflow: TextOverflow.ellipsis,
             maxLines: 4,
             softWrap: true,

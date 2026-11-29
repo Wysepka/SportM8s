@@ -99,7 +99,7 @@ class _ChangeDisplayProfileScreen extends ConsumerState<ChangeDisplayProfileScre
                     ),
                     SizedBox(height: 20,),
                     Card(
-                      color: Theme.of(context).colorScheme.surface.withOpacity(0.6),
+                      color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.6),
                       child: Form(
                         child: Column(
                           children: [
@@ -120,7 +120,7 @@ class _ChangeDisplayProfileScreen extends ConsumerState<ChangeDisplayProfileScre
                     child: IgnorePointer(
                       ignoring: true,
                       child: Container(
-                        color: Colors.black.withOpacity(0.3),
+                        color: Colors.black.withValues(alpha: 0.3),
                         child: Center(
                           child: CircularProgressIndicator(),
                         ),

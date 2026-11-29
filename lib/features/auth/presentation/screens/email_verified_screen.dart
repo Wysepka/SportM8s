@@ -4,7 +4,7 @@ import 'package:sportm8s/events/map_event_widget_container.dart';
 
 class EmailVerifiedScreen extends StatelessWidget{
 
-  const EmailVerifiedScreen();
+  const EmailVerifiedScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

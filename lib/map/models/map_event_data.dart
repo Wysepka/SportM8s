@@ -50,7 +50,7 @@ class MapEventData
 
   void update(MapEventData otherMatching , LoggerService loggerService){
     if(otherMatching.eventID != eventID){
-      loggerService.log.e("Wrong MapEventData, eventID is different , current ${eventID} , matching: ${otherMatching.eventID}");
+      loggerService.log.e("Wrong MapEventData, eventID is different , current $eventID , matching: ${otherMatching.eventID}");
     }
     if(eventName != otherMatching.eventName) {
       eventName = otherMatching.eventName;
@@ -137,7 +137,7 @@ class MapEventData
       onDataChangeSubscriber.add(voidCallback);
     }
     else{
-      LoggerService().log.e("Trying to register twice the same method for MapEventDataChange Data: ${eventID} , Callback:${voidCallback}");
+      LoggerService().log.e("Trying to register twice the same method for MapEventDataChange Data: $eventID , Callback:$voidCallback");
     }
   }
 
@@ -146,7 +146,7 @@ class MapEventData
       onDataChangeSubscriber.remove(voidCallback);
     }
     else{
-      LoggerService().log.e("Trying to unregister twice the same method for MapEventDataChange Data: ${eventID} , Callback:${voidCallback}");
+      LoggerService().log.e("Trying to unregister twice the same method for MapEventDataChange Data: $eventID , Callback:$voidCallback");
     }
   }
 }
@@ -199,6 +199,6 @@ class EventDateTimeContainer{
   EventDateTimeContainer(this.eventDataTimeType , this.eventDateTime , this.mapEventDatas);
 
   EventDateTimeContainer copyWith(EventDataTimeType? timeType , DateTime? eventTime , List<MapEventData>? otherDatas){
-    return EventDateTimeContainer(timeType ?? this.eventDataTimeType , eventTime ?? this.eventDateTime, otherDatas ?? mapEventDatas);
+    return EventDateTimeContainer(timeType ?? eventDataTimeType , eventTime ?? eventDateTime, otherDatas ?? mapEventDatas);
   }
 }

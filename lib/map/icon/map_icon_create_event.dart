@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 class MapIconCreateEvent extends StatefulWidget{
+  const MapIconCreateEvent({super.key});
+
   @override
   State<StatefulWidget> createState() => _MapIconCreateEvent();
 

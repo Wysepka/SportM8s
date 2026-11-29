@@ -151,7 +151,7 @@ class _MapEditEvent extends ConsumerState<MapEditEvent>{
                                     l10n?.event_Title_EventType ?? "Event Type",
                                     style: Theme.of(context).textTheme.titleMedium?.mapEventWidgetTitle(context),
                                   ),
-                                  SportEventUtils.getSportTypeDropdownButton_CreateEvent(widget.mapModifyEventController.onDropdownSportEventTypeChanged , widget.mapModifyEventController.getSelectedSportEventType ,20 , widget.mapModifyEventController.sportTypeFocusNode , context)
+                                  SportEventUtils.getSportTypeDropdownButtonCreateEvent(widget.mapModifyEventController.onDropdownSportEventTypeChanged , widget.mapModifyEventController.getSelectedSportEventType ,20 , widget.mapModifyEventController.sportTypeFocusNode , context)
                                 ])
                             ),
                             MapCreateEventDatePicker(widget.mapModifyEventController.onEventDateTimeSelected, widget.mapModifyEventController.eventDate, widget.mapModifyEventController.onEventTimeOfDatSelected , widget.mapModifyEventController.eventTime),

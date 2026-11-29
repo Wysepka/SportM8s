@@ -44,11 +44,11 @@ class StorageService
 {
   final LoggerService _logger = LoggerService();
 
-  static const String PrivacyPolicyKey = "PrivacyPolicyAccepted";
-  static const String TermsOfServiceKey = "TermsOfServiceAccepted";
-  static const String EndUserLicenseKey = "EndUserLicenseAccepted";
-  static const String DataCollectionConsentKey = "DataCollectionConsentAccepted";
-  static const String ProfileDisplayChanged = "ProfileDisplayChanged";
+  static const String privacyPolicyKey = "PrivacyPolicyAccepted";
+  static const String termsOfServiceKey = "TermsOfServiceAccepted";
+  static const String endUserLicenseKey = "EndUserLicenseAccepted";
+  static const String dataCollectionConsentKey = "DataCollectionConsentAccepted";
+  static const String profileDisplayChangedKey = "ProfileDisplayChanged";
 
   static StorageService? _storageService;
   static SharedPreferences? _sharedPreferences;
@@ -76,22 +76,22 @@ class StorageService
   }
 
   Future<bool> hasPrivacyPolicyAccepted(WidgetRef ref) async =>
-      await _getAgreementStatus(ref, PrivacyPolicyKey);
+      await _getAgreementStatus(ref, privacyPolicyKey);
 
   Future<bool> hasTermsOfServiceAccepted(WidgetRef ref) async =>
-      await _getAgreementStatus(ref, TermsOfServiceKey);
+      await _getAgreementStatus(ref, termsOfServiceKey);
 
   Future<bool> hasEndUserLicenseAccepted(WidgetRef ref) async =>
-      await _getAgreementStatus(ref, EndUserLicenseKey);
+      await _getAgreementStatus(ref, endUserLicenseKey);
 
   Future<bool> hasDataCollectionConsentAccepted(WidgetRef ref) async =>
-      await _getAgreementStatus(ref, DataCollectionConsentKey);
+      await _getAgreementStatus(ref, dataCollectionConsentKey);
 
   Future<bool> setPrivacyPolicyAccepted(WidgetRef ref, bool value) async {
-    final result = await _sharedPreferences?.setBool(PrivacyPolicyKey, value);
+    final result = await _sharedPreferences?.setBool(privacyPolicyKey, value);
     if (value && result == true) {
       try {
-        await ref.read(agreementUpdateProvider).notifyAgreementAccepted(PrivacyPolicyKey);
+        await ref.read(agreementUpdateProvider).notifyAgreementAccepted(privacyPolicyKey);
       } catch (e) {
         _logger.error('Error updating privacy policy agreement on server', e);
       }
@@ -100,10 +100,10 @@ class StorageService
   }
 
   Future<bool> setTermsOfServiceAccepted(WidgetRef ref, bool value) async {
-    final result = await _sharedPreferences?.setBool(TermsOfServiceKey, value);
+    final result = await _sharedPreferences?.setBool(termsOfServiceKey, value);
     if (value && result == true) {
       try {
-        await ref.read(agreementUpdateProvider).notifyAgreementAccepted(TermsOfServiceKey);
+        await ref.read(agreementUpdateProvider).notifyAgreementAccepted(termsOfServiceKey);
       } catch (e) {
         _logger.error('Error updating terms of service agreement on server', e);
       }
@@ -112,10 +112,10 @@ class StorageService
   }
 
   Future<bool> setEndUserLicenseAccepted(WidgetRef ref, bool value) async {
-    final result = await _sharedPreferences?.setBool(EndUserLicenseKey, value);
+    final result = await _sharedPreferences?.setBool(endUserLicenseKey, value);
     if (value && result == true) {
       try {
-        await ref.read(agreementUpdateProvider).notifyAgreementAccepted(EndUserLicenseKey);
+        await ref.read(agreementUpdateProvider).notifyAgreementAccepted(endUserLicenseKey);
       } catch (e) {
         _logger.error('Error updating end user license agreement on server', e);
       }
@@ -124,10 +124,10 @@ class StorageService
   }
 
   Future<bool> setDataCollectionConsentAccepted(WidgetRef ref, bool value) async {
-    final result = await _sharedPreferences?.setBool(DataCollectionConsentKey, value);
+    final result = await _sharedPreferences?.setBool(dataCollectionConsentKey, value);
     if (value && result == true) {
       try {
-        await ref.read(agreementUpdateProvider).notifyAgreementAccepted(DataCollectionConsentKey);
+        await ref.read(agreementUpdateProvider).notifyAgreementAccepted(dataCollectionConsentKey);
       } catch (e) {
         _logger.error('Error updating data collection consent on server', e);
       }
@@ -138,10 +138,10 @@ class StorageService
   // Debug method to reset all agreements
   Future<void> debugResetAllAgreements(WidgetRef ref) async {
     try {
-      await _sharedPreferences?.setBool(PrivacyPolicyKey, false);
-      await _sharedPreferences?.setBool(TermsOfServiceKey, false);
-      await _sharedPreferences?.setBool(EndUserLicenseKey, false);
-      await _sharedPreferences?.setBool(DataCollectionConsentKey, false);
+      await _sharedPreferences?.setBool(privacyPolicyKey, false);
+      await _sharedPreferences?.setBool(termsOfServiceKey, false);
+      await _sharedPreferences?.setBool(endUserLicenseKey, false);
+      await _sharedPreferences?.setBool(dataCollectionConsentKey, false);
       await ref.read(agreementUpdateProvider).notifyAllAgreementsReset();
       _logger.debug('All agreements have been reset');
     } catch (e) {
@@ -152,10 +152,10 @@ class StorageService
   // Update the debug print method
   Future<void> debugPrintAgreementStates(WidgetRef ref) async {
     _logger.debug('''Agreement States:
-      Privacy Policy Accepted (Local): ${_sharedPreferences?.getBool(PrivacyPolicyKey)}
-      Terms of Service Accepted (Local): ${_sharedPreferences?.getBool(TermsOfServiceKey)}
-      End User License Accepted (Local): ${_sharedPreferences?.getBool(EndUserLicenseKey)}
-      Data Collection Consent Accepted (Local): ${_sharedPreferences?.getBool(DataCollectionConsentKey)}
+      Privacy Policy Accepted (Local): ${_sharedPreferences?.getBool(privacyPolicyKey)}
+      Terms of Service Accepted (Local): ${_sharedPreferences?.getBool(termsOfServiceKey)}
+      End User License Accepted (Local): ${_sharedPreferences?.getBool(endUserLicenseKey)}
+      Data Collection Consent Accepted (Local): ${_sharedPreferences?.getBool(dataCollectionConsentKey)}
       
       Privacy Policy Accepted (Server): ${await hasPrivacyPolicyAccepted(ref)}
       Terms of Service Accepted (Server): ${await hasTermsOfServiceAccepted(ref)}
@@ -257,7 +257,7 @@ class StorageService
       final serverUserService = ref.read(serverUserServiceProvider);
       final profileDisplayChangeResult = await serverUserService.setProfileDisplayParam(value, type);
       if(profileDisplayChangeResult){
-        await _sharedPreferences?.setBool(ProfileDisplayChanged, true);
+        await _sharedPreferences?.setBool(profileDisplayChangedKey, true);
       }
       return profileDisplayChangeResult;
     }

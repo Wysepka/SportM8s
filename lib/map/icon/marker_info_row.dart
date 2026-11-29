@@ -8,13 +8,13 @@ class MarkerInfoRow extends StatelessWidget {
   final double zoom;
 
   const MarkerInfoRow({
-    Key? key,
+    super.key,
     required this.icon,
     required this.text,
     required this.zoom,
     this.maxLines = 1,
     this.isTitle = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

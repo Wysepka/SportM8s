@@ -61,7 +61,7 @@ class MapModifyEventValidator{
     }
     int? intValue = int.tryParse(fieldValue);
     if(intValue == null){
-      loggerService.log.e("Could not parse: ${fieldValue} as MaxParticipants number");
+      loggerService.log.e("Could not parse: $fieldValue as MaxParticipants number");
       controller.maxParticipantsSelected = false;
       return;
     }

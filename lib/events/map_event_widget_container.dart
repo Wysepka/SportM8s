@@ -8,7 +8,7 @@ class MapEventWidgetContainer extends StatelessWidget
   final double? paddingHorizontal;
   final double? paddingVertical;
 
-  const MapEventWidgetContainer({required this.child , this.marginHorizontal , this.marginVertical , this.paddingHorizontal , this.paddingVertical});
+  const MapEventWidgetContainer({super.key, required this.child , this.marginHorizontal , this.marginVertical , this.paddingHorizontal , this.paddingVertical});
 
   @override
   Widget build(BuildContext context) {
@@ -27,11 +27,11 @@ class MapEventWidgetContainer extends StatelessWidget
           color: colorScheme.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: colorScheme.outlineVariant.withOpacity(0.8) ,
+            color: colorScheme.outlineVariant.withValues(alpha: 0.8) ,
             width: 1),
           boxShadow:[
             BoxShadow(
-              color: colorScheme.shadow.withOpacity(0.18), // shadow color
+              color: colorScheme.shadow.withValues(alpha: 0.18), // shadow color
               //blurRadius: 2,                         // softens the shadow
               blurRadius: 10,                         // softens the shadow
               offset: Offset(0, 6),                  // moves shadow right & down

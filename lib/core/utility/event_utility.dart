@@ -10,7 +10,7 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../enums/enums_container.dart';
 
 class EventUtility{
-  static Image GetEventIconBasedOnEventParam(EventParamType eventParamType , double width, double height){
+  static Image getEventIconBasedOnEventParam(EventParamType eventParamType , double width, double height){
     switch(eventParamType){
       case EventParamType.EventDate:
         return Image.asset(Assets.icons.events.iconsCalendar.path ,width: width, height: height);

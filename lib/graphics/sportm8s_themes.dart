@@ -126,10 +126,6 @@ class SportM8sTheme {
     surfaceContainerHigh: SportM8sColors.surfaceContainerHigh,
     surfaceContainerHighest: SportM8sColors.surfaceContainerHighest,
 
-    // Background
-    background: SportM8sColors.primary,
-    onBackground: SportM8sColors.textPrimary,
-
     // Outlines
     outline: SportM8sColors.outline,
     outlineVariant: SportM8sColors.outlineVariant,
@@ -174,24 +170,24 @@ class SportM8sTheme {
           headerForegroundColor: SportM8sColors.textPrimary,
 
           // "Today" outline / highlight
-          todayForegroundColor: MaterialStateProperty.all(SportM8sColors.accent),
+          todayForegroundColor: WidgetStateProperty.all(SportM8sColors.accent),
 
           // Day numbers
           dayForegroundColor:
-          MaterialStateProperty.all(SportM8sColors.textPrimary),
+          WidgetStateProperty.all(SportM8sColors.textPrimary),
 
           // Selected day circle + its text
-          dayBackgroundColor: MaterialStateProperty.resolveWith((states) {
-            if (states.contains(MaterialState.selected)) {
+          dayBackgroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
               return SportM8sColors.accent;
             }
             return null;
           }),
-          dayOverlayColor: MaterialStateProperty.resolveWith((states) {
-            if (states.contains(MaterialState.pressed) ||
-                states.contains(MaterialState.hovered) ||
-                states.contains(MaterialState.focused)) {
-              return SportM8sColors.accent.withOpacity(0.12);
+          dayOverlayColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.pressed) ||
+                states.contains(WidgetState.hovered) ||
+                states.contains(WidgetState.focused)) {
+              return SportM8sColors.accent.withValues(alpha: 0.12);
             }
             return null;
           }),

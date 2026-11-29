@@ -16,12 +16,12 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 
 class MapEventJoinScrollView extends StatefulWidget{
-  MapEventData mapEventData;
+  final MapEventData mapEventData;
   final ServerSportService sportService;
   final SportEventRepository sportRepository;
   final Future<void> Function(UserEventRequestType requestType) onUserButtonRequestSend;
 
-  MapEventJoinScrollView(this.mapEventData , this.sportService , this.onUserButtonRequestSend , this.sportRepository);
+  const MapEventJoinScrollView(this.mapEventData , this.sportService , this.onUserButtonRequestSend , this.sportRepository, {super.key});
 
   @override
   State<StatefulWidget> createState() => _MapEventJoinScrollView();
@@ -29,10 +29,13 @@ class MapEventJoinScrollView extends StatefulWidget{
 
 class _MapEventJoinScrollView extends State<MapEventJoinScrollView>{
   late Future<List<UserDisplayNameIDDTO>> _participantsFuture;
+  // Local copy: refreshed from the repository after join/leave.
+  late MapEventData _mapEventData;
 
   @override
   void initState() {
     super.initState();
+    _mapEventData = widget.mapEventData;
     _participantsFuture = _getEventParticipantsDisplayNames();
   }
 
@@ -48,7 +51,7 @@ class _MapEventJoinScrollView extends State<MapEventJoinScrollView>{
                 l10n?.event_Title_EventName ?? "Event Name",
                 style: Theme.of(context).textTheme.titleMedium?.mapEventWidgetTitle(context),
               ),
-              Text(widget.mapEventData.eventName),
+              Text(_mapEventData.eventName),
             ])
         ),
         MapEventWidgetContainer(
@@ -57,7 +60,7 @@ class _MapEventJoinScrollView extends State<MapEventJoinScrollView>{
                 l10n?.event_Title_EventDescription ?? "Event Description",
                 style: Theme.of(context).textTheme.titleMedium?.mapEventWidgetTitle(context),
               ),
-              Text(widget.mapEventData.eventDescription),
+              Text(_mapEventData.eventDescription),
             ])
         ),
         MapEventWidgetContainer(
@@ -66,7 +69,7 @@ class _MapEventJoinScrollView extends State<MapEventJoinScrollView>{
                 l10n?.event_Title_EventType ?? "Event Type",
                 style: Theme.of(context).textTheme.titleMedium?.mapEventWidgetTitle(context),
               ),
-              Text(SportEventUtils.getSportEventTypeToLocValue(widget.mapEventData.sportEventType , AppLocalizations.of(context))),
+              Text(SportEventUtils.getSportEventTypeToLocValue(_mapEventData.sportEventType , AppLocalizations.of(context))),
             ])
         ),
         MapEventWidgetContainer(
@@ -75,7 +78,7 @@ class _MapEventJoinScrollView extends State<MapEventJoinScrollView>{
                 l10n?.event_Title_EventStartDate ?? "Event Start Date",
                 style: Theme.of(context).textTheme.titleMedium?.mapEventWidgetTitle(context),
               ),
-              Text(widget.mapEventData.eventStartDate.toDate()),
+              Text(_mapEventData.eventStartDate.toDate()),
             ])
         ),
         MapEventWidgetContainer(
@@ -84,7 +87,7 @@ class _MapEventJoinScrollView extends State<MapEventJoinScrollView>{
                 l10n?.event_Title_EventStartTime ?? "Event Time",
                 style: Theme.of(context).textTheme.titleMedium?.mapEventWidgetTitle(context),
               ),
-              Text(widget.mapEventData.eventDuration.to24h()),
+              Text(_mapEventData.eventDuration.to24h()),
             ])
         ),
 
@@ -128,7 +131,7 @@ class _MapEventJoinScrollView extends State<MapEventJoinScrollView>{
 
             ])
         ),
-        MapEventJoinButton(widget.sportService,widget.mapEventData , _onUserEventButtonRequestReceived),
+        MapEventJoinButton(widget.sportService,_mapEventData , _onUserEventButtonRequestReceived),
         SizedBox(
           height: 48,
         )
@@ -140,16 +143,16 @@ class _MapEventJoinScrollView extends State<MapEventJoinScrollView>{
     await widget.onUserButtonRequestSend(requestType);
     if(!mounted) return;
     setState(() {
-      var tryGetMapEventUpdated = widget.sportRepository.getMapSportEventDataBasedOnID(widget.mapEventData.eventID);
+      var tryGetMapEventUpdated = widget.sportRepository.getMapSportEventDataBasedOnID(_mapEventData.eventID);
       if(tryGetMapEventUpdated.success){
-        widget.mapEventData = tryGetMapEventUpdated.data!.eventData;
+        _mapEventData = tryGetMapEventUpdated.data!.eventData;
       }
       _participantsFuture = _getEventParticipantsDisplayNames();
     });
   }
 
   Future<List<UserDisplayNameIDDTO>> _getEventParticipantsDisplayNames() async {
-    final result = await widget.sportService.getMapEventParticipantsDisplayNames(widget.mapEventData);
+    final result = await widget.sportService.getMapEventParticipantsDisplayNames(_mapEventData);
     if(result.success ) {
       return (result as OkResult<ListResponse<UserDisplayNameIDDTO>>).data.items;
     }

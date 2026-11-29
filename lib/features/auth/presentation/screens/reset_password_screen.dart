@@ -11,6 +11,8 @@ import '../../../../shared/widgets/input_decoration_factory.dart';
 import 'email_auth_screen.dart';
 
 class ResetPasswordScreen extends ConsumerStatefulWidget{
+  const ResetPasswordScreen({super.key});
+
   @override
   ConsumerState<ConsumerStatefulWidget> createState() => _ResetPasswordScreen();
 
@@ -18,7 +20,7 @@ class ResetPasswordScreen extends ConsumerStatefulWidget{
 
 class _ResetPasswordScreen extends ConsumerState<ResetPasswordScreen>{
 
-  TextEditingController _emailController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
   AuthFormFieldValidationData emailValidationData = AuthFormFieldValidationData();
   AuthFieldValidationHelper authFieldValidation = AuthFieldValidationHelper();
 
@@ -57,7 +59,7 @@ class _ResetPasswordScreen extends ConsumerState<ResetPasswordScreen>{
                             keyboardType: TextInputType.emailAddress,
                             onFieldSubmitted: validateEmailField,
                             textInputAction: TextInputAction.next,
-                            validator: validateEmailField_String,
+                            validator: validateEmailFieldString,
                           ),
                           SizedBox(height: 5,),
                           ElevatedButton.icon(
@@ -113,7 +115,7 @@ class _ResetPasswordScreen extends ConsumerState<ResetPasswordScreen>{
     authFieldValidation.onEmailSubmitted(fieldValue, context, emailValidationData);
   }
 
-  String? validateEmailField_String(String? fieldValue){
+  String? validateEmailFieldString(String? fieldValue){
     return authFieldValidation.onEmailSubmitted(fieldValue, context, emailValidationData);
   }
 

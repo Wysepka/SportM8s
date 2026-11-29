@@ -11,9 +11,9 @@ import '../../map/models/map_event_data.dart';
 class MapEventJoinButton extends StatefulWidget{
   final ServerSportService _sportService;
   final MapEventData _mapEventData;
-  void Function(UserEventRequestType request) _onButtonRequestSend;
+  final void Function(UserEventRequestType request) _onButtonRequestSend;
 
-  MapEventJoinButton(this._sportService , this._mapEventData , this._onButtonRequestSend);
+  const MapEventJoinButton(this._sportService , this._mapEventData , this._onButtonRequestSend, {super.key});
 
   @override
   State<StatefulWidget> createState() => _MapEventJoinButton();
@@ -40,7 +40,7 @@ class _MapEventJoinButton extends State<MapEventJoinButton>{
             ),
           ),
           error: (error , _) => Center(
-            child: Text("Error: ${error}"),),
+            child: Text("Error: $error"),),
           data: (data) => FutureBuilder(
               future: Future.wait([
                   data.getUserID(ref),

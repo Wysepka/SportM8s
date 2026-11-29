@@ -21,6 +21,6 @@ class LoggerService {
   }
 
   void wtf(dynamic message, [dynamic error, StackTrace? stackTrace]) {
-    _logger.wtf("[WYSPA WORKS] $message", error: error, stackTrace: stackTrace);
+    _logger.f("[WYSPA WORKS] $message", error: error, stackTrace: stackTrace);
   }
 } 

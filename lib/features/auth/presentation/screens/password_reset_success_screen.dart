@@ -4,7 +4,7 @@ import 'package:sportm8s/events/map_event_widget_container.dart';
 
 class PasswordResetSuccessScreen extends StatelessWidget{
 
-  const PasswordResetSuccessScreen();
+  const PasswordResetSuccessScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -28,14 +28,14 @@ class _AggreementWidgetState extends State<AggreementWidget> {
   bool _hasScrolledToBottom = false;
   bool _hasClickedCheckbox = false;
 
-  Widget buildScrollableView_TextComponent() {
+  Widget buildScrollableViewTextComponent() {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(12),
       child: Text(widget.text, style: TextStyle(fontSize: 32),)
     );
   }
 
-  Widget buildScrollableView_HTMLComponent() {
+  Widget buildScrollableViewHtmlComponent() {
     return NotificationListener(
       onNotification: _handleScrollNotification,
       child: SingleChildScrollView(
@@ -70,15 +70,15 @@ class _AggreementWidgetState extends State<AggreementWidget> {
         children: [
           Expanded(
             child: widget.useHtmlFormat 
-              ? buildScrollableView_HTMLComponent() 
-              : buildScrollableView_TextComponent(),
+              ? buildScrollableViewHtmlComponent() 
+              : buildScrollableViewTextComponent(),
           ),
           Row(
             children: [
               Row(
                 children: [
                   Text(widget.consentTextKey),
-                  Checkbox(value: _hasClickedCheckbox, onChanged: _hasScrolledToBottom ? OnChangedCheckbox : null),
+                  Checkbox(value: _hasClickedCheckbox, onChanged: _hasScrolledToBottom ? onChangedCheckbox : null),
                 ]
               ),
               Expanded(child:
@@ -96,7 +96,7 @@ class _AggreementWidgetState extends State<AggreementWidget> {
     );
   }
 
-  void OnChangedCheckbox(bool? hasChecked)
+  void onChangedCheckbox(bool? hasChecked)
   {
     setState(() {
       _hasClickedCheckbox = hasChecked ?? false;

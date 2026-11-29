@@ -34,18 +34,16 @@ class _MapCreateEventDatePicker extends State<MapCreateEventDatePicker>{
     return MapEventWidgetContainer(
       child: Column(
         children: [
-          Container(
-              child: Text(
-                selectedEventDate != null ? selectedEventDate!.toDate() : "" ,
+          Text(
+            selectedEventDate != null ? selectedEventDate!.toDate() : "" ,
 
-                /*
-                style: TextStyle(
-                  fontWeight: FontWeight.w500,
-                  fontSize: 16,
-                ),
+            /*
+            style: TextStyle(
+              fontWeight: FontWeight.w500,
+              fontSize: 16,
+            ),
 
-                 */
-              )
+             */
           ),
           ElevatedButton(
               onPressed: _showDatePicker,

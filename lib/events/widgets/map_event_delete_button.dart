@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 class MapEventDeleteButton extends StatelessWidget{
   final void Function() onDeleteButtonCallback;
 
-  const MapEventDeleteButton(this.onDeleteButtonCallback);
+  const MapEventDeleteButton(this.onDeleteButtonCallback, {super.key});
 
   @override
   Widget build(BuildContext context) {

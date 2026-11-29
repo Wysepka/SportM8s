@@ -150,7 +150,7 @@ class ServerService {
           'Content-Type': 'application/json',
         },
         body: jsonEncode(
-            {'authConnectionType': AuthUtility.AuthConnectionTypeToString(authConnectionType)}
+            {'authConnectionType': AuthUtility.authConnectionTypeToString(authConnectionType)}
         ),
       ).timeout(
         const Duration(seconds: 10),

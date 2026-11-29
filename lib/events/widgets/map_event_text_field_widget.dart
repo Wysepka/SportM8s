@@ -9,9 +9,9 @@ class MapEventTextFieldWidget extends StatelessWidget{
   final TextInputType textInputType;
   final int? maxCharsLength;
   final List<TextInputFormatter>? textInputFormatters;
-  void Function(String)? onFieldSumbitted;
+  final void Function(String)? onFieldSumbitted;
 
-  MapEventTextFieldWidget(this.maxCharsLength,this.textInputFormatters,this.onFieldSumbitted,{super.key, required this.focusNode , required this.controller, required this.localisedKeyValue, required this.textInputType});
+  const MapEventTextFieldWidget(this.maxCharsLength,this.textInputFormatters,this.onFieldSumbitted,{super.key, required this.focusNode , required this.controller, required this.localisedKeyValue, required this.textInputType});
 
   @override
   Widget build(BuildContext context) {

@@ -5,9 +5,9 @@ abstract class PlatformAwareWidget extends StatelessWidget {
   final PlatformService platformService;
 
   const PlatformAwareWidget({
-    Key? key,
+    super.key,
     required this.platformService,
-  }) : super(key: key);
+  });
 
   Widget buildAndroidWidget(BuildContext context);
   Widget buildIOSWidget(BuildContext context);

@@ -15,7 +15,7 @@ class MapEventParticipantWidget extends ConsumerStatefulWidget{
 
   final void Function(MapEventParticipantWidget participantWidget)? deleteParticipantCallback;
 
-  MapEventParticipantWidget(this.displayName , this.profileAvatarRadius , this.participantID , this.participantIndex, this.creatorView, this.isUserCreator, this.deleteParticipantCallback);
+  const MapEventParticipantWidget(this.displayName , this.profileAvatarRadius , this.participantID , this.participantIndex, this.creatorView, this.isUserCreator, this.deleteParticipantCallback, {super.key});
 
   @override
   ConsumerState<ConsumerStatefulWidget> createState() => _MapEventParticipantWidget();
@@ -46,8 +46,8 @@ class _MapEventParticipantWidget extends ConsumerState<MapEventParticipantWidget
                   return Row(
                     children: [
                       CircleAvatar(
-                        child: Text("Could not load Avatar for UserID: ${widget.participantID}"),
                         radius: widget.profileAvatarRadius,
+                        child: Text("Could not load Avatar for UserID: ${widget.participantID}"),
                       ),
                       _userDisplayNameWidget(widget.participantIndex + 1),
                     ]
@@ -99,7 +99,7 @@ class _MapEventParticipantWidget extends ConsumerState<MapEventParticipantWidget
               });
         },
         error: (error, stacktrace){
-          logger.error("Could not Load Storage Service in ${stacktrace} , | Error: ${error}");
+          logger.error("Could not Load Storage Service in $stacktrace , | Error: $error");
           return Center(
             child: Text("Could not load Storage Service"),
           );

@@ -39,8 +39,8 @@ class MapSideView extends StatefulWidget{
 }
 
 class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
-  LoggerService _loggerService = LoggerService();
-  final MapController _mapController = new MapController();
+  final LoggerService _loggerService = LoggerService();
+  final MapController _mapController = MapController();
   double _zoomValue = 0;
   EventServiceRequestType _eventRequestType = EventServiceRequestType.Idle;
   MapEventData? _currentClickedMapEvent;
@@ -228,7 +228,7 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
                   child: AbsorbPointer(
                     absorbing: true,
                     child: Container(
-                      color: Colors.white38.withOpacity(0.5),
+                      color: Colors.white38.withValues(alpha: 0.5),
                       child: Center(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,

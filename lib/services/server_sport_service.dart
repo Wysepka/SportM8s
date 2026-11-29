@@ -166,7 +166,7 @@ class ServerSportService
     String errorMsg = response['detail'] ?? response['errorMessage'];
 
     if(statusCode < 200 || statusCode > 299){
-      logger.error("Could not Join Sport Event | Error: ${errorMsg}");
+      logger.error("Could not Join Sport Event | Error: $errorMsg");
         return ErrorResult(
             error: ApiError(
                 errorCode: statusCode,
@@ -209,7 +209,7 @@ class ServerSportService
 
     if(statusCode == 500){
       String errorMsg =  response['detail'] ?? response['errorMessage'];
-      logger.error("Could not Join Sport Event | Error: ${errorMsg}");
+      logger.error("Could not Join Sport Event | Error: $errorMsg");
       return ErrorResult(
           error: ApiError(
               errorCode: 500,
@@ -226,7 +226,7 @@ class ServerSportService
     }
     else {
       String errorMsg =  response['detail'] ?? response['errorMessage'];
-      logger.error("Could not Join Sport Event | Error: ${errorMsg}}");
+      logger.error("Could not Join Sport Event | Error: $errorMsg");
       return ErrorResult(
           error: ApiError(
               errorCode: response['statusCode'],
@@ -299,7 +299,7 @@ class ServerSportService
     }
     else{
       String errorMessage = result['detail'] ?? result['errorMessage'] ?? 'Unknown error';
-      logger.error("Could not Retrieve Participants Display Names | Error: ${errorMessage}");
+      logger.error("Could not Retrieve Participants Display Names | Error: $errorMessage");
       return ErrorResult(
           error: ApiError(
               errorCode: result['statusCode'],
@@ -311,7 +311,7 @@ class ServerSportService
   }
 
   Future<ApiResult<bool>> getIsCurrentUserEventCreator(String mapEventID) async {
-    final result = await serverService.getDynamicMap("SportMap/${mapEventID}/isCurrentUserEventCreator");
+    final result = await serverService.getDynamicMap("SportMap/$mapEventID/isCurrentUserEventCreator");
     int statusCode = (result['statusCode'] ?? result['okResult']?['statusCode'] ?? 500) as int;
     if(statusCode >= 200 && statusCode <= 299){
       return OkResult(
