@@ -75,6 +75,7 @@
  63. Add credits screen
  64. Check loading overlay when requesting patch/post in Map[Action]Screen
  65. Add MapIcon opacity 50% on past events and text overlay signalling that event is over
+ 66. English localized strings in polish language version
 
 1. DONED Clone repository on Laptop and check whats missing and poppin
 

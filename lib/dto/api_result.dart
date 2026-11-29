@@ -24,3 +24,24 @@ class OkResultPaginated<T> extends ApiResult<T>{
   final String? correlationID;
   const OkResultPaginated({required this.data, required this.continuationToken, required int statusCode , this.correlationID}) : super(true , statusCode);
 }
+
+extension ApiResultMapping<T> on ApiResult<T> {
+  /// Converts the data of a successful result. Errors pass through unchanged.
+  /// If [convert] throws (unexpected payload shape), the result becomes an
+  /// [ErrorResult] with [ApiErrorCodes.invalidResponse] instead of crashing.
+  ApiResult<R> mapData<R>(R Function(T data) convert) {
+    final self = this;
+    try {
+      return switch (self) {
+        OkResult<T>() => OkResult(data: convert(self.data), statusCode: self.statusCode, correlationID: self.correlationID),
+        OkResultPaginated<T>() => OkResultPaginated(data: convert(self.data), continuationToken: self.continuationToken, statusCode: self.statusCode, correlationID: self.correlationID),
+        ErrorResult<T>() => ErrorResult(error: self.error, statusCode: self.statusCode, correlationID: self.correlationID),
+      };
+    } catch (e) {
+      return ErrorResult(
+        error: ApiError(errorCode: ApiErrorCodes.invalidResponse, errorMessage: 'Unexpected response format: $e'),
+        statusCode: self.statusCode,
+      );
+    }
+  }
+}
