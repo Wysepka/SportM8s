@@ -48,9 +48,12 @@ class MainSportEventRepository extends SportEventRepository
     List<String> idsToInclude = fetchedIDS.where((e) => !currentIDs.contains(e)).toList();
     List<String> idsToDelete = currentIDs.where((e) => !fetchedIDS.contains(e)).toList();
 
-    for(int i=0; i < idsToDelete.length; i++){
-      MapSportEventData eventToDelete = _mapSportEventDatas.where((e) => e.eventData.eventID == idsToDelete[i]).first;
-      _mapSportEventDatas.remove(eventToDelete);
+    if(idsToDelete.isNotEmpty) {
+      final Set<String> idsToDeleteSet = idsToDelete.toSet();
+      _mapSportEventDatas.removeWhere((e) => idsToDeleteSet.contains(e.eventData.eventID));
+      // Drop panel rects of removed events too, otherwise stale rects keep
+      // taking part in collision checks and can hide live marker panels.
+      _osmMarkersRects.removeWhere((r) => idsToDeleteSet.contains(r.iconID));
     }
 
     for(int i = 0; i < _mapSportEventDatas.length; i++){

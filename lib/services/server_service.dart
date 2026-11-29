@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:math' as math;
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
@@ -88,11 +87,7 @@ class ServerService {
     final client = IOClient(httpClient);
 
     try {
-      _logger.info('Testing basic internet connectivity...');
-      final googleResponse = await client.get(Uri.parse('https://google.com'));
-      _logger.info('Google test: ${googleResponse.statusCode}');
-      
-      _logger.info('\nTesting server health check...');
+      _logger.info('Testing server health check...');
       final healthResponse = await client.get(
         Uri.parse('$baseUrl/api/auth/health'),
         headers: {'Content-Type': 'application/json'},
@@ -139,8 +134,11 @@ class ServerService {
       
       // Get the ID token
       final token = await user.getIdToken();
-      _logger.info('Got Firebase token: ${token?.substring(0, math.min(10, token.length))}...');
-      
+      if (token == null) {
+        _logger.warning('Firebase returned a null ID token');
+        return false;
+      }
+
       final uri = Uri.parse('$baseUrl/api/auth/connect');
       _logger.info('Making request to: ${uri.toString()}');
       
@@ -175,7 +173,7 @@ class ServerService {
             _logger.info('New user detected, updating user data...');
             final user = FirebaseAuth.instance.currentUser;
             if (user != null) {
-              await userService.updateUserData(user, client, token!);
+              await userService.updateUserData(user, client, token);
             }
           }
         } catch (e) {
@@ -378,11 +376,7 @@ class ServerService {
         throw Exception('No authenticated user found');
       }
       
-      // Add debug logging for token
       final token = await user.getIdToken();
-      _logger.debug('Token details:');
-      _logger.debug('Token length: ${token!.length}');
-      _logger.debug('Token prefix: ${token.substring(0, math.min(50, token.length))}...');
 
       final url = '${ServerService.baseUrl}/api/$endpoint';
       _logger.debug('Making GET request to: $url');
@@ -433,11 +427,7 @@ class ServerService {
         throw Exception('No authenticated user found');
       }
 
-      // Add debug logging for token
       final token = await user.getIdToken();
-      _logger.debug('Token details:');
-      _logger.debug('Token length: ${token!.length}');
-      _logger.debug('Token prefix: ${token.substring(0, math.min(50, token.length))}...');
 
       final url = '${ServerService.baseUrl}/api/$endpoint';
       _logger.debug('Making GET request to: $url');
@@ -497,11 +487,7 @@ class ServerService {
         throw Exception('No authenticated user found');
       }
 
-      // Add debug logging for token
       final token = await user.getIdToken();
-      _logger.debug('Token details:');
-      _logger.debug('Token length: ${token!.length}');
-      _logger.debug('Token prefix: ${token.substring(0, math.min(50, token.length))}...');
 
       final url = '${ServerService.baseUrl}/api/$endpoint';
       _logger.debug('Making GET request to: $url');

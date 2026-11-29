@@ -66,10 +66,9 @@ class _MapIcon extends State<MapIcon>{
 
   @override
   void dispose() {
-    // TODO: implement dispose
-    super.dispose();
     widget.controller.removeListener(_onControllerChanged);
     widget.mapSideViewController.removeListener(_onControllerChanged);
+    super.dispose();
   }
 
   void _onControllerChanged()

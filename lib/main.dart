@@ -46,8 +46,6 @@ void main() async {
   } catch (e, stackTrace) {
     LoggerConfig.logger.e('Firebase initialization error', error: e, stackTrace: stackTrace);
   }
-  
-  debugPrintRebuildDirtyWidgets = true;
 
   List<DeviceOrientation> orientations = [DeviceOrientation.portraitUp];
   await SystemChrome.setPreferredOrientations(orientations);

@@ -92,16 +92,14 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
 
   @override
   void dispose() {
-    // TODO: implement dispose
-    super.dispose();
-
-    _mapAnimations.dispose();
-
-    widget.sportEventEngine.dispose();
     widget.sportEventEngine.eventController.removeListener(onSportEventsChanged);
     widget.sportEventEngine.eventController.removeListener(refreshMarkers);
-
     widget.sideViewController.mapViewDataContainer.removeListener(_updateMapPosition);
+
+    widget.sportEventEngine.dispose();
+    _mapAnimations.dispose();
+
+    super.dispose();
   }
 
   void onSportEventsChanged(){
@@ -226,8 +224,10 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
 
             if(_eventRequestType != EventServiceRequestType.Idle)...[
               Positioned.fill(
-                  child: IgnorePointer(
-                    ignoring: true,
+                  // AbsorbPointer (not IgnorePointer) so taps on the map/markers
+                  // underneath are blocked while a backend request is in flight.
+                  child: AbsorbPointer(
+                    absorbing: true,
                     child: Container(
                       color: Colors.white38.withOpacity(0.5),
                       child: Center(
@@ -252,95 +252,71 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
   }
 
   void _onCreateEventTap(){
-    setState(() {
-      if(context.mounted) {
-        _stateMachineResolver.goToState(StateInstanceMapCreateEventSelectPoint , context);
-      }
-    });
+    if(!mounted) return;
+    _stateMachineResolver.goToState(StateInstanceMapCreateEventSelectPoint , context);
   }
 
   //TODO add check if event is being send and block application while sending
   void _applyCreateEvent(MapEventData eventData) async {
     MapEventData dataWithPos = eventData.copyProvidePosition(eventData, widget.sideViewController.mapViewDataContainer.position);
     setState(() {
-      if(context.mounted) {
-        _eventRequestType = EventServiceRequestType.CreatingEvent;
-      }
+      _eventRequestType = EventServiceRequestType.CreatingEvent;
     });
     ApiResult<bool> response = await widget.sportEventEngine.sportService.addSportEvent(dataWithPos);
+    if(!mounted) return;
     setState(() {
-      if(context.mounted) {
-        _eventRequestType = EventServiceRequestType.Idle;
-      }
+      _eventRequestType = EventServiceRequestType.Idle;
     });
     if(response.statusCode < 200 || response.statusCode > 299){
-      if(mounted) {
-        if(kDebugMode) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text("Could not send MapEventData E: ${(response as ErrorResult<bool>).error.errorMessage}")));
-        }
-        else{
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text("Something went wrong")));
-        }
+      if(kDebugMode) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text("Could not send MapEventData E: ${(response as ErrorResult<bool>).error.errorMessage}")));
+      }
+      else{
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text("Something went wrong")));
       }
     }
 
-    if(context.mounted) {
-      _stateMachineResolver.goToState(StateInstanceMapIdle , context);
-    }
+    _stateMachineResolver.goToState(StateInstanceMapIdle , context);
 
     widget.sportEventEngine.update();
   }
 
   Future<void> _applyJoinEvent(MapEventData mapEventData) async {
     setState(() {
-      if(context.mounted) {
-        _eventRequestType = EventServiceRequestType.JoiningEvent;
-      }
+      _eventRequestType = EventServiceRequestType.JoiningEvent;
     });
     ApiResult<bool> result = await widget.sportEventEngine.sportService.joinSportEvent(mapEventData);
+    if(!mounted) return;
     setState(() {
-      if(context.mounted) {
-        _eventRequestType = EventServiceRequestType.Idle;
-      }
+      _eventRequestType = EventServiceRequestType.Idle;
     });
     if(!result.success){
-      if(mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text("Could not send MapEventData E: ${(result as ErrorResult<bool>).error.errorMessage}")));
-      }
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text("Could not send MapEventData E: ${(result as ErrorResult<bool>).error.errorMessage}")));
     }
 
-    if(mounted) {
-      _stateMachineResolver.goToState(StateInstanceMapIdle, context);
-    }
+    _stateMachineResolver.goToState(StateInstanceMapIdle, context);
   }
 
   Future<void> _applyEditEvent(MapEventData mapEventData) async {
     setState(() {
-      if(context.mounted) {
-        _eventRequestType = EventServiceRequestType.ModifyingEvent;
-      }
+      _eventRequestType = EventServiceRequestType.ModifyingEvent;
     });
     ApiResult<bool> result = await widget.sportEventEngine.sportService.updateMapEventData(mapEventData);
+    if(!mounted) return;
     setState(() {
-      if(context.mounted) {
-        _eventRequestType = EventServiceRequestType.Idle;
-      }
+      _eventRequestType = EventServiceRequestType.Idle;
     });
     if(!result.success){
-      if(mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text("Could not send MapEventData E: ${(result as ErrorResult<bool>).error.errorMessage}")));
-      }
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text("Could not send MapEventData E: ${(result as ErrorResult<bool>).error.errorMessage}")));
     }
 
     widget.sportEventEngine.update();
 
-    if(mounted) {
-      _stateMachineResolver.goToState(StateInstanceMapIdle, context);
-    }
+    _stateMachineResolver.goToState(StateInstanceMapIdle, context);
   }
 
   List<Marker> _getMarkers(){

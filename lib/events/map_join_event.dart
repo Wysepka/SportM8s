@@ -69,9 +69,14 @@ class _MapJoinEvent extends State<MapJoinEvent>{
     setState(() {
       isPerformingAsyncOperation = true;
     });
-    await widget.onUserButtonRequestSend(requestType);
-    setState(() {
-      isPerformingAsyncOperation = false;
-    });
+    try {
+      await widget.onUserButtonRequestSend(requestType);
+    } finally {
+      if(mounted) {
+        setState(() {
+          isPerformingAsyncOperation = false;
+        });
+      }
+    }
   }
 }

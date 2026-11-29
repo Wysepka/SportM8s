@@ -42,16 +42,13 @@ class _CalendarEventsTile extends State<CalendarEventsTile>{
 
   @override
   void dispose() {
-    // TODO: implement dispose
-    super.dispose();
-
     widget.mapSportEventData.unregisterToDataChange(onMapEventDataChanged);
+    super.dispose();
   }
 
   void onMapEventDataChanged(){
-    setState(() {
-
-    });
+    if(!mounted) return;
+    setState(() {});
   }
 
   @override

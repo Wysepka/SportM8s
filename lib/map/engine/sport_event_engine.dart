@@ -15,45 +15,66 @@ class SportEventEngine{
   final SportEventRepository eventRepository;
   final SportEventCalculator eventCalculator;
 
-  late Timer? updateTimer;
+  Timer? updateTimer;
+
+  /// The fetch currently running, if any.
+  Future<void>? _inFlightUpdate;
+  /// A single follow-up fetch queued while [_inFlightUpdate] was running.
+  Future<void>? _queuedUpdate;
 
   SportEventEngine(this.eventController , this.sportService , this.eventRepository, this.eventCalculator);
 
   void initialize(OSMMarkerDataCallbacks markerData){
     sportService.markerData = markerData;
-    updateTimer = Timer.periodic(Duration(seconds: 10), (timer) {
-      update();
+    updateTimer?.cancel();
+    updateTimer = Timer.periodic(const Duration(seconds: 10), (timer) {
+      // Periodic tick: if a fetch is still running (slow network / many pages),
+      // just skip this tick instead of stacking requests.
+      if(_inFlightUpdate == null) {
+        update();
+      }
     });
 
     update();
   }
 
   void dispose(){
-    if(updateTimer != null) {
-      updateTimer?.cancel();
-      updateTimer = null;
-    }
+    updateTimer?.cancel();
+    updateTimer = null;
   }
 
-  Future<void> update({bool force = false}) async {
+  /// Fetches events and diffs them into the repository.
+  ///
+  /// Never runs two fetches concurrently. If called while a fetch is in flight
+  /// (e.g. right after the user joined/created an event), the running fetch may
+  /// predate that change, so exactly one follow-up fetch is queued and every
+  /// such caller awaits it.
+  Future<void> update({bool force = false}) {
+    final inFlight = _inFlightUpdate;
+    if(inFlight == null) {
+      return _inFlightUpdate = _runUpdate().whenComplete(() => _inFlightUpdate = null);
+    }
+
+    return _queuedUpdate ??= () async {
+      try {
+        await inFlight;
+      } catch (_) {
+        // The running fetch failing must not block the queued one.
+      }
+      _queuedUpdate = null;
+      await update();
+    }();
+  }
+
+  Future<void> _runUpdate() async {
     final sportEvents = await sportService.fetchUpdate();
     // A null result means the fetch failed; skip the diff so we don't delete
     // every marker on a transient error.
     if(sportEvents == null){
       return;
     }
-    UpdateSportEventsResult updateResult;
 
-    updateResult = eventRepository.updateSportEvents(sportEvents);
-    /*
-    if(force){
-      updateResult = eventRepository.forceUpdateSportEvents(sportEvents);
-    }
-    else {
-      updateResult = eventRepository.updateSportEvents(sportEvents);
-    }
-
-     */
+    final UpdateSportEventsResult updateResult = eventRepository.updateSportEvents(sportEvents);
 
     if(updateResult.hasChanged){
       eventController.onSportEventChanged();
