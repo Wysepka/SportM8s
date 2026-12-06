@@ -175,10 +175,40 @@ class ServerSportService
     if (result is ErrorResult<ApiPayload>) {
       logger.error("Could not Retrieve Participants Display Names | Error: ${result.error.errorMessage}");
     }
-    return result.mapData((p) => ListResponse.fromJson(
-          p.data is Map ? Map<String, dynamic>.from(p.data as Map) : const <String, dynamic>{},
-          (e) => UserDisplayNameIDDTO.fromJson(e as Map<String, dynamic>),
-        ));
+    return result.mapData((p) {
+      final response = ListResponse<dynamic>.fromJson(
+        p.data is Map ? Map<String, dynamic>.from(p.data as Map) : const <String, dynamic>{},
+        (e) => e,
+      );
+      return ListResponse<UserDisplayNameIDDTO>(
+        items: _parseDisplayNameItems(response.items, mapEventData.participantsIDs.keys.toList()),
+        reason: response.reason,
+      );
+    });
+  }
+
+  /// The server sends each participant as `{displayName, id}` (Postgres
+  /// backend). An older (Cosmos) backend sent only display-name strings, in
+  /// the order of the participant IDs it was given; for those the id is
+  /// recovered by index when the counts match, otherwise it is left empty.
+  List<UserDisplayNameIDDTO> _parseDisplayNameItems(List<dynamic> items, List<String> participantIDs) {
+    final idsMatchByIndex = items.length == participantIDs.length;
+    final parsed = <UserDisplayNameIDDTO>[];
+    for (int i = 0; i < items.length; i++) {
+      final item = items[i];
+      if (item is Map) {
+        parsed.add(UserDisplayNameIDDTO.fromJson(Map<String, dynamic>.from(item)));
+      } else if (item is String) {
+        parsed.add(UserDisplayNameIDDTO(item, idsMatchByIndex ? participantIDs[i] : ""));
+      } else {
+        logger.error("getUsersDisplayName: skipping participant item of type ${item.runtimeType}");
+      }
+    }
+    if (items.any((e) => e is String)) {
+      logger.error("getUsersDisplayName: server returned display-name strings instead of {displayName, id} "
+          "objects (outdated backend?). IDs ${idsMatchByIndex ? 'matched by index' : 'unavailable'}.");
+    }
+    return parsed;
   }
 
   /// Server-side creator check. The UI no longer calls this on every tap: it

@@ -164,6 +164,21 @@ class StorageService
     ''');
   }
 
+  //============================================ SESSION METHODS ==============================================//
+
+  /// True once the signed-in account saved (or confirmed) its profile on this
+  /// device. A resumed session uses it to skip the profile screen.
+  bool get hasConfirmedProfile => _sharedPreferences?.getBool(profileDisplayChangedKey) ?? false;
+
+  /// Clears local flags that belong to the signed-out account, so the next
+  /// account on this device does not inherit them.
+  ///
+  /// Agreement flags are kept: they are only a local "maybe accepted" hint and
+  /// are always confirmed with the server for the current account.
+  Future<void> clearAccountFlags() async {
+    await _sharedPreferences?.remove(profileDisplayChangedKey);
+  }
+
   //============================================ PROFILE METHODS ==============================================//
 
   Future<String> getUserPictureURL(WidgetRef ref) async {

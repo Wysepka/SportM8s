@@ -4,6 +4,7 @@ import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sportm8s/core/enums/enums_container.dart';
 import 'package:sportm8s/core/services/storage_service.dart';
+import 'package:sportm8s/features/auth/presentation/sign_out_flow.dart';
 import 'package:sportm8s/features/auth/presentation/widgets/aggreement_widget.dart';
 import 'package:flutter/foundation.dart' show kReleaseMode;
 
@@ -64,19 +65,9 @@ class PrivacyPolicyScreen extends ConsumerWidget {
         actions: !kReleaseMode ? [
           IconButton(
             icon: const Icon(Icons.bug_report),
-            onPressed: () async {
-              try {
-                if (context.mounted) {
-                  Navigator.pushReplacementNamed(context, '/login');
-                }
-              } catch (e) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(e.toString())),
-                  );
-                }
-              }
-            },
+            // Really signs out: with the auth gate a session that is only
+            // navigated away from would be resumed on the next app start.
+            onPressed: () => signOutAndReturnToLogin(context, confirm: false),
             tooltip: 'Debug: Clear Session',
           ),
         ] : null,

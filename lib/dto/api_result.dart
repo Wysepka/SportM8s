@@ -29,6 +29,8 @@ extension ApiResultMapping<T> on ApiResult<T> {
   /// Converts the data of a successful result. Errors pass through unchanged.
   /// If [convert] throws (unexpected payload shape), the result becomes an
   /// [ErrorResult] with [ApiErrorCodes.invalidResponse] instead of crashing.
+  /// That error is client-side, so its statusCode is 0 (like other client
+  /// failures) and the HTTP status goes into the message.
   ApiResult<R> mapData<R>(R Function(T data) convert) {
     final self = this;
     try {
@@ -39,8 +41,10 @@ extension ApiResultMapping<T> on ApiResult<T> {
       };
     } catch (e) {
       return ErrorResult(
-        error: ApiError(errorCode: ApiErrorCodes.invalidResponse, errorMessage: 'Unexpected response format: $e'),
-        statusCode: self.statusCode,
+        error: ApiError(
+            errorCode: ApiErrorCodes.invalidResponse,
+            errorMessage: 'Unexpected response format (HTTP ${self.statusCode}): $e'),
+        statusCode: 0,
       );
     }
   }

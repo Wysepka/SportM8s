@@ -125,6 +125,14 @@
 
     "currentUser_LoadFailed": "Could not load your account",
     "common_Retry": "Retry",
+    "common_Cancel": "Cancel",
+
+    "auth_SignOut": "Sign out",
+    "auth_SignOutConfirmTitle": "Sign out?",
+    "auth_SignOutConfirmBody": "You will need to sign in again. You can then choose a different account.",
+    "auth_SignOutFailed": "Could not sign out. Try again.",
+    "auth_SignedInAs": "Signed in as",
+    "auth_ResumeConnectFailed": "Could not connect to the server. Check your connection and try again.",
 
     "sportEventType_Name_Soccer": "Soccer",
     "sportEventType_Name_Volleyball": "Volleyball",

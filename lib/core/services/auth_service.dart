@@ -176,17 +176,24 @@ class AuthService {
     }
   }
 
-  // Sign out
+  /// Signs out of Firebase and Google.
+  ///
+  /// Only the Firebase sign-out has to succeed (it is what ends the session).
+  /// The Google part is best effort: `signOut()` clears the cached account, so
+  /// the next Google sign-in shows the account picker (switching accounts).
+  /// `disconnect()` is not used: it revokes the app's access, which is more
+  /// than switching an account needs, and it fails on some devices.
   Future<void> signOut() async {
     try {
-      // Sign out from Firebase
-      await _auth.signOut();
-
-      // Sign out from Google
-      if (await _googleSignIn.isSignedIn()) {
-        await _googleSignIn.disconnect();  // Revokes access
-        await _googleSignIn.signOut();
+      try {
+        if (await _googleSignIn.isSignedIn()) {
+          await _googleSignIn.signOut();
+        }
+      } catch (e) {
+        loggerService.warning('Google sign-out failed, continuing with Firebase sign-out. Error:${e.toString()}');
       }
+
+      await _auth.signOut();
 
       if(kIsWeb) {
         // Clear any web storage/cache if running on web

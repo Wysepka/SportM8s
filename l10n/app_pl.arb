@@ -125,6 +125,14 @@
 
     "currentUser_LoadFailed": "Nie udało się wczytać Twojego konta",
     "common_Retry": "Spróbuj ponownie",
+    "common_Cancel": "Anuluj",
+
+    "auth_SignOut": "Wyloguj się",
+    "auth_SignOutConfirmTitle": "Wylogować się?",
+    "auth_SignOutConfirmBody": "Trzeba będzie zalogować się ponownie. Możesz wtedy wybrać inne konto.",
+    "auth_SignOutFailed": "Nie udało się wylogować. Spróbuj ponownie.",
+    "auth_SignedInAs": "Zalogowano jako",
+    "auth_ResumeConnectFailed": "Nie udało się połączyć z serwerem. Sprawdź połączenie i spróbuj ponownie.",
 
     "sportEventType_Name_Soccer": "Piłka Nożna",
     "sportEventType_Name_Volleyball": "Siatkówka",

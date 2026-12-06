@@ -14,7 +14,12 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class AggreementsScreen extends ConsumerStatefulWidget
 {
-  const AggreementsScreen({super.key});
+  /// Opened by [AuthGate] for an already signed-in user (app restart) instead
+  /// of after a fresh login. Once all agreements are accepted it goes straight
+  /// to the map when this account already confirmed its profile on this device.
+  final bool resumingSession;
+
+  const AggreementsScreen({super.key, this.resumingSession = false});
 
   @override
   ConsumerState<AggreementsScreen> createState() => _AggreementsScreenState();
@@ -205,9 +210,12 @@ class _AggreementsScreenState extends ConsumerState<AggreementsScreen>{
                 }
 
                 if(context.mounted) {
-                  _logger.info('All agreements accepted, navigating to home screen');
+                  final nextRoute = widget.resumingSession && storageService.hasConfirmedProfile
+                      ? '/map-root-screen'
+                      : '/change-profile-screen';
+                  _logger.info('All agreements accepted, navigating to $nextRoute');
                   WidgetsBinding.instance.addPostFrameCallback((_) {
-                    Navigator.pushReplacementNamed(context, '/change-profile-screen');
+                    Navigator.pushReplacementNamed(context, nextRoute);
                   });
                 }
                 return const Scaffold(
