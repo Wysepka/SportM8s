@@ -37,16 +37,16 @@ class RandomUtility{
     assert(minLength >= 0 && maxLength >= minLength,
     'minLength should be >= 0 and <= maxLength');
 
-    const _chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
         'abcdefghijklmnopqrstuvwxyz'
         '0123456789';
 
     final length = randomInt(minLength, maxLength);
-    return List.generate(length, (_) => _chars[_random.nextInt(_chars.length)])
+    return List.generate(length, (_) => chars[_random.nextInt(chars.length)])
         .join();
   }
 
-  static List<MapSportEventData> getMarkers_TestEvents(int iterations, double Function() getMarkerWidth , double Function() getMarkerHeight , Widget Function() getMarkerChild){
+  static List<MapSportEventData> getTestEventMarkers(int iterations, double Function() getMarkerWidth , double Function() getMarkerHeight , Widget Function() getMarkerChild){
     List<MapSportEventData> mapSportEventDatas = [];
 
     /*
@@ -102,7 +102,7 @@ class RandomUtility{
     return mapSportEventDatas;
   }
 
-  static List<Marker> getMarkers_Test(double Function() getMarkerWidth , double Function() getMarkerHeight, Widget Function(double zoomMultiplier) getMarkerChild , double Function() getZoomMultiplier ){
+  static List<Marker> getTestMarkers(double Function() getMarkerWidth , double Function() getMarkerHeight, Widget Function(double zoomMultiplier) getMarkerChild , double Function() getZoomMultiplier ){
     List<Marker> markersList = [];
 
     markersList.add(Marker(

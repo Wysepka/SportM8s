@@ -14,7 +14,12 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class AggreementsScreen extends ConsumerStatefulWidget
 {
-  const AggreementsScreen({super.key});
+  /// Opened by [AuthGate] for an already signed-in user (app restart) instead
+  /// of after a fresh login. Once all agreements are accepted it goes straight
+  /// to the map when this account already confirmed its profile on this device.
+  final bool resumingSession;
+
+  const AggreementsScreen({super.key, this.resumingSession = false});
 
   @override
   ConsumerState<AggreementsScreen> createState() => _AggreementsScreenState();
@@ -101,45 +106,43 @@ class _AggreementsScreenState extends ConsumerState<AggreementsScreen>{
   }
 
   void onAggreementApplied(AggreementType aggreementType) async{
+    final storageServiceAsync = ref.read(storageServiceInitializerProvider);
+    final storageService = storageServiceAsync.valueOrNull;
+    if (storageService == null) {
+      // Storage is still loading or failed: don't show a spinner that nothing will reset.
+      _logger.error('Cannot apply agreement, storage service not ready: ${storageServiceAsync.error ?? 'loading'}');
+      return;
+    }
+
     setState(() {
       _isLoading = true;
     });
     try {
-      final storageService = ref.watch(storageServiceInitializerProvider);
-      storageService.when(
-          data: (storageService) async {
-            _logger.info('Applying agreement: ${aggreementType.toString()}');
-            switch (aggreementType) {
-              case AggreementType.PrivacyPolicy:
-                await storageService.setPrivacyPolicyAccepted(ref, true);
-                _logger.debug('Privacy Policy accepted');
-                break;
-              case AggreementType.TermsOfService:
-                await storageService.setTermsOfServiceAccepted(ref, true);
-                _logger.debug('Terms of Service accepted');
-                break;
-              case AggreementType.EndUserLicense:
-                await storageService.setEndUserLicenseAccepted(ref, true);
-                _logger.debug('End User License accepted');
-                break;
-              case AggreementType.ConsentForDataCollection:
-                await storageService.setDataCollectionConsentAccepted(ref, true);
-                _logger.debug('Data Collection Consent accepted');
-                break;
-            }
-            // Trigger a rebuild to show the next agreement if needed
-            setState(() {_isLoading = false;});
-          },
-          error: (Object error, StackTrace stackTrace) {
-            _logger.error('Error setting agreement', error, stackTrace);
-          },
-          loading: () {
-            _logger.debug('Storage service is loading');
-          }
-      );
+      _logger.info('Applying agreement: ${aggreementType.toString()}');
+      switch (aggreementType) {
+        case AggreementType.PrivacyPolicy:
+          await storageService.setPrivacyPolicyAccepted(ref, true);
+          _logger.debug('Privacy Policy accepted');
+          break;
+        case AggreementType.TermsOfService:
+          await storageService.setTermsOfServiceAccepted(ref, true);
+          _logger.debug('Terms of Service accepted');
+          break;
+        case AggreementType.EndUserLicense:
+          await storageService.setEndUserLicenseAccepted(ref, true);
+          _logger.debug('End User License accepted');
+          break;
+        case AggreementType.ConsentForDataCollection:
+          await storageService.setDataCollectionConsentAccepted(ref, true);
+          _logger.debug('Data Collection Consent accepted');
+          break;
+      }
     }
     catch(error, stacktrace){
       _logger.error("Error setting Agreement Applied variable in server ! E: $error , ST: $stacktrace");
+    }
+    finally {
+      // Also triggers the rebuild that shows the next agreement, if any.
       if(mounted){
         setState(() {
           _isLoading = false;
@@ -207,9 +210,12 @@ class _AggreementsScreenState extends ConsumerState<AggreementsScreen>{
                 }
 
                 if(context.mounted) {
-                  _logger.info('All agreements accepted, navigating to home screen');
+                  final nextRoute = widget.resumingSession && storageService.hasConfirmedProfile
+                      ? '/map-root-screen'
+                      : '/change-profile-screen';
+                  _logger.info('All agreements accepted, navigating to $nextRoute');
                   WidgetsBinding.instance.addPostFrameCallback((_) {
-                    Navigator.pushReplacementNamed(context, '/change-profile-screen');
+                    Navigator.pushReplacementNamed(context, nextRoute);
                   });
                 }
                 return const Scaffold(

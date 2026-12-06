@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sportm8s/calendar/calendar_screen.dart';
 import 'package:sportm8s/core/logger/logger_service.dart';
+import 'package:sportm8s/core/services/current_user_provider.dart';
 import 'package:sportm8s/map/engine/sport_event_calculator.dart';
 import 'package:sportm8s/map/engine/sport_event_controller.dart';
 import 'package:sportm8s/map/engine/sport_event_engine.dart';
@@ -34,6 +35,9 @@ class _MapRootScreen extends State<MapRootScreen>{
 
     final serverServiceContainer = ProviderScope.containerOf(context , listen: false);
     final serverService = serverServiceContainer.read(serverServiceProvider);
+    // First screen after login: start loading the backend user ID now, so the
+    // first marker / calendar tap usually finds it already cached.
+    serverServiceContainer.read(currentUserProvider);
 
     sportEventEngine = SportEventEngine(SportEventController(), ServerSportService(serverService), mainSportEventRepository ,SportEventCalculator());
   }

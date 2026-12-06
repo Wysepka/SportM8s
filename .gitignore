@@ -65,6 +65,16 @@ xcuserdata/
 # CursorAI
 cursor.json
 
+# Claude Code local context & personal analysis notes (local-only)
+.claude/
+notes/
+
+# FVM: keep only the version config (fvm_config.json / .fvmrc), not the SDK links
+.fvm/flutter_sdk
+.fvm/versions/
+.fvm/release
+.fvm/version
+
 #Secrets
 /lib/config/secrets.dart
 .env

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 class MapEventPanelContainer extends StatelessWidget{
   final Widget child;
 
-  MapEventPanelContainer({required this.child});
+  const MapEventPanelContainer({super.key, required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +25,7 @@ class MapEventPanelContainer extends StatelessWidget{
            */
           boxShadow:[
             BoxShadow(
-              color: colorSheme.shadow.withOpacity(0.25), // shadow color
+              color: colorSheme.shadow.withValues(alpha: 0.25), // shadow color
               blurRadius: 18,                         // softens the shadow
               spreadRadius: 1,                       // extends the shadow
               offset: Offset(0, 8),                  // moves shadow right & down

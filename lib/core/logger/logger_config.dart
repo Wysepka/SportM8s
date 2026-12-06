@@ -11,7 +11,7 @@ class LoggerConfig {
         lineLength: 120,
         colors: true,
         printEmojis: isDevelopment,
-        printTime: true,
+        dateTimeFormat: DateTimeFormat.onlyTimeAndSinceStart,
       ),
       level: isDevelopment ? Level.debug : Level.info,
       filter: ProductionFilter(),

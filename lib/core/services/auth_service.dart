@@ -7,7 +7,6 @@ import 'package:flutter/services.dart';
 import 'package:sportm8s/core/enums/enums_container.dart';
 import 'package:sportm8s/core/logger/logger_service.dart';
 import 'package:sportm8s/services/server_service.dart';
-import '../logger/logger_config.dart';
 
 class AuthResult {
   final User? user;
@@ -51,12 +50,12 @@ class AuthService {
           );
           return AuthResult(succesfull: false , error: "Failed to connect to backend server !");
         }
-        this.log.i('Successfully connected to server');
+        loggerService.info('Successfully connected to server');
 
         return AuthResult(succesfull: true);
         //Navigator.pushReplacementNamed(context, "/aggreements");
-      } else if (previousResult != null) {
-        this.log.e('Google sign-in error: ${previousResult.error}');
+      } else {
+        loggerService.error('Google sign-in error: ${previousResult.error}');
         // Handle specific authentication errors
         String errorMessage = switch (previousResult.error) {
           'user-disabled' => 'This account has been disabled',
@@ -69,7 +68,7 @@ class AuthService {
         };
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text("Failed to connect to server Error:${errorMessage}."),
+            content: Text("Failed to connect to server Error:$errorMessage."),
             backgroundColor: Colors.red,
             duration: const Duration(seconds: 3),
           ),
@@ -88,8 +87,6 @@ class AuthService {
       );
       return AuthResult(succesfull: false , error: "Could not connect to backend server");
     }
-
-    return AuthResult(succesfull: false);
   }
 
   // Sign in with email and password
@@ -104,7 +101,7 @@ class AuthService {
         return AuthResult(user: userCredential.user , succesfull: true);
       }
       else{
-        loggerService.info("Could not sign in with email: ${email} method");
+        loggerService.info("Could not sign in with email: $email method");
         return AuthResult(succesfull: false);
       }
     } on FirebaseAuthException catch (e) {
@@ -137,7 +134,7 @@ class AuthService {
         return AuthResult(user: userCredential.user , succesfull: true);
       }
       else{
-        loggerService.info("Could not create a new account with email:${email}");
+        loggerService.info("Could not create a new account with email:$email");
         return AuthResult(succesfull: false);
       }
     } on FirebaseAuthException catch (e) {
@@ -179,17 +176,24 @@ class AuthService {
     }
   }
 
-  // Sign out
+  /// Signs out of Firebase and Google.
+  ///
+  /// Only the Firebase sign-out has to succeed (it is what ends the session).
+  /// The Google part is best effort: `signOut()` clears the cached account, so
+  /// the next Google sign-in shows the account picker (switching accounts).
+  /// `disconnect()` is not used: it revokes the app's access, which is more
+  /// than switching an account needs, and it fails on some devices.
   Future<void> signOut() async {
     try {
-      // Sign out from Firebase
-      await _auth.signOut();
-
-      // Sign out from Google
-      if (await _googleSignIn.isSignedIn()) {
-        await _googleSignIn.disconnect();  // Revokes access
-        await _googleSignIn.signOut();
+      try {
+        if (await _googleSignIn.isSignedIn()) {
+          await _googleSignIn.signOut();
+        }
+      } catch (e) {
+        loggerService.warning('Google sign-out failed, continuing with Firebase sign-out. Error:${e.toString()}');
       }
+
+      await _auth.signOut();
 
       if(kIsWeb) {
         // Clear any web storage/cache if running on web
@@ -254,7 +258,7 @@ class AuthService {
       case 'exception':
         return 'Authentication failed - please try again';
       default:
-        print('Unhandled platform error code: $code'); // For debugging
+        loggerService.warning('Unhandled platform error code: $code');
         return 'An error occurred during sign in ($code)';
     }
   }

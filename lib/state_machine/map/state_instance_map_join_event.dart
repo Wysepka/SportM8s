@@ -9,11 +9,10 @@ import 'package:sportm8s/state_machine/state_instance.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class StateInstanceMapJoinEvent extends StateInstance{
-  final void Function(MapEventData mapEventData) onJoinEventCallback;
   final MapEventData Function() _getCurrentMapEventData;
   final SportEventEngine sportEventEngine;
 
-  StateInstanceMapJoinEvent(super.stateMachineResolver , this.onJoinEventCallback , this._getCurrentMapEventData , this.sportEventEngine);
+  StateInstanceMapJoinEvent(super.stateMachineResolver , this._getCurrentMapEventData , this.sportEventEngine);
 
   @override
   void onEntered(BuildContext context) {
@@ -22,26 +21,20 @@ class StateInstanceMapJoinEvent extends StateInstance{
     EventTimeDisplayType eventTimeDisplayType = EventUtility.eventTimeDisplayType(currentMapEventData, false);
     String appBarLabelLocValue = EventUtility.getEventTimeDisplayTitleLocValue(eventTimeDisplayType , l10n);
     if(context.mounted) {
-      Navigator.of(context).push(
-          MaterialPageRoute(
-              builder: (context) =>
-                  Scaffold(
-                    appBar: AppBar(
-                      title: Text(appBarLabelLocValue),
-                      leading: IconButton(
-                          onPressed: (){
-                            Navigator.of(context).pop();
-                            stateMachineResolver.goToState(StateInstanceMapIdle, context);
-                          },
-                          icon: Icon(Icons.arrow_back)
-                      ),
-                    ),
-                    body: SafeArea(
-                        //child: _getMapCreateEventScreen(_getCurrentMapEventData()),
-                        child: MapJoinEvent(_getCurrentMapEventData() , sportEventEngine.sportService , onUserButtonRequest, sportEventEngine.eventRepository),
-                    ),
-                  )
-          )
+      pushStateRoute(
+        context,
+        MaterialPageRoute(
+            builder: (context) =>
+                Scaffold(
+                  appBar: AppBar(
+                    title: Text(appBarLabelLocValue),
+                  ),
+                  body: SafeArea(
+                      child: MapJoinEvent(currentMapEventData , sportEventEngine.sportService , onUserButtonRequest, sportEventEngine.eventRepository),
+                  ),
+                )
+        ),
+        returnTo: StateInstanceMapIdle,
       );
     }
   }

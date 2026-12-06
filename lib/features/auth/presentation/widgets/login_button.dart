@@ -7,10 +7,10 @@ class LoginButton extends ConsumerWidget {
   final VoidCallback? onError;
 
   const LoginButton({
-    Key? key,
+    super.key,
     this.onSuccess,
     this.onError,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

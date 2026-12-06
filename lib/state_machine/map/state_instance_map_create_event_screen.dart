@@ -3,6 +3,7 @@ import 'package:sportm8s/events/map_create_event.dart';
 import 'package:sportm8s/map/models/map_event_data.dart';
 import 'package:sportm8s/services/server_sport_service.dart';
 import 'package:sportm8s/state_machine/map/state_instance_map_create_event_select_point.dart';
+import 'package:sportm8s/state_machine/map/state_instance_map_idle.dart';
 import 'package:sportm8s/state_machine/state_instance.dart';
 
 class StateInstanceMapCreateEventScreen extends StateInstance{
@@ -14,25 +15,20 @@ class StateInstanceMapCreateEventScreen extends StateInstance{
   @override
   void onEntered(BuildContext context) {
     if(context.mounted) {
-      Navigator.of(context).push(
-          MaterialPageRoute(
-              builder: (context) =>
-                  Scaffold(
-                    appBar: AppBar(
-                      title: Text("Create Event"),
-                      leading: IconButton(
-                          onPressed: (){
-                            Navigator.of(context).pop();
-                            stateMachineResolver.goToState(StateInstanceMapCreateEventSelectPoint, context);
-                          },
-                          icon: Icon(Icons.arrow_back),
-                      ),
-                    ),
-                    body: SafeArea(
-                        child: MapCreateEventPanel(_onApplyClicked , _serverSportService),
-                    ),
-                  )
-          )
+      pushStateRoute(
+        context,
+        MaterialPageRoute(
+            builder: (context) =>
+                Scaffold(
+                  appBar: AppBar(
+                    title: Text("Create Event"),
+                  ),
+                  body: SafeArea(
+                      child: MapCreateEventPanel(_onApplyClicked , _serverSportService),
+                  ),
+                )
+        ),
+        returnTo: StateInstanceMapCreateEventSelectPoint,
       );
     }
   }
@@ -43,10 +39,14 @@ class StateInstanceMapCreateEventScreen extends StateInstance{
   }
 
   void _onApplyClicked(MapEventData mapEventData , BuildContext context){
+    // Leave the flow before popping, so the two route pops below are not
+    // treated as "back" (which would step back through Select Point).
+    stateMachineResolver.goToState(StateInstanceMapIdle, context);
     _onApplyCallback(mapEventData);
 
-    Navigator.of(context).pop();
-    Navigator.of(context).pop();
+    final navigator = Navigator.of(context);
+    navigator.pop(); // Create Event screen
+    navigator.pop(); // Select Event Location screen
   }
 
 }

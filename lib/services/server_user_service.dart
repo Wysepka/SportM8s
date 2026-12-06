@@ -4,10 +4,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:http/io_client.dart';
 import 'package:sportm8s/core/enums/enums_container.dart';
 import 'package:sportm8s/core/logger/logger_service.dart';
+import 'package:sportm8s/dto/api_result.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../core/models/server_response.dart';
 import './server_service.dart';
-import 'package:sportm8s/core/logger/logger_config.dart';
 
 final serverUserServiceProvider = Provider((ref) {
   final serverService = ref.read(serverServiceProvider);
@@ -85,54 +84,6 @@ class ServerUserService {
     } catch (e) {
       _logger.error('Error checking agreement status: $agreementName', e);
       return false;
-    }
-  }
-
-  Future<ServerResponse> updateUserAgreements({
-    required bool termsAccepted,
-    required bool privacyAccepted,
-    required bool marketingAccepted,
-  }) async {
-    try {
-      LoggerConfig.logger.i('Preparing to send agreements update to server', error: {
-        'termsAccepted': termsAccepted,
-        'privacyAccepted': privacyAccepted,
-        'marketingAccepted': marketingAccepted,
-      });
-
-      final response = await _serverService.post(
-        '/api/user/agreements',
-        body: {
-          'termsAccepted': termsAccepted,
-          'privacyAccepted': privacyAccepted,
-          'marketingAccepted': marketingAccepted,
-        },
-      );
-
-      LoggerConfig.logger.i('Server response for agreements update', error: {
-        'statusCode': response.statusCode,
-        'body': response.body,
-      });
-
-      if (response.statusCode == 200) {
-        LoggerConfig.logger.i('Agreements update successful');
-        return ServerResponse(isSuccess: true);
-      } else {
-        LoggerConfig.logger.e('Server returned error status code', error: {
-          'statusCode': response.statusCode,
-          'body': response.body,
-        });
-        return ServerResponse(
-          isSuccess: false,
-          error: 'Failed to update agreements: ${response.statusCode}',
-        );
-      }
-    } catch (e, stackTrace) {
-      LoggerConfig.logger.e('Exception while updating agreements', error: e, stackTrace: stackTrace);
-      return ServerResponse(
-        isSuccess: false,
-        error: 'Error updating agreements: ${e.toString()}',
-      );
     }
   }
 
@@ -244,23 +195,28 @@ class ServerUserService {
     }
   }
 
-  Future<String> getUserID() async{
-    try{
-      final result = await _serverService.getDynamicMap("User/getUserID");
-      if(result.isNotEmpty && result.entries.first.value != null){
-        return result.entries.first.value;
-      }
-      else if(result.isNotEmpty && result.entries.first.value == null){
-        return "Profile Name is null";
-      }
-      else{
-        return "Error while loading data";
-      }
+  /// The backend (Cosmos) ID of the signed-in user. Use `currentUserProvider`
+  /// instead of calling this directly: it caches the ID per signed-in account.
+  ///
+  /// Never returns a placeholder string. An empty or unexpected payload is an
+  /// [ErrorResult] with `ApiErrorCodes.invalidResponse`.
+  Future<ApiResult<String>> getUserID() async {
+    final result = await _serverService.request(HttpMethod.get, "User/getUserID");
+    final userID = result.mapData((payload) => _parseUserID(payload.data));
+    if (userID is ErrorResult<String>) {
+      _logger.error("Could not load the user ID | status: ${userID.statusCode} | ${userID.error.errorMessage}");
     }
-    catch(error , stacktrace){
-      _logger.error("There was an error while trying to get getUserID | E:$error ||| StackTrace:$stacktrace");
-      return "Error while loading data";
+    return userID;
+  }
+
+  /// The endpoint answers with a flat object whose first value is the ID
+  /// (e.g. `{"userID": "..."}`). A bare string is accepted too.
+  static String _parseUserID(dynamic data) {
+    final value = (data is Map && data.isNotEmpty) ? data.values.first : data;
+    if (value is String && value.isNotEmpty) {
+      return value;
     }
+    throw FormatException("No user ID in response: $data");
   }
 
   Future<bool> setProfileDisplayParam(String value, ProfileDisplayPropertyType type) async {

@@ -5,7 +5,7 @@ class MapEventTopPanel extends StatelessWidget{
   final Function() _onDismissCreateEventTap;
   final String panelName;
 
-  MapEventTopPanel(this._onDismissCreateEventTap , this.panelName );
+  const MapEventTopPanel(this._onDismissCreateEventTap , this.panelName, {super.key});
 
   @override
   Widget build(BuildContext context) {

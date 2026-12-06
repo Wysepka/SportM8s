@@ -4,7 +4,7 @@ import 'package:sportm8s/core/services/storage_service.dart';
 import '../../../../core/services/auth_service.dart';
 
 class HomePage extends ConsumerWidget {
-  const HomePage({Key? key}) : super(key: key);
+  const HomePage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

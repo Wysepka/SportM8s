@@ -9,7 +9,7 @@ class MapViewBottomPanel extends StatefulWidget{
   final MapViewBottomPanelController controller;
   final void Function() onCreateEventEvent;
 
-  MapViewBottomPanel(this.controller, this.onCreateEventEvent );
+  const MapViewBottomPanel(this.controller, this.onCreateEventEvent, {super.key});
 
   @override
   State<StatefulWidget> createState() => _MapViewBottomPanel();
@@ -58,7 +58,7 @@ class _MapViewBottomPanel extends State<MapViewBottomPanel>{
           child: IgnorePointer(
             ignoring: true,
             child: Container(
-              color: Colors.white38.withOpacity(0.5),
+              color: Colors.white38.withValues(alpha: 0.5),
               child: Center(
                 child: Column(
                   children: [

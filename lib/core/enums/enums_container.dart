@@ -1,3 +1,8 @@
+// Enum value names are part of the wire format (sent to / parsed from the
+// backend via `.name`, e.g. ProfileDisplayPropertyType, SportEventType), so
+// they intentionally stay UpperCamelCase.
+// ignore_for_file: constant_identifier_names
+
 enum AggreementType{
   PrivacyPolicy,
   TermsOfService,

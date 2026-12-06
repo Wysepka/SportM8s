@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sportm8s/core/logger/logger_service.dart';
 import 'package:sportm8s/core/utility/event_utility.dart';
+import 'package:sportm8s/dto/api_envelope.dart';
 import 'package:sportm8s/dto/api_error.dart';
 import 'package:sportm8s/dto/api_result.dart';
 import 'package:sportm8s/dto/list_response.dart';
@@ -19,6 +20,8 @@ final serverSportServiceProvider = Provider((ref) {
   return ServerSportService(serverService);
 });
 
+/// Event API surface. Every method returns an [ApiResult] and **never throws**:
+/// transport / HTTP / format failures come back as [ErrorResult].
 class ServerSportService
 {
   final LoggerService logger = LoggerService();
@@ -34,364 +37,189 @@ class ServerSportService
   /// marker until the next successful poll.
   Future<List<MapSportEventData>?> fetchUpdate() async {
     logger.info("Started Checking Update from ServerSportService");
-    //serverService.getDynamicMap("");
-    String continuationToken = "";
-    int pageSize = 50;
+    const int pageSize = 50;
 
     try {
-      var eventsResult = await getSportEventsFromServer(pageSize, continuationToken);
+      var eventsResult = await getSportEventsFromServer(pageSize, "");
       if(eventsResult is OkResultPaginated<List<MapSportEventData>>){
         return eventsResult.data;
       }
       logger.error("fetchUpdate: server returned a non-Ok result, skipping event diff to avoid wiping markers");
       return null;
     } catch (e) {
+      // MapSportEventData.fromJson / markerData callbacks may still throw.
       logger.error("fetchUpdate: exception while fetching events: $e");
       return null;
     }
   }
 
   Future<ApiResult<List<MapSportEventData>>> getSportEventsFromServer(int pageSize ,  String continuationToken) async {
-    bool firstRun = true;
-    List<MapSportEventData> eventsList = [];
-    int statusCode = 500;
+    final List<MapSportEventData> eventsList = [];
+    String? token = continuationToken.isEmpty ? null : continuationToken;
+    int statusCode = 200;
 
-    while(firstRun || continuationToken.isNotEmpty) {
-      // ✅ Send GET request
-      final response = await serverService.getDynamicMapPaginated(
-          "SportMap/getSportEvents", pageSize: 50,
-          continuationToken: continuationToken);
+    do {
+      final result = await serverService.request(
+        HttpMethod.get,
+        "SportMap/getSportEvents",
+        query: {
+          'pageSize': pageSize.toString(),
+          if (token != null) 'continuationToken': token,
+        },
+      );
 
-      if(response['okResult'] == null){
+      final ApiPayload page;
+      switch (result) {
+        case ErrorResult<ApiPayload>():
+          logger.error("Could not fetch Sport Events | Error: ${result.error.errorMessage}");
+          return ErrorResult(error: result.error, statusCode: result.statusCode, correlationID: result.correlationID);
+        case OkResult<ApiPayload>():
+          page = result.data;
+          statusCode = result.statusCode;
+        case OkResultPaginated<ApiPayload>():
+          page = result.data;
+          statusCode = result.statusCode;
+      }
+
+      // `null` data = no events (old behaviour). Any other non-list payload is
+      // an error: treating it as `[]` would make fetchUpdate wipe every marker.
+      final rawEvents = page.data ?? const [];
+      if (rawEvents is! List) {
+        logger.error("getSportEvents: expected a list of events, got ${rawEvents.runtimeType}");
         return ErrorResult(
-            error: ApiError(
-                errorCode: response['statusCode'],
-                errorMessage: response['detail']),
-            statusCode: response['statusCode']);
+          error: ApiError(
+            errorCode: ApiErrorCodes.invalidResponse,
+            errorMessage: 'Expected a list of events, got ${rawEvents.runtimeType}',
+          ),
+          statusCode: 0,
+        );
       }
 
-      statusCode = response['okResult']['statusCode'] as int? ?? 500;
-      final eventsJson = (response['okResult']['data'] as List?) ?? const [];
-      for(int i = 0; i < eventsJson.length; i++)
-      {
-          try {
-            MapSportEventData event = MapSportEventData.fromJson(eventsJson[i], markerData);
-            eventsList.add(event);
-          } catch (e) {
-            // Skip a single malformed event instead of aborting the whole batch.
-            logger.error("Skipping malformed sport event at index $i: $e");
-          }
+      for (int i = 0; i < rawEvents.length; i++) {
+        try {
+          eventsList.add(MapSportEventData.fromJson(rawEvents[i], markerData));
+        } catch (e) {
+          // Skip a single malformed event instead of aborting the whole batch.
+          logger.error("Skipping malformed sport event at index $i: $e");
+        }
       }
 
-      if(response['okResult']['continuationToken'] != null) {
-        continuationToken = response['okResult']['continuationToken'];
-      }
-      else{
-        continuationToken = "";
-      }
-
-      firstRun = false;
-    }
+      token = page.continuationToken;
+    } while (token != null);
 
     return OkResultPaginated(
         data: eventsList,
-        continuationToken: continuationToken,
+        continuationToken: "",
         statusCode: statusCode,
     );
   }
 
-  Future<ApiResult<bool>> addSportEvent(MapEventData mapEventData) async {
-    final response = await serverService.post(
-      "SportMap/addSportEvent",
-      body: {
-        'eventName': mapEventData.eventName,
-        'eventDescription': mapEventData.eventDescription,
-        'sportEventType': mapEventData.sportEventType.index,
-        'eventPosition':
-        {
-          'latitude': mapEventData.position.latitude,
-          'longitude': mapEventData.position.longitude,
-        },
-        'capacity':
-        {
-          "maxParticipants": mapEventData.capacity.maxParticipants,
-          "currentParticipants": 1,
-        },
-        'eventDateTime': mapEventData.eventStartDate.toIso8601String(),
-        'eventTime': '${mapEventData.eventDuration.hour.toString().padLeft(2, '0')}:'
-            '${mapEventData.eventDuration.minute.toString().padLeft(2, '0')}:00',
-      },);
-
-    OkResult<bool> okResult;
-    var apiResultCode = response['statusCode'] ?? response['okResult']['statusCode'] as int;
-    bool isOkStatusCode = apiResultCode >= 200 && apiResultCode < 299;
-    okResult = OkResult(data: isOkStatusCode , statusCode: apiResultCode);
-    if(!isOkStatusCode){
-      logger.error("Could not Create Sport Event | Error: ${response["detail"]}");
-      return ErrorResult(error: response['detail'] ?? response['errorMessage'], statusCode: apiResultCode);
+  /// Sends a command-style request whose success payload is (at most) a bool.
+  /// A 2xx without a bool payload counts as `true`.
+  Future<ApiResult<bool>> _sendCommand(
+    HttpMethod method,
+    String endpoint,
+    String actionLabel, {
+    Map<String, dynamic>? body,
+  }) async {
+    final result = await serverService.request(method, endpoint, body: body);
+    if (result is ErrorResult<ApiPayload>) {
+      logger.error("Could not $actionLabel | Error: ${result.error.errorMessage}");
     }
-    else {
-      return okResult;
-    }
+    return result.mapData((p) => p.data is bool ? p.data as bool : true);
   }
 
-  Future<ApiResult<bool>> joinSportEvent(MapEventData mapEventData) async {
-    final response = await serverService.patch(
-      "SportMap/joinSportEvent",
-      body: {
-        'eventName': mapEventData.eventName,
-        'eventDescription': mapEventData.eventDescription,
-        'sportEventType': mapEventData.sportEventType.index,
-        'eventID': mapEventData.eventID,
-        'eventPosition':
-        {
-          'latitude': mapEventData.position.latitude,
-          'longitude': mapEventData.position.longitude,
-        },
-        'capacity':
-        {
-          "maxParticipants": mapEventData.capacity.maxParticipants,
-          "currentParticipants": mapEventData.capacity.currentParticipants,
-        },
-        'eventDateTime': mapEventData.eventStartDate.toIso8601String(),
-        'eventTime': '${mapEventData.eventDuration.hour.toString().padLeft(2, '0')}:'
-            '${mapEventData.eventDuration.minute.toString().padLeft(2, '0')}:00',
-      },);
+  Future<ApiResult<bool>> addSportEvent(MapEventData mapEventData) =>
+      _sendCommand(HttpMethod.post, "SportMap/addSportEvent", "Create Sport Event",
+          body: mapEventData.toCreateJson());
 
-    if(response['okResult'] != null){
-      return OkResult(data: true, statusCode: 200);
-    }
+  Future<ApiResult<bool>> joinSportEvent(MapEventData mapEventData) =>
+      _sendCommand(HttpMethod.patch, "SportMap/joinSportEvent", "Join Sport Event",
+          body: mapEventData.toJson());
 
-    int statusCode = response['statusCode'] ?? response['errorCode'];
-    String errorMsg = response['detail'] ?? response['errorMessage'];
-
-    if(statusCode < 200 || statusCode > 299){
-      logger.error("Could not Join Sport Event | Error: ${errorMsg}");
-        return ErrorResult(
-            error: ApiError(
-                errorCode: statusCode,
-                errorMessage: errorMsg),
-            statusCode: statusCode
-        );
-    }
-    else{
-      return OkResult(
-          data: false,
-          statusCode: statusCode
-      );
-    }
-  }
-
-  Future<ApiResult<bool>> leaveSportEvent(MapEventData mapEventData) async {
-    final response = await serverService.patch(
-      "SportMap/leaveSportEvent",
-      body: {
-        'eventName': mapEventData.eventName,
-        'eventDescription': mapEventData.eventDescription,
-        'sportEventType': mapEventData.sportEventType.index,
-        'eventID': mapEventData.eventID,
-        'eventPosition':
-        {
-          'latitude': mapEventData.position.latitude,
-          'longitude': mapEventData.position.longitude,
-        },
-        'capacity':
-        {
-          "maxParticipants": mapEventData.capacity.maxParticipants,
-          "currentParticipants": mapEventData.capacity.currentParticipants,
-        },
-        'eventDateTime': mapEventData.eventStartDate.toIso8601String(),
-        'eventTime': '${mapEventData.eventDuration.hour.toString().padLeft(2, '0')}:'
-            '${mapEventData.eventDuration.minute.toString().padLeft(2, '0')}:00',
-      },);
-
-    int statusCode = response['errorCode'] ?? response['okResult']['statusCode'];
-
-    if(statusCode == 500){
-      String errorMsg =  response['detail'] ?? response['errorMessage'];
-      logger.error("Could not Join Sport Event | Error: ${errorMsg}");
-      return ErrorResult(
-          error: ApiError(
-              errorCode: 500,
-              errorMessage: errorMsg),
-          statusCode: 500
-      );
-    }
-
-    if(statusCode >= 200 && statusCode <= 299){
-      return OkResult(
-          data: true,
-          statusCode: statusCode
-      );
-    }
-    else {
-      String errorMsg =  response['detail'] ?? response['errorMessage'];
-      logger.error("Could not Join Sport Event | Error: ${errorMsg}}");
-      return ErrorResult(
-          error: ApiError(
-              errorCode: response['statusCode'],
-              errorMessage: errorMsg
-          ),
-          statusCode: response['statusCode']
-      );
-    }
-  }
-
+  Future<ApiResult<bool>> leaveSportEvent(MapEventData mapEventData) =>
+      _sendCommand(HttpMethod.patch, "SportMap/leaveSportEvent", "Leave Sport Event",
+          body: mapEventData.toJson());
 
   Future<ApiResult<bool>> deleteSportEvent(MapEventData mapEventData) async {
-    final response = await serverService.delete(
-      "SportMap/deleteSportEvent/${mapEventData.eventID}",
-      body: {
-        'eventID': mapEventData.eventID,
-      },);
-    int statusCode = response['statusCode'] ?? response['okResult']['statusCode'];
-    if(statusCode >= 200 && statusCode < 299){
+    final result = await _sendCommand(
+        HttpMethod.delete, "SportMap/deleteSportEvent/${mapEventData.eventID}", "Delete Sport Event",
+        body: {'eventID': mapEventData.eventID});
+    if (result.success) {
       logger.info("Sport Event with ID:${mapEventData.eventID} deletion went success");
-      return OkResult(
-          data: true,
-          statusCode: statusCode
-      );
     }
-    else {
-      logger.error("Could not Delete Sport Event | Error: ${response["detail"]}");
-      return ErrorResult(
-          error: ApiError(
-              errorCode: response['statusCode'],
-              errorMessage: response['detail'] ?? response['errorMessage']
-          ),
-          statusCode: response['statusCode']
-      );
-    }
+    return result;
   }
+
+  Future<ApiResult<bool>> updateMapEventData(MapEventData mapEventData) =>
+      _sendCommand(HttpMethod.patch, "SportMap/updateSportEvent", "Update Sport Event",
+          body: mapEventData.toJson());
+
+  Future<ApiResult<bool>> removeParticipantFromEvent(MapEventData mapEventData , String participantID) =>
+      _sendCommand(HttpMethod.patch, "SportMap/removeParticipantFromEvent", "Remove Participant From Event",
+          body: {
+            'eventID': mapEventData.eventID,
+            'participantID': participantID,
+          });
 
   //Optimize to send only event ID
   Future<ApiResult<ListResponse<UserDisplayNameIDDTO>>> getMapEventParticipantsDisplayNames(MapEventData mapEventData) async {
-    final result = await serverService.post("User/getUsersDisplayName",
+    final result = await serverService.request(
+      HttpMethod.post,
+      "User/getUsersDisplayName",
       body: {
-        'eventName': mapEventData.eventName,
-        'eventDescription': mapEventData.eventDescription,
-        'sportEventType': mapEventData.sportEventType.index,
-        'eventID': mapEventData.eventID,
-        'eventPosition':
-        {
-          'latitude': mapEventData.position.latitude,
-          'longitude': mapEventData.position.longitude,
-        },
-        'capacity':
-        {
-          "maxParticipants": mapEventData.capacity.maxParticipants,
-          "currentParticipants": mapEventData.capacity.currentParticipants,
-        },
-        'eventDateTime': mapEventData.eventStartDate.toIso8601String(),
-        'eventTime': '${mapEventData.eventDuration.hour.toString().padLeft(2, '0')}:'
-            '${mapEventData.eventDuration.minute.toString().padLeft(2, '0')}:00',
+        ...mapEventData.toJson(),
         'participantsIDs': EventUtility.toJson(mapEventData.participantsIDs),
-      },);
-
-    int statusCode = (result['statusCode'] ?? result['okResult']?['statusCode'] ?? 500) as int;
-
-    if(statusCode == 200){
-      final dataList = ListResponse.fromJson(result['data'] ?? const <String,dynamic>{}, (e) => UserDisplayNameIDDTO.fromJson(e as Map<String,dynamic>));
-      return OkResult(
-          data: dataList,
-          statusCode: statusCode,
-      );
+      },
+    );
+    if (result is ErrorResult<ApiPayload>) {
+      logger.error("Could not Retrieve Participants Display Names | Error: ${result.error.errorMessage}");
     }
-    else{
-      String errorMessage = result['detail'] ?? result['errorMessage'] ?? 'Unknown error';
-      logger.error("Could not Retrieve Participants Display Names | Error: ${errorMessage}");
-      return ErrorResult(
-          error: ApiError(
-              errorCode: result['statusCode'],
-              errorMessage: errorMessage
-          ),
-          statusCode: result['statusCode']
+    return result.mapData((p) {
+      final response = ListResponse<dynamic>.fromJson(
+        p.data is Map ? Map<String, dynamic>.from(p.data as Map) : const <String, dynamic>{},
+        (e) => e,
       );
-    }
+      return ListResponse<UserDisplayNameIDDTO>(
+        items: _parseDisplayNameItems(response.items, mapEventData.participantsIDs.keys.toList()),
+        reason: response.reason,
+      );
+    });
   }
 
+  /// The server sends each participant as `{displayName, id}` (Postgres
+  /// backend). An older (Cosmos) backend sent only display-name strings, in
+  /// the order of the participant IDs it was given; for those the id is
+  /// recovered by index when the counts match, otherwise it is left empty.
+  List<UserDisplayNameIDDTO> _parseDisplayNameItems(List<dynamic> items, List<String> participantIDs) {
+    final idsMatchByIndex = items.length == participantIDs.length;
+    final parsed = <UserDisplayNameIDDTO>[];
+    for (int i = 0; i < items.length; i++) {
+      final item = items[i];
+      if (item is Map) {
+        parsed.add(UserDisplayNameIDDTO.fromJson(Map<String, dynamic>.from(item)));
+      } else if (item is String) {
+        parsed.add(UserDisplayNameIDDTO(item, idsMatchByIndex ? participantIDs[i] : ""));
+      } else {
+        logger.error("getUsersDisplayName: skipping participant item of type ${item.runtimeType}");
+      }
+    }
+    if (items.any((e) => e is String)) {
+      logger.error("getUsersDisplayName: server returned display-name strings instead of {displayName, id} "
+          "objects (outdated backend?). IDs ${idsMatchByIndex ? 'matched by index' : 'unavailable'}.");
+    }
+    return parsed;
+  }
+
+  /// Server-side creator check. The UI no longer calls this on every tap: it
+  /// compares `event.creatorID` with `currentUserProvider` locally instead.
+  /// Kept for cases that need the server's answer.
   Future<ApiResult<bool>> getIsCurrentUserEventCreator(String mapEventID) async {
-    final result = await serverService.getDynamicMap("SportMap/${mapEventID}/isCurrentUserEventCreator");
-    int statusCode = (result['statusCode'] ?? result['okResult']?['statusCode'] ?? 500) as int;
-    if(statusCode >= 200 && statusCode <= 299){
-      return OkResult(
-          data: (result['okResult']?['data'] as bool?) ?? false,
-          statusCode: statusCode
-      );
+    final result = await serverService.request(
+        HttpMethod.get, "SportMap/$mapEventID/isCurrentUserEventCreator");
+    if (result is ErrorResult<ApiPayload>) {
+      logger.error("Could not check event creator | Error: ${result.error.errorMessage}");
     }
-    else {
-      return ErrorResult(
-          error: ApiError(
-              errorCode: statusCode,
-              errorMessage: result['detail'] ?? result['errorMessage'],
-          ),
-          statusCode: statusCode
-      );
-    }
-  }
-
-  Future<ApiResult<bool>> updateMapEventData(MapEventData mapEventData) async {
-    final result = await serverService.patch(
-      "SportMap/updateSportEvent",
-      body: {
-        'eventName': mapEventData.eventName,
-        'eventDescription': mapEventData.eventDescription,
-        'sportEventType': mapEventData.sportEventType.index,
-        'eventID': mapEventData.eventID,
-        'eventPosition':
-        {
-          'latitude': mapEventData.position.latitude,
-          'longitude': mapEventData.position.longitude,
-        },
-        'capacity':
-        {
-          "maxParticipants": mapEventData.capacity.maxParticipants,
-          "currentParticipants": mapEventData.capacity.currentParticipants,
-        },
-        'eventDateTime': mapEventData.eventStartDate.toIso8601String(),
-        'eventTime': '${mapEventData.eventDuration.hour.toString().padLeft(2, '0')}:'
-            '${mapEventData.eventDuration.minute.toString().padLeft(2, '0')}:00',
-      },);
-    int statusCode = result['statusCode'] ?? result['okResult']['statusCode'];
-    if(statusCode >= 200 && statusCode <= 299){
-      return OkResult(
-          data: result['okResult']['data'] as bool,
-          statusCode: statusCode
-      );
-    }
-    else {
-      return ErrorResult(
-          error: ApiError(
-            errorCode: statusCode,
-            errorMessage: result['detail'] ?? result['errorMessage'],
-          ),
-          statusCode: statusCode
-      );
-    }
-  }
-
-  Future<ApiResult<bool>> removeParticipantFromEvent(MapEventData mapEventData , String participantID) async {
-    final result = await serverService.patch(
-      "SportMap/removeParticipantFromEvent",
-      body: {
-        'eventID': mapEventData.eventID,
-        'participantID': participantID,
-      },);
-    int statusCode = result['statusCode'] ?? result['okResult']['statusCode'];
-    if(statusCode >= 200 && statusCode <= 299){
-      return OkResult(
-          data: result['okResult']['data'] as bool,
-          statusCode: statusCode
-      );
-    }
-    else {
-      return ErrorResult(
-          error: ApiError(
-            errorCode: statusCode,
-            errorMessage: result['detail'] ?? result['errorMessage'],
-          ),
-          statusCode: statusCode
-      );
-    }
+    return result.mapData((p) => p.data is bool ? p.data as bool : false);
   }
 }

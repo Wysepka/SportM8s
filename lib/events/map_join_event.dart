@@ -10,12 +10,12 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class MapJoinEvent extends StatefulWidget
 {
-  MapEventData mapEventData;
+  final MapEventData mapEventData;
   final ServerSportService serverSportService;
   final Future<void> Function(UserEventRequestType requestType) onUserButtonRequestSend;
   final SportEventRepository sportRepository;
 
-  MapJoinEvent(this.mapEventData, this.serverSportService , this.onUserButtonRequestSend , this.sportRepository, {super.key});
+  const MapJoinEvent(this.mapEventData, this.serverSportService , this.onUserButtonRequestSend , this.sportRepository, {super.key});
 
   @override
   State<StatefulWidget> createState() => _MapJoinEvent();
@@ -69,9 +69,14 @@ class _MapJoinEvent extends State<MapJoinEvent>{
     setState(() {
       isPerformingAsyncOperation = true;
     });
-    await widget.onUserButtonRequestSend(requestType);
-    setState(() {
-      isPerformingAsyncOperation = false;
-    });
+    try {
+      await widget.onUserButtonRequestSend(requestType);
+    } finally {
+      if(mounted) {
+        setState(() {
+          isPerformingAsyncOperation = false;
+        });
+      }
+    }
   }
 }

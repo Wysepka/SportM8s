@@ -123,7 +123,7 @@ class _EmailAuthScreenState extends ConsumerState<EmailAuthScreen> {
                         }
                         else{
                           loggerService.error("Could not log in with email: ${_emailController.text} , Error:${resultFirebase.error?? "error not available"}");
-                          if (mounted) {
+                          if (context.mounted) {
                             if(resultFirebase.error != null){
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(content: Text(resultFirebase.error.toString()),
@@ -144,7 +144,7 @@ class _EmailAuthScreenState extends ConsumerState<EmailAuthScreen> {
                           }
                         }
                       } catch (e) {
-                        if (mounted) {
+                        if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(content: Text(e.toString())),
                           );

@@ -16,15 +16,15 @@ import '../services/server_sport_service.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class MapCreateEventPanel extends StatefulWidget{
-  void Function(MapEventData , BuildContext) onApplyClicked;
-  ServerSportService serverSportService;
+  final void Function(MapEventData , BuildContext) onApplyClicked;
+  final ServerSportService serverSportService;
   final MapModifyEventController mapModifyEventController = MapModifyEventController();
   final MapModifyEventValidator mapModifyEventValidator = MapModifyEventValidator(LoggerService());
 
   @override
   State<StatefulWidget> createState() => _MapCreateEventPanel();
 
-  MapCreateEventPanel(this.onApplyClicked , this.serverSportService);
+  MapCreateEventPanel(this.onApplyClicked , this.serverSportService, {super.key});
 }
 
 class _MapCreateEventPanel extends State<MapCreateEventPanel>{
@@ -40,11 +40,9 @@ class _MapCreateEventPanel extends State<MapCreateEventPanel>{
 
   @override
   void dispose() {
-    // TODO: implement dispose
-    super.dispose();
-
-    widget.mapModifyEventController.dispose();
     widget.mapModifyEventController.removeListener(onControllerChanged);
+    widget.mapModifyEventController.dispose();
+    super.dispose();
   }
 
   void onControllerChanged(){
@@ -138,7 +136,7 @@ class _MapCreateEventPanel extends State<MapCreateEventPanel>{
                               l10n?.event_Title_SportType ?? "Sport Type",
                               style: Theme.of(context).textTheme.titleMedium?.mapEventWidgetTitle(context),
                             ),
-                            SportEventUtils.getSportTypeDropdownButton_CreateEvent(widget.mapModifyEventController.onDropdownSportEventTypeChanged , widget.mapModifyEventController.getSelectedSportEventType ,20 , widget.mapModifyEventController.sportTypeFocusNode , context)
+                            SportEventUtils.getSportTypeDropdownButtonCreateEvent(widget.mapModifyEventController.onDropdownSportEventTypeChanged , widget.mapModifyEventController.getSelectedSportEventType ,20 , widget.mapModifyEventController.sportTypeFocusNode , context)
                           ]
                       ),
                   ),

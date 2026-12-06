@@ -1,7 +1,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:sportm8s/core/enums/enums_container.dart';
 import 'package:sportm8s/core/logger/logger_service.dart';
 import 'package:sportm8s/map/icon/map_icon.dart';
 import 'package:sportm8s/map/models/map_event_data.dart';
@@ -10,10 +9,8 @@ import 'package:sportm8s/map/models/map_sport_event_marker.dart';
 
 abstract class SportEventRepository
 {
-  final LoggerService _logger = new LoggerService();
   final List<MapMarkerRect> _osmMarkersRects = [];
   UpdateSportEventsResult updateSportEvents(List<MapSportEventData> events);
-  UpdateSportEventsResult forceUpdateSportEvents(List<MapSportEventData> events);
   List<MapSportEventData> getMapSportEventDatas();
   void updateOSMMarkerRects(MapMarkerRect mapMarkerRect);
   List<Marker> getOSMMarkers();
@@ -21,11 +18,6 @@ abstract class SportEventRepository
   MapSportIconWidgetResult getMapSportIconWidgetBasedOnID(String id);
   List<MapSportIconWidgetResult> getMapSportIconsWidgetBasedOnID(List<String> ids);
   TryGetMapSportEventData getMapSportEventDataBasedOnID(String id);
-
-  void markMapScreenType(MapScreenType mapScreenType);
-
-  void registerToSportEventsChanged(Function(MapSportEventData) function);
-  void unregisterToSportEventsChanged(Function(MapSportEventData) function);
 
   void rebuildMarkers(Widget Function(MapEventData mapEventData) markerWidget);
 }
@@ -36,8 +28,7 @@ class MainSportEventRepository extends SportEventRepository
 
   MainSportEventRepository(this.loggerService);
 
-  List<void Function(MapSportEventData)> _changeSportEventSubscribers = [];
-  List<MapSportEventData> _mapSportEventDatas = [];
+  final List<MapSportEventData> _mapSportEventDatas = [];
 
   @override
   UpdateSportEventsResult updateSportEvents(List<MapSportEventData> events) {
@@ -48,9 +39,12 @@ class MainSportEventRepository extends SportEventRepository
     List<String> idsToInclude = fetchedIDS.where((e) => !currentIDs.contains(e)).toList();
     List<String> idsToDelete = currentIDs.where((e) => !fetchedIDS.contains(e)).toList();
 
-    for(int i=0; i < idsToDelete.length; i++){
-      MapSportEventData eventToDelete = _mapSportEventDatas.where((e) => e.eventData.eventID == idsToDelete[i]).first;
-      _mapSportEventDatas.remove(eventToDelete);
+    if(idsToDelete.isNotEmpty) {
+      final Set<String> idsToDeleteSet = idsToDelete.toSet();
+      _mapSportEventDatas.removeWhere((e) => idsToDeleteSet.contains(e.eventData.eventID));
+      // Drop panel rects of removed events too, otherwise stale rects keep
+      // taking part in collision checks and can hide live marker panels.
+      _osmMarkersRects.removeWhere((r) => idsToDeleteSet.contains(r.iconID));
     }
 
     for(int i = 0; i < _mapSportEventDatas.length; i++){
@@ -66,12 +60,6 @@ class MainSportEventRepository extends SportEventRepository
     }
 
     return UpdateSportEventsResult(idsToInclude.isNotEmpty || idsToDelete.isNotEmpty);
-  }
-
-  @override
-  UpdateSportEventsResult forceUpdateSportEvents(List<MapSportEventData> events) {
-    _mapSportEventDatas = events;
-    return UpdateSportEventsResult(true);
   }
 
   @override
@@ -141,36 +129,11 @@ class MainSportEventRepository extends SportEventRepository
   List<MapSportEventData> getMapSportEventDatas() => _mapSportEventDatas;
 
   @override
-  void registerToSportEventsChanged(Function(MapSportEventData p1) function) {
-    if(!_changeSportEventSubscribers.contains(function)){
-      _changeSportEventSubscribers.add(function);
-    }
-    else{
-      _logger.error("Function: ${function} already registered in _changeSportEventSubscribers");
-    }
-  }
-
-  @override
-  void unregisterToSportEventsChanged(Function(MapSportEventData p1) function) {
-    if(_changeSportEventSubscribers.contains(function)){
-      _changeSportEventSubscribers.remove(function);
-    }
-    else{
-      _logger.error("Could not unregister function: ${function} , from _changeSportEventSubscribers");
-    }
-  }
-
-  @override
   void rebuildMarkers(Widget Function(MapEventData mapEventData) markerWidget) {
     for(int i=0; i<_mapSportEventDatas.length; i++){
       final cachedEvent = _mapSportEventDatas[i];
       _mapSportEventDatas[i] = MapSportEventData.rebuild(cachedEvent, cachedEvent.eventData.position, markerWidget(cachedEvent.eventData) );
     }
-  }
-
-  @override
-  void markMapScreenType(MapScreenType mapScreenType) {
-    
   }
 }
 

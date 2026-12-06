@@ -214,7 +214,7 @@ class LocationUtility {
       return LatLng(position.latitude, position.longitude);
     }
     catch(e , stacktrace){
-      logger.error("Error while trying to get current user location: Ex: ${e} | StackTrace: ${stacktrace}");
+      logger.error("Error while trying to get current user location: Ex: $e | StackTrace: $stacktrace");
       return LatLng(52, 21);
     }
   }

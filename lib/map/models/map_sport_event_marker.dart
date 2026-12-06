@@ -63,7 +63,7 @@ class MapSportEventData
   }
 
   void update(MapSportEventData mapEventData , LoggerService loggerService){
-    this.eventData.update(mapEventData.eventData , loggerService);
+    eventData.update(mapEventData.eventData , loggerService);
   }
 
   static TimeOfDay parseTimeOfDay(String? timeString) {

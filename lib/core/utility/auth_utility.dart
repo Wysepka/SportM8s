@@ -2,7 +2,7 @@ import 'package:sportm8s/core/enums/enums_container.dart';
 
 
 class AuthUtility{
-  static String AuthConnectionTypeToString(APIAuthConnectionType authConnectionType){
+  static String authConnectionTypeToString(APIAuthConnectionType authConnectionType){
     switch(authConnectionType){
       case APIAuthConnectionType.Login:
         return "login";
@@ -13,7 +13,7 @@ class AuthUtility{
     }
   }
 
-  static APIAuthConnectionType AuthConnectionFromString(String authConnectionType){
+  static APIAuthConnectionType authConnectionFromString(String authConnectionType){
     switch(authConnectionType){
       case "login":
         return APIAuthConnectionType.Login;

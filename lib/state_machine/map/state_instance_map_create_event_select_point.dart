@@ -21,33 +21,28 @@ class StateInstanceMapCreateEventSelectPoint extends StateInstance{
   @override
   void onEntered(BuildContext context) {
     mapSideViewController.setMapScreenType(MapScreenType.MapSelectEventPosition);
+    // Re-entered from the Create Event screen: this route is still open below it.
     if(isViewOpened){
       return;
     }
     if(context.mounted) {
       isViewOpened = true;
-      Navigator.of(context).push(
-          MaterialPageRoute(
-              builder: (context) =>
-                  Scaffold(
-                    appBar: AppBar(
-                      title: Text("Select Event Location"),
-                      leading: IconButton(
-                        onPressed: (){
-                          Navigator.of(context).pop();
-                          stateMachineResolver.goToState(StateInstanceMapIdle, context);
-                        },
-                        icon: Icon(Icons.arrow_back),
-                      ),
-                    ),
-                    body: SafeArea(
-                      child: MapSelectEventPosition(mapInitializationDataResult , sportEventEngine , goToNextState),
-                    ),
-                  )
-          )
-      ).then((_) {
-        isViewOpened = false;
-      });
+      pushStateRoute(
+        context,
+        MaterialPageRoute(
+            builder: (context) =>
+                Scaffold(
+                  appBar: AppBar(
+                    title: Text("Select Event Location"),
+                  ),
+                  body: SafeArea(
+                    child: MapSelectEventPosition(mapInitializationDataResult , sportEventEngine , goToNextState),
+                  ),
+                )
+        ),
+        returnTo: StateInstanceMapIdle,
+        onPopped: () => isViewOpened = false,
+      );
     }
   }
 

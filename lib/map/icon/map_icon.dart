@@ -20,7 +20,7 @@ class MapIcon extends StatefulWidget{
   final void Function(MapMarkerRect mapMarkerRect)? onPanelGeometryChanged;
   final void Function(MapEventData mapEventData) onMapIconClicked;
 
-  MapIcon(this.zoomMultiplierFunc,this.onPanelGeometryChanged, this.onMapIconClicked , this.controller, this.mapEventData , this.mapSideViewController);
+  const MapIcon(this.zoomMultiplierFunc,this.onPanelGeometryChanged, this.onMapIconClicked , this.controller, this.mapEventData , this.mapSideViewController, {super.key});
 
   @override
   State<StatefulWidget> createState() => _MapIcon();
@@ -61,15 +61,14 @@ class _MapIcon extends State<MapIcon>{
 
   @override
   Widget build(BuildContext context) {
-      return _getMarkerChild_SportEventV2(widget.zoomMultiplierFunc , context);
+      return _getMarkerChildSportEventV2(widget.zoomMultiplierFunc , context);
   }
 
   @override
   void dispose() {
-    // TODO: implement dispose
-    super.dispose();
     widget.controller.removeListener(_onControllerChanged);
     widget.mapSideViewController.removeListener(_onControllerChanged);
+    super.dispose();
   }
 
   void _onControllerChanged()
@@ -83,7 +82,7 @@ class _MapIcon extends State<MapIcon>{
     WidgetsBinding.instance.addPostFrameCallback((_) => measurePanel());
   }
 
-  Widget _getMarkerChild_SportEventV2(double Function() getZoomMultiplier , BuildContext context) {
+  Widget _getMarkerChildSportEventV2(double Function() getZoomMultiplier , BuildContext context) {
     final zoom = getZoomMultiplier();
     final double sportIconSize = 60 * zoom;
     final sportType = widget.mapEventData.sportEventType;
@@ -135,7 +134,7 @@ class _MapIcon extends State<MapIcon>{
                     BoxShadow(
                       blurRadius: 4 * zoom,
                       offset: Offset(0, 2 * zoom),
-                      color: Colors.black.withOpacity(0.2),
+                      color: Colors.black.withValues(alpha: 0.2),
                     ),
                   ],
                 ),
@@ -151,7 +150,7 @@ class _MapIcon extends State<MapIcon>{
                       // EVENT NAME (title)
                       MarkerInfoRow(
                         zoom: zoom,
-                        icon: EventUtility.GetEventIconBasedOnEventParam(
+                        icon: EventUtility.getEventIconBasedOnEventParam(
                           EventParamType.EventName,
                           18,
                           18,
@@ -166,7 +165,7 @@ class _MapIcon extends State<MapIcon>{
                       // DESCRIPTION
                       MarkerInfoRow(
                         zoom: zoom,
-                        icon: EventUtility.GetEventIconBasedOnEventParam(
+                        icon: EventUtility.getEventIconBasedOnEventParam(
                           EventParamType.EventDescription,
                           18,
                           18,
@@ -180,7 +179,7 @@ class _MapIcon extends State<MapIcon>{
                       // PARTICIPANTS
                       MarkerInfoRow(
                         zoom: zoom,
-                        icon: EventUtility.GetEventIconBasedOnEventParam(
+                        icon: EventUtility.getEventIconBasedOnEventParam(
                           EventParamType.EventParticipants,
                           18,
                           18,
@@ -209,7 +208,7 @@ class _MapIcon extends State<MapIcon>{
 
                       MarkerInfoRow(
                         zoom: zoom,
-                        icon: EventUtility.GetEventIconBasedOnEventParam(
+                        icon: EventUtility.getEventIconBasedOnEventParam(
                             EventParamType.EventDate,
                             18,
                             18
@@ -222,7 +221,7 @@ class _MapIcon extends State<MapIcon>{
 
                       MarkerInfoRow(
                         zoom: zoom,
-                        icon: EventUtility.GetEventIconBasedOnEventParam(
+                        icon: EventUtility.getEventIconBasedOnEventParam(
                             EventParamType.EventTime,
                             18,
                             18

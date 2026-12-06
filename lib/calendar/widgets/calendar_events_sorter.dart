@@ -37,7 +37,7 @@ class _CalendarEventsSorter extends State<CalendarEventsSorter>{
           ),
           SizedBox(width: 5,),
           Expanded(
-              child: SportEventUtils.getSportTypeDropdownButton_Sorter(
+              child: SportEventUtils.getSportTypeDropdownButtonSorter(
                   (stringValue) => onSportTypeChanged(stringValue , context) ,
                   getSelectedSportTypeString,
                   20 ,

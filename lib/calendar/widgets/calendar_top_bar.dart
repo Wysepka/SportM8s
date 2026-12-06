@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 class CalendarTopBar extends StatelessWidget{
+  const CalendarTopBar({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Row(

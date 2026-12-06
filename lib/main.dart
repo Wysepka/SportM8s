@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sportm8s/core/enums/enums_container.dart';
 import 'package:sportm8s/features/auth/presentation/screens/aggreements_screen.dart';
+import 'package:sportm8s/features/auth/presentation/screens/auth_gate.dart';
 import 'package:sportm8s/features/auth/presentation/screens/email_verified_screen.dart';
 import 'package:sportm8s/features/auth/presentation/screens/email_verify_screen.dart';
 import 'package:sportm8s/features/auth/presentation/screens/password_reset_success_screen.dart';
@@ -18,7 +19,6 @@ import "package:flutter_gen/gen_l10n/app_localizations.dart";
 import 'firebase_options.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/auth/presentation/screens/home_page.dart';
-import 'core/services/auth_service.dart';
 import 'features/auth/presentation/screens/email_auth_screen.dart';
 import 'core/logger/logger_config.dart';
 
@@ -46,8 +46,6 @@ void main() async {
   } catch (e, stackTrace) {
     LoggerConfig.logger.e('Firebase initialization error', error: e, stackTrace: stackTrace);
   }
-  
-  debugPrintRebuildDirtyWidgets = true;
 
   List<DeviceOrientation> orientations = [DeviceOrientation.portraitUp];
   await SystemChrome.setPreferredOrientations(orientations);
@@ -104,36 +102,12 @@ class _MyApp extends ConsumerState<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-
     return MaterialApp(
       title: 'SportM8s',
       navigatorKey: navigatorKey,
       theme: SportM8sTheme.dark(),
-      home: Consumer(
-        builder: (context, ref, child) {
-          final authState = ref.watch(authStateProvider);
-          return authState.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, stack) => Scaffold(
-              body: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text('Error: ${error.toString()}'),
-                    const SizedBox(height: 16),
-                    ElevatedButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: Text(l10n?.event_Button_Back_Tooltip ?? 'Go Back'),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            data: (user) => const LoginScreen(),
-          );
-        },
-      ),
+      // Resumes a persisted, verified session or shows the login (B11).
+      home: const AuthGate(),
       routes: {
         '/login': (context) => const LoginScreen(),
         '/home': (context) => const HomePage(),

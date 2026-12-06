@@ -17,7 +17,7 @@ class LoginScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
 
     void showErrorSnackBar(BuildContext context, String message) {
-      this.log.e('Login Error: $message');
+      log.e('Login Error: $message');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(message),
@@ -26,7 +26,7 @@ class LoginScreen extends ConsumerWidget {
         ),
       );
     }
-    this.log.i('APP_ENV = ${ServerService.appEnv}');
+    log.i('APP_ENV = ${ServerService.appEnv}');
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -55,23 +55,23 @@ class LoginScreen extends ConsumerWidget {
                     if (!context.mounted) return;
             
                     if (result.user != null) {
-                      this.log.i('User successfully signed in with Google');
+                      log.i('User successfully signed in with Google');
                       // Try to connect to server after successful Google sign-in
                       final connected = await serverService.connectToServer(APIAuthConnectionType.Login);
                       if (!context.mounted) return;
             
                       if (!connected) {
-                        this.log.e('Failed to connect to server');
+                        log.e('Failed to connect to server');
                         showErrorSnackBar(
                           context, 
                           'Failed to connect to server (Error ID: SERVER_CONNECTION_FAILED). Please try again later.'
                         );
                         return;
                       }
-                      this.log.i('Successfully connected to server');
+                      log.i('Successfully connected to server');
                       Navigator.pushReplacementNamed(context, "/aggreements");
                     } else if (result.error != null) {
-                      this.log.e('Google sign-in error: ${result.error}');
+                      log.e('Google sign-in error: ${result.error}');
                       // Handle specific authentication errors
                       String errorMessage = switch (result.error) {
                         'user-disabled' => 'This account has been disabled',
@@ -85,7 +85,7 @@ class LoginScreen extends ConsumerWidget {
                       showErrorSnackBar(context, errorMessage);
                     }
                   } catch (e) {
-                    this.log.e('Unexpected error during login', error: e);
+                    log.e('Unexpected error during login', error: e);
                     if (!context.mounted) return;
                     showErrorSnackBar(
                       context, 

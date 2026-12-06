@@ -203,34 +203,34 @@ class SportEventUtils {
 
     // Tint lightly with sport color
     return Color.alphaBlend(
-      accent.withOpacity(0.20),
+      accent.withValues(alpha: 0.20),
       base,
     );
   }
 
   //TODO Add localisation
-  static DropdownButton<String> getSportTypeDropdownButton_CreateEvent(Function(String?)? onChanged , String Function() getValue , double iconSize , FocusNode focusNode , BuildContext context , {bool isExpanded = false}){
+  static DropdownButton<String> getSportTypeDropdownButtonCreateEvent(Function(String?)? onChanged , String Function() getValue , double iconSize , FocusNode focusNode , BuildContext context , {bool isExpanded = false}){
     return DropdownButton<String>(
       focusNode: focusNode,
       value: getValue(),
       alignment: Alignment.center,
-      items: getSportEventDropdownButtons_CreateEvent(context , iconSize),
+      items: getSportEventDropdownButtonsCreateEvent(context , iconSize),
       onChanged: (x) => onChanged!(x),
     );
   }
 
-  static DropdownButton<String> getSportTypeDropdownButton_Sorter(Function(String?)? onChanged , String Function() getValue , double iconSize , FocusNode focusNode , BuildContext context){
+  static DropdownButton<String> getSportTypeDropdownButtonSorter(Function(String?)? onChanged , String Function() getValue , double iconSize , FocusNode focusNode , BuildContext context){
     return DropdownButton<String>(
       focusNode: focusNode,
       isExpanded: true,
       value: getValue(),
       alignment: Alignment.center,
-      items: getSportEventDropdownButtons_Sorter(context , iconSize),
+      items: getSportEventDropdownButtonsSorter(context , iconSize),
       onChanged: (x) => onChanged!(x),
     );
   }
 
-  static List<DropdownMenuItem<String>> getSportEventDropdownButtons_Sorter(BuildContext context, double iconSize){
+  static List<DropdownMenuItem<String>> getSportEventDropdownButtonsSorter(BuildContext context, double iconSize){
     final l10n = AppLocalizations.of(context);
 
     TextStyle? textStyleDefault = Theme.of(context).textTheme.labelSmall;
@@ -244,12 +244,12 @@ class SportEventUtils {
       ),
     ];
 
-    buttons.addAll(getSportEventDropdownButtons_Base(context, iconSize , textStyleOption , true , TextOverflow.fade));
+    buttons.addAll(getSportEventDropdownButtonsBase(context, iconSize , textStyleOption , true , TextOverflow.fade));
 
     return buttons;
   }
 
-  static List<DropdownMenuItem<String>> getSportEventDropdownButtons_CreateEvent(BuildContext context, double iconSize){
+  static List<DropdownMenuItem<String>> getSportEventDropdownButtonsCreateEvent(BuildContext context, double iconSize){
     final l10n = AppLocalizations.of(context);
 
     TextStyle? textStyleOption = Theme.of(context).textTheme.labelMedium;
@@ -262,12 +262,12 @@ class SportEventUtils {
       ),
     ];
 
-    buttons.addAll(getSportEventDropdownButtons_Base(context, iconSize , textStyleOption , false , TextOverflow.visible));
+    buttons.addAll(getSportEventDropdownButtonsBase(context, iconSize , textStyleOption , false , TextOverflow.visible));
 
     return buttons;
   }
 
-  static List<DropdownMenuItem<String>> getSportEventDropdownButtons_Base(BuildContext context, double iconSize , TextStyle? textStyle , bool shortLocName , TextOverflow textOverflow){
+  static List<DropdownMenuItem<String>> getSportEventDropdownButtonsBase(BuildContext context, double iconSize , TextStyle? textStyle , bool shortLocName , TextOverflow textOverflow){
     final l10n = AppLocalizations.of(context);
 
     List<DropdownMenuItem<String>> buttons =
