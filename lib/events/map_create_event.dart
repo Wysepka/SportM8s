@@ -58,7 +58,6 @@ class _MapCreateEventPanel extends State<MapCreateEventPanel>{
     return MapEventPanelContainer(
       child: Column(
           children: [
-            //MapEventTopPanel(_onDismissCreateEvent, l10n?.event_Title_CreateEvent ?? "Create Event"),
             Expanded(
               child: ListView(
                 children: [

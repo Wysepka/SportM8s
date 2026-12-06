@@ -18,7 +18,6 @@ import "package:flutter_localizations/flutter_localizations.dart";
 import "package:flutter_gen/gen_l10n/app_localizations.dart";
 import 'firebase_options.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
-import 'features/auth/presentation/screens/home_page.dart';
 import 'features/auth/presentation/screens/email_auth_screen.dart';
 import 'core/logger/logger_config.dart';
 
@@ -110,7 +109,6 @@ class _MyApp extends ConsumerState<MyApp> {
       home: const AuthGate(),
       routes: {
         '/login': (context) => const LoginScreen(),
-        '/home': (context) => const HomePage(),
         '/email-signin': (context) => const EmailAuthScreen(authConnectionType: APIAuthConnectionType.Login),
         '/email-signup': (context) => const EmailAuthScreen(authConnectionType: APIAuthConnectionType.Signup,),
         '/aggreements': (context) => const AggreementsScreen(),

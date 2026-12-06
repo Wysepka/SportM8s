@@ -110,12 +110,6 @@ enum CalendarWeekButtonType{
   DateTime,
 }
 
-enum MapJoinEventScreenType{
-  Invalid,
-  Map,
-  Calendar,
-}
-
 enum StateInstanceWidgetType{
   None,
   Single,
