@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sportm8s/core/services/auth_service.dart';
-import 'package:sportm8s/events/map_event_widget_container.dart';
+import 'package:sportm8s/features/auth/data/auth_service.dart';
+import 'package:sportm8s/shared/widgets/card_container.dart';
 import 'package:sportm8s/gen/assets.gen.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import "dart:math";
@@ -79,7 +79,7 @@ class _EmailVerifyScreen extends ConsumerState<EmailVerifyScreen> with SingleTic
                 width: 10,
                 height: 30,
               ),
-              MapEventWidgetContainer(
+              CardContainer(
                 child: Column(
                   children: [
                     Text(

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sportm8s/core/enums/enums_container.dart';
-import 'package:sportm8s/core/logger/logger_service.dart';
+import 'package:sportm8s/features/auth/data/auth_connection_type.dart';
+import 'package:sportm8s/core/logging/logger_service.dart';
 import 'package:sportm8s/features/auth/presentation/screens/reset_password_screen.dart';
-import 'package:sportm8s/shared/widgets/auth_field_validation_helper.dart';
+import 'package:sportm8s/features/auth/presentation/widgets/auth_field_validation_helper.dart';
 import 'package:sportm8s/shared/widgets/input_decoration_factory.dart';
-import '../../../../core/services/auth_service.dart';
-import '../../../../services/server_service.dart';
+import 'package:sportm8s/features/auth/data/auth_service.dart';
+import 'package:sportm8s/features/auth/data/auth_connection_api.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class EmailAuthScreen extends ConsumerStatefulWidget {
@@ -35,7 +35,7 @@ class _EmailAuthScreenState extends ConsumerState<EmailAuthScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final serverService = ref.read(serverServiceProvider);
+    final authConnectionApi = ref.read(authConnectionApiProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -99,7 +99,7 @@ class _EmailAuthScreenState extends ConsumerState<EmailAuthScreen> {
                         if(context.mounted) {
                           resultBackendServer = await ref.read(
                               authServiceProvider).connectToBackendServer(
-                              resultFirebase, context, serverService , widget.authConnectionType == APIAuthConnectionType.Login ? APIAuthConnectionType.Login : APIAuthConnectionType.Signup);
+                              resultFirebase, context, authConnectionApi ,widget.authConnectionType == APIAuthConnectionType.Login ? APIAuthConnectionType.Login : APIAuthConnectionType.Signup);
                         }
 
                         if(!resultBackendServer.succesfull && resultBackendServer.errorID != null){
@@ -179,14 +179,4 @@ class _EmailAuthScreenState extends ConsumerState<EmailAuthScreen> {
     _passwordController.dispose();
     super.dispose();
   }
-}
-
-class AuthFormFieldValidationData{
-  bool isProperlyValidated = false;
-  String rejectionReason = "";
-}
-
-class PasswordAPIValidationSession{
-  bool hasProvidedIncorrectPassword = false;
-  int incorrectPasswordProvidedCount = 0;
 }
