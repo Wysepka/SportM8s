@@ -4,6 +4,7 @@ import 'package:sportm8s/core/containers/localised_key_value.dart';
 import 'package:sportm8s/core/extensions/formatters_extensions.dart';
 import 'package:sportm8s/core/logger/logger_service.dart';
 import 'package:sportm8s/core/styles/map_event_widget_text_style.dart';
+import 'package:sportm8s/core/utility/api_error_utility.dart';
 import 'package:sportm8s/core/utility/sport_utility.dart';
 import 'package:sportm8s/dto/api_result.dart';
 import 'package:sportm8s/dto/list_response.dart';
@@ -216,65 +217,72 @@ class _MapEditEvent extends ConsumerState<MapEditEvent>{
     );
   }
 
-  void deleteEvent() async {
-    final sportServerService = ref.read(serverSportServiceProvider);
+  /// Shows the "being updated" overlay while [request] runs, and always hides
+  /// it again (also when [request] throws).
+  Future<T> _whileUpdating<T>(Future<T> Function() request) async {
     setState(() {
       isUpdatingData = true;
     });
-    await sportServerService.deleteSportEvent(widget.mapEventData);
+    try {
+      return await request();
+    } finally {
+      if (mounted) {
+        setState(() {
+          isUpdatingData = false;
+        });
+      }
+    }
+  }
+
+  void deleteEvent() async {
+    final sportServerService = ref.read(serverSportServiceProvider);
+    final result = await _whileUpdating(() => sportServerService.deleteSportEvent(widget.mapEventData));
     if(!mounted) return;
-    setState(() {
-      isUpdatingData = false;
-    });
+    if (showApiError(context, result, failedAction: AppLocalizations.of(context)?.apiAction_DeleteEvent)) return;
     widget.onDeletedEvent(context);
   }
 
   void deleteParticipant(MapEventParticipantWidget mapEventParticipantWidget) async {
     final sportServerService = ref.read(serverSportServiceProvider);
-    setState(() {
-      isUpdatingData = true;
-    });
-    await sportServerService.removeParticipantFromEvent(widget.mapEventData, mapEventParticipantWidget.participantID);
+    final result = await _whileUpdating(() => sportServerService.removeParticipantFromEvent(
+        widget.mapEventData, mapEventParticipantWidget.participantID));
     if(!mounted) return;
+    showApiError(context, result, failedAction: AppLocalizations.of(context)?.apiAction_RemoveParticipant);
     setState(() {
-      isUpdatingData = false;
       _participantsFuture = _getEventParticipantsDisplayNames();
     });
   }
 
   void onMapEventUpdateButtonClicked() async {
-    setState(() {
-      isUpdatingData = true;
-    });
-    MapEventData mapEventData = MapEventData(
-        eventName: widget.mapModifyEventController.eventNameValue,
-        eventDescription: widget.mapModifyEventController.eventDescriptionValue,
-        sportEventType: widget.mapModifyEventController.sportEventTypeValue,
-        //This is zero, but in MapSideView is providing a value
-        position: widget.mapEventData.position,
-        capacity: Capacity(maxParticipants: widget.mapModifyEventController.maxParticipantsValue, currentParticipants: widget.mapEventData.capacity.currentParticipants),
-        eventID: widget.mapEventData.eventID,
-        creatorID: widget.mapEventData.creatorID,
-        participantsIDs: widget.mapEventData.participantsIDs,
-        eventStartDate: widget.mapModifyEventController.eventDate!,
-        eventDuration: widget.mapModifyEventController.eventTime!
-    );
-    await widget.onEditEvent(mapEventData);
-    if(!mounted) return;
-    setState(() {
-      isUpdatingData = false;
+    // onEditEvent shows its own API error, so only the overlay is handled here.
+    await _whileUpdating(() {
+      MapEventData mapEventData = MapEventData(
+          eventName: widget.mapModifyEventController.eventNameValue,
+          eventDescription: widget.mapModifyEventController.eventDescriptionValue,
+          sportEventType: widget.mapModifyEventController.sportEventTypeValue,
+          //This is zero, but in MapSideView is providing a value
+          position: widget.mapEventData.position,
+          capacity: Capacity(maxParticipants: widget.mapModifyEventController.maxParticipantsValue, currentParticipants: widget.mapEventData.capacity.currentParticipants),
+          eventID: widget.mapEventData.eventID,
+          creatorID: widget.mapEventData.creatorID,
+          participantsIDs: widget.mapEventData.participantsIDs,
+          eventStartDate: widget.mapModifyEventController.eventDate!,
+          eventDuration: widget.mapModifyEventController.eventTime!
+      );
+      return widget.onEditEvent(mapEventData);
     });
   }
 
   Future<List<UserDisplayNameIDDTO>> _getEventParticipantsDisplayNames() async {
     final sportServerService = ref.read(serverSportServiceProvider);
     final result = await sportServerService.getMapEventParticipantsDisplayNames(widget.mapEventData);
-    if(result.success ) {
-      return (result as OkResult<ListResponse<UserDisplayNameIDDTO>>).data.items;
+    if (result is OkResult<ListResponse<UserDisplayNameIDDTO>>) {
+      return result.data.items;
     }
-    else{
-      return [];
+    if (mounted) {
+      showApiError(context, result, failedAction: AppLocalizations.of(context)?.apiAction_LoadParticipants);
     }
+    return [];
   }
 
 }

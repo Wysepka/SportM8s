@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sportm8s/core/enums/enums_container.dart';
+import 'package:sportm8s/core/utility/api_error_utility.dart';
 import 'package:sportm8s/core/utility/event_utility.dart';
 import 'package:sportm8s/dto/api_result.dart';
 import 'package:sportm8s/services/server_sport_service.dart';
@@ -99,39 +100,21 @@ class _MapEventJoinButton extends State<MapEventJoinButton>{
                 return SizedBox(
                   height: 48,
                   child: ElevatedButton.icon(
-                    onPressed: (isEventPastDate || _isSendingDataThroughNetwork || blockJoinBecauseFull) ? null :
+                    onPressed: (isEventPastDate || _isSendingDataThroughNetwork || blockJoinBecauseFull) ? null :   // null disables & greys out the button
                       alreadyParticipant
-                          ? () async {
-                            setState(() {
-                              _isSendingDataThroughNetwork = true;
-                            });
-                            if(isCurrentUserCreator){
-                              await widget._sportService.deleteSportEvent(widget._mapEventData);
-                              //widget._onDeleteButtonClicked();
-                            }
-                            else {
-                              await widget._sportService
-                                  .leaveSportEvent(
-                                  widget._mapEventData);
-                              widget._onButtonRequestSend(UserEventRequestType.Leave);
-                            }
-                            if(!mounted) return;
-                            setState(() {
-                              _isSendingDataThroughNetwork = false;
-                            });
-                          }    // ⬅ disables & greys out the button
-                      : () async {
-                        setState(() {
-                          _isSendingDataThroughNetwork = true;
-                        });
-                        await widget._sportService.joinSportEvent(widget
-                            ._mapEventData);
-                        widget._onButtonRequestSend(UserEventRequestType.Join);
-                        if(!mounted) return;
-                        setState(() {
-                          _isSendingDataThroughNetwork = false;
-                        });
-                      },
+                          ? (isCurrentUserCreator
+                              //TODO: after a successful delete, close the screen (widget._onDeleteButtonClicked()).
+                              ? () => _sendRequest(
+                                  () => widget._sportService.deleteSportEvent(widget._mapEventData),
+                                  l10n?.apiAction_DeleteEvent)
+                              : () => _sendRequest(
+                                  () => widget._sportService.leaveSportEvent(widget._mapEventData),
+                                  l10n?.apiAction_LeaveEvent,
+                                  notifyRequestType: UserEventRequestType.Leave))
+                          : () => _sendRequest(
+                              () => widget._sportService.joinSportEvent(widget._mapEventData),
+                              l10n?.apiAction_JoinEvent,
+                              notifyRequestType: UserEventRequestType.Join),
                     label: Text(buttonFinalLabelValue),
                     icon: _isSendingDataThroughNetwork ?
                       SizedBox(
@@ -149,6 +132,36 @@ class _MapEventJoinButton extends State<MapEventJoinButton>{
         );
       },
     );
+  }
+
+  /// Runs [request] with the button spinner shown, always resets the spinner
+  /// (also when [request] throws), then shows any API error. The parent is
+  /// notified on failure too, so a refresh picks up server-side changes
+  /// (for example, the event filled up in the meantime).
+  Future<void> _sendRequest(
+    Future<ApiResult<bool>> Function() request,
+    String? failedAction, {
+    UserEventRequestType? notifyRequestType,
+  }) async {
+    setState(() {
+      _isSendingDataThroughNetwork = true;
+    });
+    final ApiResult<bool> result;
+    try {
+      result = await request();
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSendingDataThroughNetwork = false;
+        });
+      }
+    }
+    if (mounted) {
+      showApiError(context, result, failedAction: failedAction);
+    }
+    if (notifyRequestType != null) {
+      widget._onButtonRequestSend(notifyRequestType);
+    }
   }
 
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sportm8s/core/enums/enums_container.dart';
 import 'package:sportm8s/core/extensions/string_extensions.dart';
 import 'package:sportm8s/core/styles/map_event_widget_text_style.dart';
+import 'package:sportm8s/core/utility/api_error_utility.dart';
 import 'package:sportm8s/core/utility/sport_utility.dart';
 import 'package:sportm8s/dto/api_result.dart';
 import 'package:sportm8s/dto/list_response.dart';
@@ -153,12 +154,13 @@ class _MapEventJoinScrollView extends State<MapEventJoinScrollView>{
 
   Future<List<UserDisplayNameIDDTO>> _getEventParticipantsDisplayNames() async {
     final result = await widget.sportService.getMapEventParticipantsDisplayNames(_mapEventData);
-    if(result.success ) {
-      return (result as OkResult<ListResponse<UserDisplayNameIDDTO>>).data.items;
+    if (result is OkResult<ListResponse<UserDisplayNameIDDTO>>) {
+      return result.data.items;
     }
-    else{
-      return [];
+    if (mounted) {
+      showApiError(context, result, failedAction: AppLocalizations.of(context)?.apiAction_LoadParticipants);
     }
+    return [];
   }
 
 }

@@ -152,23 +152,27 @@ class _ChangeDisplayProfileScreen extends ConsumerState<ChangeDisplayProfileScre
                   setState(() {
                     _isSendingValuesOverNetwork = true;
                   });
-                  final resultName = storageServiceData
-                      .setUserDisplayProfileParam(ref, nameTextController.text,
-                      ProfileDisplayPropertyType.Name);
-                  final resultSurname = storageServiceData
-                      .setUserDisplayProfileParam(ref, surnameTextController.text,
-                      ProfileDisplayPropertyType.Surname);
-                  final resultDisplayName = storageServiceData
-                      .setUserDisplayProfileParam(
-                      ref, displayNameTextController.text,
-                      ProfileDisplayPropertyType.DisplayName);
+                  try {
+                    final resultName = storageServiceData
+                        .setUserDisplayProfileParam(ref, nameTextController.text,
+                        ProfileDisplayPropertyType.Name);
+                    final resultSurname = storageServiceData
+                        .setUserDisplayProfileParam(ref, surnameTextController.text,
+                        ProfileDisplayPropertyType.Surname);
+                    final resultDisplayName = storageServiceData
+                        .setUserDisplayProfileParam(
+                        ref, displayNameTextController.text,
+                        ProfileDisplayPropertyType.DisplayName);
 
-                  await Future.wait(
-                      [resultName, resultSurname, resultDisplayName]);
-
-                  setState(() {
-                    _isSendingValuesOverNetwork = false;
-                  });
+                    await Future.wait(
+                        [resultName, resultSurname, resultDisplayName]);
+                  } finally {
+                    if (mounted) {
+                      setState(() {
+                        _isSendingValuesOverNetwork = false;
+                      });
+                    }
+                  }
 
                   //TODO ADD SOME SNACKBAR INFO ABOUT NOT ALL RESULTS SENT
                   if (context.mounted) {

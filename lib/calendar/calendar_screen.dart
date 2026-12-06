@@ -8,6 +8,7 @@ import 'package:sportm8s/calendar/widgets/calendar_top_bar.dart';
 import 'package:sportm8s/calendar/widgets/calendar_week_bar.dart';
 import 'package:sportm8s/core/enums/enums_container.dart';
 import 'package:sportm8s/core/logger/logger_service.dart';
+import 'package:sportm8s/core/utility/api_error_utility.dart';
 import 'package:sportm8s/core/utility/event_utility.dart';
 import 'package:sportm8s/dto/api_result.dart';
 import 'package:sportm8s/events/map_edit_event.dart';
@@ -64,13 +65,12 @@ class _CalendarScreen extends State<CalendarScreen>{
 
     if(!mounted) return;
 
-    if(!isEventCreatorResult.success){
-      widget.loggerService.error("Could not get api endpoint result getIsCurrentUserEventCreator");
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Could not open Event Screen...")));
+    if(isEventCreatorResult is! OkResult<bool>){
+      showApiError(context, isEventCreatorResult, failedAction: AppLocalizations.of(context)?.apiAction_OpenEvent);
       return;
     }
 
-    OkResult<bool> isEventCreatorOkResult = isEventCreatorResult as OkResult<bool>;
+    OkResult<bool> isEventCreatorOkResult = isEventCreatorResult;
     bool isEventPastDate = EventUtility.isEventPastDate(eventsTile.mapSportEventData);
     EventTimeDisplayType eventTimeDisplayType = EventUtility.eventTimeDisplayType(eventsTile.mapSportEventData, isEventCreatorOkResult.data);
     String eventScreenTitleLocValue = EventUtility.getEventTimeDisplayTitleLocValue(eventTimeDisplayType , AppLocalizations.of(context));
@@ -107,11 +107,8 @@ class _CalendarScreen extends State<CalendarScreen>{
   Future<void> _onEditEvent(MapEventData mapEventData) async{
     ApiResult<bool> result = await widget.sportEventEngine.sportService.updateMapEventData(mapEventData);
 
-    if(!result.success){
-      if(mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text("Could not send MapEventData E: ${(result as ErrorResult<bool>).error.errorMessage}")));
-      }
+    if(mounted) {
+      showApiError(context, result, failedAction: AppLocalizations.of(context)?.apiAction_UpdateEvent);
     }
 
     await widget.sportEventEngine.update();
