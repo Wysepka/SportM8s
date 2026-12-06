@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:sportm8s/core/services/auth_service.dart';
-import 'package:sportm8s/events/map_event_widget_container.dart';
-import 'package:sportm8s/shared/widgets/auth_field_validation_helper.dart';
+import 'package:sportm8s/features/auth/data/auth_service.dart';
+import 'package:sportm8s/shared/widgets/card_container.dart';
+import 'package:sportm8s/features/auth/presentation/widgets/auth_field_validation_helper.dart';
 
 import '../../../../core/enums/enums_container.dart';
-import '../../../../core/logger/logger_service.dart';
+import 'package:sportm8s/core/logging/logger_service.dart';
 import '../../../../shared/widgets/input_decoration_factory.dart';
 import 'email_auth_screen.dart';
 
@@ -45,7 +45,7 @@ class _ResetPasswordScreen extends ConsumerState<ResetPasswordScreen>{
               if(resetEmailStatus == ResetPasswordEmailState.Invalid)...{
                 Text(l10n?.auth_ResetPasswordEmail ?? "Reset Password" , style: Theme.of(context).textTheme.titleLarge),
                 SizedBox(height: 10,),
-                MapEventWidgetContainer(
+                CardContainer(
                     child: Column(
                       children: [
                           TextFormField(
@@ -83,7 +83,7 @@ class _ResetPasswordScreen extends ConsumerState<ResetPasswordScreen>{
                 ),
               }
               else...{
-                MapEventWidgetContainer(
+                CardContainer(
                   child: Column(
                     children: [
                       Center(

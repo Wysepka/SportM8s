@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sportm8s/core/enums/enums_container.dart';
-import '../../services/server_user_service.dart';
-import '../logger/logger_service.dart';
+import 'package:sportm8s/features/user/data/user_api.dart';
+import 'package:sportm8s/core/logging/logger_service.dart';
 
 // Create a provider for agreement updates
 final agreementUpdateProvider = Provider((ref) => AgreementUpdateNotifier(ref));
@@ -13,7 +13,7 @@ class AgreementUpdateNotifier {
   AgreementUpdateNotifier(this.ref);
 
   Future<void> notifyAgreementAccepted(String agreementName) async {
-    final serverUserService = ref.read(serverUserServiceProvider);
+    final serverUserService = ref.read(userApiProvider);
     try {
       await serverUserService.updateAgreement(
         agreementName: agreementName,
@@ -26,7 +26,7 @@ class AgreementUpdateNotifier {
   }
 
   Future<void> notifyAllAgreementsReset() async{
-    final serverUserService = ref.read(serverUserServiceProvider);
+    final serverUserService = ref.read(userApiProvider);
     try {
       await serverUserService.resetAllAgreements();
     } catch (e) {
@@ -66,7 +66,7 @@ class StorageService
     if (!localStatus) return false;
 
     try {
-      final serverUserService = ref.read(serverUserServiceProvider);
+      final serverUserService = ref.read(userApiProvider);
       final serverStatus = await serverUserService.checkAgreementStatus(agreementKey);
       return serverStatus;
     } catch (e) {
@@ -183,7 +183,7 @@ class StorageService
 
   Future<String> getUserPictureURL(WidgetRef ref) async {
     try {
-      final serverUserService = ref.read(serverUserServiceProvider);
+      final serverUserService = ref.read(userApiProvider);
       final serverStatus = await serverUserService.getUserProfileURL();
       return serverStatus;
     } catch (e , stacktrace) {
@@ -194,7 +194,7 @@ class StorageService
 
   Future<String> getOtherUserPictureURL(WidgetRef ref , String userID) async{
     try {
-      final serverUserService = ref.read(serverUserServiceProvider);
+      final serverUserService = ref.read(userApiProvider);
       final otherUserProfileURL = await serverUserService.getOtherUserProfileURL(userID);
       return otherUserProfileURL;
     }
@@ -206,7 +206,7 @@ class StorageService
 
   Future<bool> getChangeProfilePictureDisplayStatus(WidgetRef ref) async {
     try{
-      final serverUserService = ref.read(serverUserServiceProvider);
+      final serverUserService = ref.read(userApiProvider);
       final serverStatus = await serverUserService.getChangeProfilePictureDisplayStatus();
       return serverStatus;
     }
@@ -219,7 +219,7 @@ class StorageService
   Future<String> getUserUserName(WidgetRef ref) async
   {
     try{
-      final serverUserService = ref.read(serverUserServiceProvider);
+      final serverUserService = ref.read(userApiProvider);
       final serverStatus = await serverUserService.getChangeProfileNameStatus();
       return serverStatus;
     }
@@ -232,7 +232,7 @@ class StorageService
   Future<String> getUserSurname(WidgetRef ref) async
   {
     try{
-      final serverUserService = ref.read(serverUserServiceProvider);
+      final serverUserService = ref.read(userApiProvider);
       final serverStatus = await serverUserService.getChangeProfileSurnameStatus();
       return serverStatus;
     }
@@ -245,7 +245,7 @@ class StorageService
   Future<String> getUserDisplayName(WidgetRef ref) async
   {
     try{
-      final serverUserService = ref.read(serverUserServiceProvider);
+      final serverUserService = ref.read(userApiProvider);
       final serverStatus = await serverUserService.getChangeProfileDisplayNameStatus();
       return serverStatus;
     }
@@ -257,7 +257,7 @@ class StorageService
 
   Future<bool> setUserDisplayProfileParam(WidgetRef ref, String value, ProfileDisplayPropertyType type) async {
     try{
-      final serverUserService = ref.read(serverUserServiceProvider);
+      final serverUserService = ref.read(userApiProvider);
       final profileDisplayChangeResult = await serverUserService.setProfileDisplayParam(value, type);
       if(profileDisplayChangeResult){
         await _sharedPreferences?.setBool(profileDisplayChangedKey, true);

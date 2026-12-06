@@ -6,20 +6,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sportm8s/core/enums/enums_container.dart';
-import 'package:sportm8s/features/auth/presentation/screens/aggreements_screen.dart';
-import 'package:sportm8s/features/auth/presentation/screens/auth_gate.dart';
+import 'package:sportm8s/features/aggreements/presentation/screens/aggreements_screen.dart';
+import 'package:sportm8s/features/auth/presentation/auth_gate.dart';
 import 'package:sportm8s/features/auth/presentation/screens/email_verified_screen.dart';
 import 'package:sportm8s/features/auth/presentation/screens/email_verify_screen.dart';
 import 'package:sportm8s/features/auth/presentation/screens/password_reset_success_screen.dart';
-import 'package:sportm8s/graphics/sportm8s_themes.dart';
-import 'package:sportm8s/map/map_root_screen.dart';
-import 'package:sportm8s/profile/views/change_display_profile_screen.dart';
+import 'package:sportm8s/shared/theme/sportm8s_theme.dart';
+import 'package:sportm8s/features/home/presentation/home_screen.dart';
+import 'package:sportm8s/features/user/presentation/change_display_profile_screen.dart';
 import "package:flutter_localizations/flutter_localizations.dart";
 import "package:flutter_gen/gen_l10n/app_localizations.dart";
 import 'firebase_options.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/auth/presentation/screens/email_auth_screen.dart';
-import 'core/logger/logger_config.dart';
+import 'package:sportm8s/core/logging/logger_config.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
@@ -113,7 +113,7 @@ class _MyApp extends ConsumerState<MyApp> {
         '/email-signup': (context) => const EmailAuthScreen(authConnectionType: APIAuthConnectionType.Signup,),
         '/aggreements': (context) => const AggreementsScreen(),
         '/change-profile-screen': (context) => const ChangeDisplayProfileScreen(),
-        '/map-root-screen': (context) => const MapRootScreen(),
+        '/map-root-screen': (context) => const HomeScreen(),
         '/email-verify': (context) => const EmailVerifyScreen(),
         '/email-verified': (context) => const EmailVerifiedScreen(),
         '/password-reset': (context) => const PasswordResetSuccessScreen(),

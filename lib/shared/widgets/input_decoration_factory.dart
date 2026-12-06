@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../graphics/sportm8s_themes.dart';
+import 'package:sportm8s/shared/theme/sportm8s_theme.dart';
 
 class InputDecorationFactory{
 

@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:sportm8s/core/enums/enums_container.dart';
 import 'package:sportm8s/gen/assets.gen.dart';
-import '../../../../core/services/auth_service.dart';
-import '../../../../services/server_service.dart';
-import '../../../../core/logger/logger_config.dart';
+import 'package:sportm8s/features/auth/data/auth_service.dart';
+import 'package:sportm8s/core/network/api_client.dart';
+import 'package:sportm8s/core/logging/logger_config.dart';
 
 class LoginScreen extends ConsumerWidget {
   const LoginScreen({super.key});
@@ -13,7 +13,7 @@ class LoginScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authService = ref.read(authServiceProvider);
-    final serverService = ref.read(serverServiceProvider);
+    final serverService = ref.read(apiClientProvider);
     final l10n = AppLocalizations.of(context);
 
     void showErrorSnackBar(BuildContext context, String message) {
@@ -26,7 +26,7 @@ class LoginScreen extends ConsumerWidget {
         ),
       );
     }
-    log.i('APP_ENV = ${ServerService.appEnv}');
+    log.i('APP_ENV = ${ApiClient.appEnv}');
     return Scaffold(
       body: SafeArea(
         child: Center(

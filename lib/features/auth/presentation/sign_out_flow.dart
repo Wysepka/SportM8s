@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sportm8s/core/logger/logger_service.dart';
-import 'package:sportm8s/core/services/auth_service.dart';
+import 'package:sportm8s/core/logging/logger_service.dart';
+import 'package:sportm8s/features/auth/data/auth_service.dart';
 import 'package:sportm8s/core/services/storage_service.dart';
 
 final LoggerService _logger = LoggerService();
