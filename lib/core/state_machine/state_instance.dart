@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sportm8s/core/enums/enums_container.dart';
+import 'package:sportm8s/core/state_machine/state_instance_widget_type.dart';
 import 'package:sportm8s/core/state_machine/state_machine_resolver.dart';
 
 abstract class StateInstance{

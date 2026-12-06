@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:sportm8s/core/enums/enums_container.dart';
+import 'package:sportm8s/features/events/domain/event_enums.dart';
+import 'package:sportm8s/features/map/domain/map_enums.dart';
 import 'package:sportm8s/core/logging/logger_service.dart';
 import 'package:sportm8s/features/user/application/current_user_provider.dart';
 import 'package:sportm8s/shared/feedback/api_error_snackbar.dart';
@@ -16,6 +17,7 @@ import 'package:sportm8s/features/map/presentation/map_view_initializer.dart';
 import 'package:sportm8s/features/map/presentation/map_side_view_controller.dart';
 import 'package:sportm8s/features/events/domain/map_event_data.dart';
 import 'package:sportm8s/features/map/domain/map_marker_rect.dart';
+import 'package:sportm8s/features/map/domain/osm_marker_data_callbacks.dart';
 import 'package:sportm8s/features/map/presentation/panels/map_location_pin_widget.dart';
 import 'package:sportm8s/features/map/presentation/panels/map_view_bottom_panel.dart';
 import 'package:sportm8s/features/map/presentation/panels/map_view_bottom_panel_controller.dart';
@@ -369,15 +371,4 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
   bool isMapEventClicked() => _currentClickedMapEvent != null;
 
   MapEventData getCurrentClickedMapEvent() => _currentClickedMapEvent!;
-}
-
-class OSMMarkerDataCallbacks{
-
-  Widget Function(MapEventData mapEventData) mapIconEvent;
-  double Function() markerWidth;
-  double Function() markerHeight;
-  double Function() zoomValue;
-
-  OSMMarkerDataCallbacks(this.mapIconEvent , this.markerWidth , this.markerHeight , this.zoomValue);
-
 }

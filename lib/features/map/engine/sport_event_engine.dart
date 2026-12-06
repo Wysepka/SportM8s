@@ -3,7 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:sportm8s/features/map/engine/sport_event_calculator.dart';
 import 'package:sportm8s/features/map/engine/sport_event_controller.dart';
 import 'package:sportm8s/features/map/engine/sport_event_repository.dart';
-import 'package:sportm8s/features/map/presentation/map_side_view.dart';
+import 'package:sportm8s/features/map/domain/osm_marker_data_callbacks.dart';
 import 'package:sportm8s/features/map/domain/map_marker_rect.dart';
 import 'package:sportm8s/features/events/data/events_api.dart';
 import 'package:sportm8s/core/logging/logger_service.dart';

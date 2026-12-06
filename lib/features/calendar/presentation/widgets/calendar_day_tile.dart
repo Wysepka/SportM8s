@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sportm8s/features/calendar/domain/calendar_static_values.dart';
-import 'package:sportm8s/core/enums/enums_container.dart';
+import 'package:sportm8s/core/time/calendar_week_day.dart';
+import 'package:sportm8s/features/calendar/domain/calendar_enums.dart';
 import 'package:sportm8s/core/time/time_utility.dart';
 import 'package:sportm8s/shared/theme/sportm8s_theme.dart';
 

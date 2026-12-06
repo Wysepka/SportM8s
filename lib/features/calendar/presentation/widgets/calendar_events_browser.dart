@@ -2,7 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:sportm8s/features/calendar/presentation/widgets/calendar_events_grid.dart';
 import 'package:sportm8s/features/calendar/presentation/widgets/calendar_events_tile.dart';
-import 'package:sportm8s/core/enums/enums_container.dart';
+import 'package:sportm8s/features/calendar/domain/calendar_enums.dart';
+import 'package:sportm8s/features/events/domain/event_enums.dart';
 import 'package:sportm8s/features/map/engine/sport_event_repository.dart';
 
 class CalendarEventsBrowser extends StatefulWidget{

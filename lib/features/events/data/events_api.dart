@@ -9,7 +9,7 @@ import 'package:sportm8s/core/network/api_error.dart';
 import 'package:sportm8s/core/network/api_result.dart';
 import 'package:sportm8s/core/network/list_response.dart';
 import 'package:sportm8s/features/user/data/user_display_name_id_dto.dart';
-import 'package:sportm8s/features/map/presentation/map_side_view.dart';
+import 'package:sportm8s/features/map/domain/osm_marker_data_callbacks.dart';
 import 'package:sportm8s/features/map/domain/map_sport_event_marker.dart';
 import 'package:sportm8s/core/network/api_client.dart';
 

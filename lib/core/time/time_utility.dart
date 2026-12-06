@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sportm8s/features/calendar/domain/calendar_date_range.dart';
-import 'package:sportm8s/core/enums/enums_container.dart';
+import 'package:sportm8s/core/time/calendar_week_day.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class TimeUtility{
@@ -52,15 +51,6 @@ class TimeUtility{
     final period = timeOfDay.period == DayPeriod.am ? 'AM' : 'PM';
 
     return '$hour:$minute $period';
-  }
-
-  static CalendarDateRange getCalendarDateRange(DateTime selectedDate){
-    DateTime selectedDateTime = selectedDate;
-    DateTimeRange monSunRange = TimeUtility.getWeekRange(selectedDate);
-    List<int> dateDayRange = TimeUtility.getDateTimeDays(monSunRange.start , monSunRange.end);
-    List<DateTime> weekDateTimeRange = getDaysInRange(monSunRange);
-
-    return CalendarDateRange(selectedDateTime , monSunRange , dateDayRange , weekDateTimeRange);
   }
 
   static bool isSameDate(DateTime a, DateTime b) {

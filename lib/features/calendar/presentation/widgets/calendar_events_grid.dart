@@ -5,8 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:sportm8s/features/calendar/bloc/calendar_query_container_bloc.dart';
 import 'package:sportm8s/features/calendar/bloc/calendar_query_container_state.dart';
+import 'package:sportm8s/features/calendar/domain/event_query_candidates.dart';
 import 'package:sportm8s/features/calendar/presentation/widgets/calendar_events_tile.dart';
-import 'package:sportm8s/core/enums/enums_container.dart';
+import 'package:sportm8s/features/events/domain/event_enums.dart';
 import 'package:sportm8s/core/logging/logger_service.dart';
 import 'package:sportm8s/features/events/domain/event_utility.dart';
 import 'package:sportm8s/core/location/location_utility.dart';
@@ -109,9 +110,9 @@ class _CalendarEventsGrid extends ConsumerState<CalendarEventsGrid>{
 
         return BlocBuilder<CalendarQueryContainerBloc , CalendarQueryContainerState>(
           builder: (context, state) {
-            List<EventDateTimeContainer> pastParticipatedEventsQueried = EventUtility.getEventDateTimeContainerQueried(pastParticipatedEvents, state, currentPosition );
-            List<EventDateTimeContainer> upcomingParticipatingEventsQueried = EventUtility.getEventDateTimeContainerQueried(upcomingParticipatingEvents, state, currentPosition);
-            List<EventDateTimeContainer> upcomingNonParticipantsEventsQueried = EventUtility.getEventDateTimeContainerQueried(upcomingNonParticipatingEvents, state, currentPosition);
+            List<EventDateTimeContainer> pastParticipatedEventsQueried = CalendarEventQuery.getEventDateTimeContainerQueried(pastParticipatedEvents, state, currentPosition );
+            List<EventDateTimeContainer> upcomingParticipatingEventsQueried = CalendarEventQuery.getEventDateTimeContainerQueried(upcomingParticipatingEvents, state, currentPosition);
+            List<EventDateTimeContainer> upcomingNonParticipantsEventsQueried = CalendarEventQuery.getEventDateTimeContainerQueried(upcomingNonParticipatingEvents, state, currentPosition);
 
             return CustomScrollView(
               slivers: [

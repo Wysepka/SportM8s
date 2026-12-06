@@ -4,9 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sportm8s/core/enums/enums_container.dart';
-import 'package:sportm8s/core/services/storage_service.dart';
+import 'package:sportm8s/features/aggreements/domain/aggreement_type.dart';
+import 'package:sportm8s/features/aggreements/data/aggreement_storage.dart';
 import 'package:sportm8s/features/aggreements/presentation/screens/privacy_policy_screen.dart';
+import 'package:sportm8s/features/user/data/profile_storage.dart';
 import 'package:sportm8s/core/logging/logger_service.dart';
 import 'package:sportm8s/shared/theme/sportm8s_theme.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -34,7 +35,7 @@ class _AggreementsScreenState extends ConsumerState<AggreementsScreen>{
   /*
   Future<bool> hasAcceptedPrivacyPolicy() async
   {
-    StorageService instance = await StorageService.getInstance();
+    AggreementStorage instance = await AggreementStorage.getInstance();
     _logger.debug('Checking if privacy policy is accepted');
     return instance.hasPrivacyPolicyAccepted;
   }
@@ -106,7 +107,7 @@ class _AggreementsScreenState extends ConsumerState<AggreementsScreen>{
   }
 
   void onAggreementApplied(AggreementType aggreementType) async{
-    final storageServiceAsync = ref.read(storageServiceInitializerProvider);
+    final storageServiceAsync = ref.read(aggreementStorageProvider);
     final storageService = storageServiceAsync.valueOrNull;
     if (storageService == null) {
       // Storage is still loading or failed: don't show a spinner that nothing will reset.
@@ -162,7 +163,7 @@ class _AggreementsScreenState extends ConsumerState<AggreementsScreen>{
     }
 
     final l10n = AppLocalizations.of(context);
-    final storageService = ref.watch(storageServiceInitializerProvider);
+    final storageService = ref.watch(aggreementStorageProvider);
     return storageService.when(
       data: (storageService) {
         return FutureBuilder<bool>(
@@ -210,11 +211,14 @@ class _AggreementsScreenState extends ConsumerState<AggreementsScreen>{
                 }
 
                 if(context.mounted) {
-                  final nextRoute = widget.resumingSession && storageService.hasConfirmedProfile
-                      ? '/map-root-screen'
-                      : '/change-profile-screen';
-                  _logger.info('All agreements accepted, navigating to $nextRoute');
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) async {
+                    if (!mounted) return;
+                    final profileStorage = await ref.read(profileStorageProvider.future);
+                    if (!context.mounted) return;
+                    final nextRoute = widget.resumingSession && profileStorage.hasConfirmedProfile
+                        ? '/map-root-screen'
+                        : '/change-profile-screen';
+                    _logger.info('All agreements accepted, navigating to $nextRoute');
                     Navigator.pushReplacementNamed(context, nextRoute);
                   });
                 }

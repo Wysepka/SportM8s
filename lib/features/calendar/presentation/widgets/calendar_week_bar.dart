@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sportm8s/features/calendar/bloc/calendar_query_container_bloc.dart';
 import 'package:sportm8s/features/calendar/bloc/calendar_query_container_event.dart';
+import 'package:sportm8s/features/calendar/domain/calendar_bar_date_container.dart';
 import 'package:sportm8s/features/calendar/domain/calendar_date_range.dart';
-import 'package:sportm8s/core/enums/enums_container.dart';
+import 'package:sportm8s/core/time/calendar_week_day.dart';
+import 'package:sportm8s/features/calendar/domain/calendar_enums.dart';
 import 'package:sportm8s/core/time/time_utility.dart';
 import 'package:sportm8s/shared/widgets/card_container.dart';
 
@@ -50,7 +52,7 @@ class _CalendarWeekBar extends State<CalendarWeekBar>{
   }
 
   List<CalendarDayTile> getWeekTiles(DateTime selectedDate){
-    CalendarDateRange calendarDateRange = TimeUtility.getCalendarDateRange(selectedDate);
+    CalendarDateRange calendarDateRange = CalendarDateRange.fromSelectedDate(selectedDate);
 
     List<CalendarDayTile> weekDays = [];
     for(int i=0; i < calendarDateRange.dateDayRange.length; i++){
@@ -86,7 +88,7 @@ class _CalendarWeekBar extends State<CalendarWeekBar>{
     if(date != null && context.mounted) {
       setState(() {
         barDateContainer.selectedDateTime = date;
-        barDateContainer.calendarDateRange = TimeUtility.getCalendarDateRange(date);
+        barDateContainer.calendarDateRange = CalendarDateRange.fromSelectedDate(date);
         barDateContainer.weekButtonType = CalendarWeekButtonType.DateTime;
         context.read<CalendarQueryContainerBloc>().add(CalendarEventDateRangeChanged(barDateContainer));
       });
@@ -97,18 +99,10 @@ class _CalendarWeekBar extends State<CalendarWeekBar>{
     if(context.mounted) {
       setState(() {
         barDateContainer.selectedDateTime = dayTile.dateTime;
-        barDateContainer.calendarDayTile = dayTile;
         barDateContainer.weekButtonType = dayTile.weekButtonType;
         context.read<CalendarQueryContainerBloc>().add(CalendarEventDateRangeChanged(barDateContainer));
       });
     }
   }
 
-}
-
-class CalendarBarDateContainer{
-  DateTime selectedDateTime = DateTime.now();
-  CalendarDateRange calendarDateRange = TimeUtility.getCalendarDateRange(DateTime.now());
-  CalendarDayTile? calendarDayTile;
-  CalendarWeekButtonType weekButtonType = CalendarWeekButtonType.All;
 }

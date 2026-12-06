@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sportm8s/core/enums/enums_container.dart';
-import 'package:sportm8s/core/services/storage_service.dart';
+import 'package:sportm8s/features/aggreements/domain/aggreement_type.dart';
+import 'package:sportm8s/features/aggreements/data/aggreement_storage.dart';
 import 'package:sportm8s/features/auth/presentation/sign_out_flow.dart';
 import 'package:sportm8s/features/aggreements/presentation/widgets/aggreement_widget.dart';
 import 'package:flutter/foundation.dart' show kReleaseMode;
@@ -48,7 +48,7 @@ class PrivacyPolicyScreen extends ConsumerWidget {
 
   Future<bool> hasAcceptedPrivacyPolicy(WidgetRef ref) async
   {
-    StorageService instance = await StorageService.getInstance();
+    AggreementStorage instance = await AggreementStorage.getInstance();
     return await instance.hasPrivacyPolicyAccepted(ref);
   }
 

@@ -3,7 +3,7 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sportm8s/core/logging/logger_service.dart';
 import 'package:sportm8s/features/auth/data/auth_service.dart';
-import 'package:sportm8s/core/services/storage_service.dart';
+import 'package:sportm8s/features/user/data/profile_storage.dart';
 
 final LoggerService _logger = LoggerService();
 
@@ -60,8 +60,8 @@ Future<bool> signOutAndReturnToLogin(BuildContext context, {bool confirm = true}
   }
 
   try {
-    final storageService = await StorageService.getInstance();
-    await storageService.clearAccountFlags();
+    final profileStorage = await ProfileStorage.getInstance();
+    await profileStorage.clearAccountFlags();
   } catch (error, stackTrace) {
     // Not fatal: the worst case is that the next account skips the profile
     // screen on a resumed session.

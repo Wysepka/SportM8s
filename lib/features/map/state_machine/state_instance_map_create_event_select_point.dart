@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:sportm8s/core/enums/enums_container.dart';
+import 'package:sportm8s/core/state_machine/state_instance_widget_type.dart';
+import 'package:sportm8s/features/map/domain/map_enums.dart';
 import 'package:sportm8s/features/events/presentation/create/map_select_event_position.dart';
 import 'package:sportm8s/features/map/engine/sport_event_engine.dart';
 import 'package:sportm8s/features/map/presentation/map_view_initializer.dart';

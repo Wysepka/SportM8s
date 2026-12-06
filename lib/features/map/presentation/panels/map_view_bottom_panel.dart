@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sportm8s/shared/theme/text_styles.dart';
 import 'package:sportm8s/features/map/presentation/panels/map_view_bottom_panel_controller.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:sportm8s/core/enums/enums_container.dart';
+import 'package:sportm8s/features/map/domain/map_enums.dart';
 
 class MapViewBottomPanel extends StatefulWidget{
 

@@ -1,5 +1,10 @@
-import 'package:sportm8s/core/enums/enums_container.dart';
+// ignore_for_file: constant_identifier_names
 
+enum APIAuthConnectionType{
+  Invalid,
+  Login,
+  Signup,
+}
 
 class AuthConnectionTypeMapper{
   static String authConnectionTypeToString(APIAuthConnectionType authConnectionType){

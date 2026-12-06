@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
-import 'package:sportm8s/core/enums/enums_container.dart';
+import 'package:sportm8s/features/auth/data/auth_connection_type.dart';
 import 'package:sportm8s/core/logging/logger_service.dart';
-import 'package:sportm8s/core/network/api_client.dart';
+import 'package:sportm8s/features/auth/data/auth_connection_api.dart';
 
 class AuthResult {
   final User? user;
@@ -28,13 +28,13 @@ class AuthService {
   final LoggerService loggerService = LoggerService();
 
 
-  Future<AuthResult> connectToBackendServer(AuthResult previousResult , BuildContext context , ApiClient serverService ,APIAuthConnectionType connectionType) async {
+  Future<AuthResult> connectToBackendServer(AuthResult previousResult , BuildContext context , AuthConnectionApi authConnectionApi ,APIAuthConnectionType connectionType) async {
     try {
 
       if (previousResult.user != null) {
         loggerService.info('User successfully signed in to FirebaseAuth');
         // Try to connect to server after successful Google sign-in
-        final connected = await serverService.connectToServer(connectionType);
+        final connected = await authConnectionApi.connectToServer(connectionType);
         if (!context.mounted) {
           return AuthResult(succesfull: false);
         }

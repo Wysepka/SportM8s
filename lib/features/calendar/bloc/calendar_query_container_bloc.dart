@@ -1,8 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sportm8s/features/calendar/bloc/calendar_query_container_event.dart';
 import 'package:sportm8s/features/calendar/bloc/calendar_query_container_state.dart';
-import 'package:sportm8s/features/calendar/presentation/widgets/calendar_week_bar.dart';
-import 'package:sportm8s/core/enums/enums_container.dart';
+import 'package:sportm8s/features/calendar/domain/calendar_bar_date_container.dart';
+import 'package:sportm8s/features/calendar/domain/calendar_enums.dart';
+import 'package:sportm8s/features/events/domain/event_enums.dart';
 
 class CalendarQueryContainerBloc extends Bloc<CalendarQueryContainerEvent , CalendarQueryContainerState>{
   CalendarQueryContainerBloc()

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sportm8s/core/enums/enums_container.dart';
+import 'package:sportm8s/features/events/domain/event_enums.dart';
 import 'package:sportm8s/core/extensions/date_time_formatting.dart';
 import 'package:sportm8s/shared/theme/text_styles.dart';
 import 'package:sportm8s/shared/feedback/api_error_snackbar.dart';

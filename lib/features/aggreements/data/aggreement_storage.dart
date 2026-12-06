@@ -1,8 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sportm8s/core/enums/enums_container.dart';
-import 'package:sportm8s/features/user/data/user_api.dart';
 import 'package:sportm8s/core/logging/logger_service.dart';
+import 'package:sportm8s/features/user/data/user_api.dart';
 
 // Create a provider for agreement updates
 final agreementUpdateProvider = Provider((ref) => AgreementUpdateNotifier(ref));
@@ -36,11 +35,13 @@ class AgreementUpdateNotifier {
   }
 }
 
-final storageServiceInitializerProvider = FutureProvider<StorageService>((ref) async {
-  return await StorageService.getInstance();
+final aggreementStorageProvider = FutureProvider<AggreementStorage>((ref) async {
+  return await AggreementStorage.getInstance();
 });
 
-class StorageService
+/// Local "accepted" flags for the legal agreements. A local `true` is only a
+/// hint: it is always confirmed with the server for the current account.
+class AggreementStorage
 {
   final LoggerService _logger = LoggerService();
 
@@ -48,18 +49,17 @@ class StorageService
   static const String termsOfServiceKey = "TermsOfServiceAccepted";
   static const String endUserLicenseKey = "EndUserLicenseAccepted";
   static const String dataCollectionConsentKey = "DataCollectionConsentAccepted";
-  static const String profileDisplayChangedKey = "ProfileDisplayChanged";
 
-  static StorageService? _storageService;
+  static AggreementStorage? _instance;
   static SharedPreferences? _sharedPreferences;
 
-  static Future<StorageService> getInstance() async {
-    _storageService ??= StorageService._();
+  static Future<AggreementStorage> getInstance() async {
+    _instance ??= AggreementStorage._();
     _sharedPreferences ??= await SharedPreferences.getInstance();
-    return _storageService!;
+    return _instance!;
   }
 
-  StorageService._();
+  AggreementStorage._();
 
   Future<bool> _getAgreementStatus(WidgetRef ref, String agreementKey) async {
     final localStatus = _sharedPreferences?.getBool(agreementKey) ?? false;
@@ -156,117 +156,11 @@ class StorageService
       Terms of Service Accepted (Local): ${_sharedPreferences?.getBool(termsOfServiceKey)}
       End User License Accepted (Local): ${_sharedPreferences?.getBool(endUserLicenseKey)}
       Data Collection Consent Accepted (Local): ${_sharedPreferences?.getBool(dataCollectionConsentKey)}
-      
+
       Privacy Policy Accepted (Server): ${await hasPrivacyPolicyAccepted(ref)}
       Terms of Service Accepted (Server): ${await hasTermsOfServiceAccepted(ref)}
       End User License Accepted (Server): ${await hasEndUserLicenseAccepted(ref)}
       Data Collection Consent Accepted (Server): ${await hasDataCollectionConsentAccepted(ref)}
     ''');
-  }
-
-  //============================================ SESSION METHODS ==============================================//
-
-  /// True once the signed-in account saved (or confirmed) its profile on this
-  /// device. A resumed session uses it to skip the profile screen.
-  bool get hasConfirmedProfile => _sharedPreferences?.getBool(profileDisplayChangedKey) ?? false;
-
-  /// Clears local flags that belong to the signed-out account, so the next
-  /// account on this device does not inherit them.
-  ///
-  /// Agreement flags are kept: they are only a local "maybe accepted" hint and
-  /// are always confirmed with the server for the current account.
-  Future<void> clearAccountFlags() async {
-    await _sharedPreferences?.remove(profileDisplayChangedKey);
-  }
-
-  //============================================ PROFILE METHODS ==============================================//
-
-  Future<String> getUserPictureURL(WidgetRef ref) async {
-    try {
-      final serverUserService = ref.read(userApiProvider);
-      final serverStatus = await serverUserService.getUserProfileURL();
-      return serverStatus;
-    } catch (e , stacktrace) {
-      _logger.error("Error loading UserPictureURL ! E:$e | ST:$stacktrace");
-      return "https://i.sstatic.net/l60Hf.png";
-    }
-  }
-
-  Future<String> getOtherUserPictureURL(WidgetRef ref , String userID) async{
-    try {
-      final serverUserService = ref.read(userApiProvider);
-      final otherUserProfileURL = await serverUserService.getOtherUserProfileURL(userID);
-      return otherUserProfileURL;
-    }
-    catch(e , stacktrace){
-      _logger.error("Error loading UserPictureURL ! E:$e | ST:$stacktrace");
-      return "https://i.sstatic.net/l60Hf.png";
-    }
-  }
-
-  Future<bool> getChangeProfilePictureDisplayStatus(WidgetRef ref) async {
-    try{
-      final serverUserService = ref.read(userApiProvider);
-      final serverStatus = await serverUserService.getChangeProfilePictureDisplayStatus();
-      return serverStatus;
-    }
-    catch (e , stacktrace){
-      _logger.error("Error loading UserPictureURL ! E:$e | ST:$stacktrace");
-      return false;
-    }
-  }
-
-  Future<String> getUserUserName(WidgetRef ref) async
-  {
-    try{
-      final serverUserService = ref.read(userApiProvider);
-      final serverStatus = await serverUserService.getChangeProfileNameStatus();
-      return serverStatus;
-    }
-    catch (e , stacktrace){
-      _logger.error("Error loading UserPictureURL ! E:$e | ST:$stacktrace");
-      return "Error";
-    }
-  }
-
-  Future<String> getUserSurname(WidgetRef ref) async
-  {
-    try{
-      final serverUserService = ref.read(userApiProvider);
-      final serverStatus = await serverUserService.getChangeProfileSurnameStatus();
-      return serverStatus;
-    }
-    catch (e , stacktrace){
-      _logger.error("Error loading UserPictureURL ! E:$e | ST:$stacktrace");
-      return "Error";
-    }
-  }
-
-  Future<String> getUserDisplayName(WidgetRef ref) async
-  {
-    try{
-      final serverUserService = ref.read(userApiProvider);
-      final serverStatus = await serverUserService.getChangeProfileDisplayNameStatus();
-      return serverStatus;
-    }
-    catch (e , stacktrace){
-      _logger.error("Error loading UserPictureURL ! E:$e | ST:$stacktrace");
-      return "Error";
-    }
-  }
-
-  Future<bool> setUserDisplayProfileParam(WidgetRef ref, String value, ProfileDisplayPropertyType type) async {
-    try{
-      final serverUserService = ref.read(userApiProvider);
-      final profileDisplayChangeResult = await serverUserService.setProfileDisplayParam(value, type);
-      if(profileDisplayChangeResult){
-        await _sharedPreferences?.setBool(profileDisplayChangedKey, true);
-      }
-      return profileDisplayChangeResult;
-    }
-    catch(e , stacktrace){
-      _logger.error("Error sending ProfileDisplayData to server ! E: $e | StackTrace: $stacktrace");
-      return false;
-    }
   }
 }

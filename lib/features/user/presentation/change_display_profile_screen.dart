@@ -2,9 +2,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sportm8s/core/logging/logger_service.dart';
-import 'package:sportm8s/core/services/storage_service.dart';
+import 'package:sportm8s/features/user/data/profile_storage.dart';
 import 'package:sportm8s/features/user/presentation/widgets/profile_picture_widget.dart';
-import "package:sportm8s/core/enums/enums_container.dart";
+import 'package:sportm8s/features/user/domain/profile_display_property_type.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class ChangeDisplayProfileScreen extends ConsumerStatefulWidget
@@ -73,7 +73,7 @@ class _ChangeDisplayProfileScreen extends ConsumerState<ChangeDisplayProfileScre
   Widget build(BuildContext context) {
     // TODO: implement build
     final l10n = AppLocalizations.of(context);
-    var storageServiceAsync = ref.watch(storageServiceInitializerProvider);
+    var storageServiceAsync = ref.watch(profileStorageProvider);
     return Scaffold(
         appBar: AppBar(title: Text(l10n?.profile_Title_EditProfile ?? "Edit Profile"),),
         body: SafeArea(
@@ -134,7 +134,7 @@ class _ChangeDisplayProfileScreen extends ConsumerState<ChangeDisplayProfileScre
     );
   }
 
-  Widget _getEndResultButton(AsyncValue<StorageService> storageServiceAsync){
+  Widget _getEndResultButton(AsyncValue<ProfileStorage> storageServiceAsync){
     bool hasChangedAnything = _hasChangedNameField || _hasChangedSurnameField || _hasChangedDisplayNameField;
     bool sendValuesAllGood = _nameFieldLoadedValue!.isNotEmpty &&
                              _surnameFieldLoadedValue!.isNotEmpty &&
@@ -211,7 +211,7 @@ class _ChangeDisplayProfileScreen extends ConsumerState<ChangeDisplayProfileScre
     );
   }
 
-  Future<String> _getUserTypeFomService(StorageService service , ProfileDisplayPropertyType type) {
+  Future<String> _getUserTypeFomService(ProfileStorage service , ProfileDisplayPropertyType type) {
     if(type == ProfileDisplayPropertyType.Name) 
     {
       return service.getUserUserName(ref);
@@ -225,7 +225,7 @@ class _ChangeDisplayProfileScreen extends ConsumerState<ChangeDisplayProfileScre
     return service.getUserUserName(ref);
   }
 
-  Widget _buildUserPropTypeWidget(AsyncValue<StorageService> storageServiceAsync , ProfileDisplayPropertyType type) {
+  Widget _buildUserPropTypeWidget(AsyncValue<ProfileStorage> storageServiceAsync , ProfileDisplayPropertyType type) {
     final l10n = AppLocalizations.of(context);
 
     return storageServiceAsync.when(

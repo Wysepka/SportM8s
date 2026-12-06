@@ -1,7 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sportm8s/core/services/storage_service.dart';
+import 'package:sportm8s/features/user/data/profile_storage.dart';
 
 import 'package:sportm8s/core/logging/logger_service.dart';
 
@@ -24,7 +24,7 @@ class _ProfilePictureWidget extends ConsumerState<ProfilePictureWidget>
 {
   @override
   Widget build(BuildContext context) {
-    final storageServiceAsync = ref.read(storageServiceInitializerProvider);
+    final storageServiceAsync = ref.read(profileStorageProvider);
     try {
       return storageServiceAsync.when(
           data: (storageService) {

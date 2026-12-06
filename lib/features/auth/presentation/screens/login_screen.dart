@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:sportm8s/core/enums/enums_container.dart';
+import 'package:sportm8s/features/auth/data/auth_connection_type.dart';
 import 'package:sportm8s/gen/assets.gen.dart';
 import 'package:sportm8s/features/auth/data/auth_service.dart';
-import 'package:sportm8s/core/network/api_client.dart';
+import 'package:sportm8s/core/config/app_environment.dart';
+import 'package:sportm8s/features/auth/data/auth_connection_api.dart';
 import 'package:sportm8s/core/logging/logger_config.dart';
 
 class LoginScreen extends ConsumerWidget {
@@ -13,7 +14,7 @@ class LoginScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authService = ref.read(authServiceProvider);
-    final serverService = ref.read(apiClientProvider);
+    final authConnectionApi = ref.read(authConnectionApiProvider);
     final l10n = AppLocalizations.of(context);
 
     void showErrorSnackBar(BuildContext context, String message) {
@@ -26,7 +27,7 @@ class LoginScreen extends ConsumerWidget {
         ),
       );
     }
-    log.i('APP_ENV = ${ApiClient.appEnv}');
+    log.i('APP_ENV = ${AppEnvironment.appEnv}');
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -57,7 +58,7 @@ class LoginScreen extends ConsumerWidget {
                     if (result.user != null) {
                       log.i('User successfully signed in with Google');
                       // Try to connect to server after successful Google sign-in
-                      final connected = await serverService.connectToServer(APIAuthConnectionType.Login);
+                      final connected = await authConnectionApi.connectToServer(APIAuthConnectionType.Login);
                       if (!context.mounted) return;
             
                       if (!connected) {

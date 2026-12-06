@@ -1,6 +1,15 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:sportm8s/features/auth/presentation/screens/email_auth_screen.dart';
+
+class AuthFormFieldValidationData{
+  bool isProperlyValidated = false;
+  String rejectionReason = "";
+}
+
+class PasswordAPIValidationSession{
+  bool hasProvidedIncorrectPassword = false;
+  int incorrectPasswordProvidedCount = 0;
+}
 
 class AuthFieldValidationHelper{
   String? onEmailSubmitted(String? value , BuildContext context , AuthFormFieldValidationData validationData){

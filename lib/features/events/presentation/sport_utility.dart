@@ -2,7 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:sportm8s/gen/assets.gen.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:sportm8s/core/enums/enums_container.dart';
+import 'package:sportm8s/features/events/domain/event_enums.dart';
 
 class SportEventUtils {
   static SportEventType getTypeBasedOnRandomTitle(String sportTitle) {

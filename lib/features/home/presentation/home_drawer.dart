@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sportm8s/core/enums/enums_container.dart';
+import 'package:sportm8s/features/map/domain/map_enums.dart';
 import 'package:sportm8s/features/auth/data/auth_service.dart';
 import 'package:sportm8s/features/auth/presentation/sign_out_flow.dart';
 

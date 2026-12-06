@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sportm8s/core/logging/logger_service.dart';
-import 'package:sportm8s/core/services/storage_service.dart';
+import 'package:sportm8s/features/user/data/profile_storage.dart';
 import 'package:sportm8s/shared/widgets/card_container.dart';
 
 class MapEventParticipantWidget extends ConsumerStatefulWidget{
@@ -28,7 +28,7 @@ class _MapEventParticipantWidget extends ConsumerState<MapEventParticipantWidget
 
   @override
   Widget build(BuildContext context) {
-    final storageServiceAsync = ref.read(storageServiceInitializerProvider);
+    final storageServiceAsync = ref.read(profileStorageProvider);
     return storageServiceAsync.when(
         data: (storageService){
           return FutureBuilder(

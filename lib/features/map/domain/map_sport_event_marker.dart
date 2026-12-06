@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:sportm8s/core/enums/enums_container.dart';
+import 'package:sportm8s/features/events/domain/event_enums.dart';
 import 'package:sportm8s/core/logging/logger_service.dart';
 import 'package:sportm8s/features/events/presentation/sport_utility.dart';
-import 'package:sportm8s/features/map/presentation/map_side_view.dart';
+import 'package:sportm8s/features/map/domain/osm_marker_data_callbacks.dart';
 import 'package:sportm8s/features/events/domain/map_event_data.dart';
 
 class MapSportEventData

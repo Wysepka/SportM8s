@@ -3,7 +3,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:sportm8s/core/logging/logger_config.dart';
 import 'package:sportm8s/core/logging/logger_service.dart';
 
-import 'package:sportm8s/core/enums/enums_container.dart';
+import 'package:sportm8s/features/events/domain/event_enums.dart';
 
 class MapEventData
 {

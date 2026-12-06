@@ -6,7 +6,8 @@ import 'package:sportm8s/features/calendar/presentation/widgets/calendar_events_
 import 'package:sportm8s/features/calendar/presentation/widgets/calendar_events_tile.dart';
 import 'package:sportm8s/features/calendar/presentation/widgets/calendar_top_bar.dart';
 import 'package:sportm8s/features/calendar/presentation/widgets/calendar_week_bar.dart';
-import 'package:sportm8s/core/enums/enums_container.dart';
+import 'package:sportm8s/features/calendar/domain/calendar_enums.dart';
+import 'package:sportm8s/features/events/domain/event_enums.dart';
 import 'package:sportm8s/core/logging/logger_service.dart';
 import 'package:sportm8s/features/user/application/current_user_provider.dart';
 import 'package:sportm8s/shared/feedback/api_error_snackbar.dart';

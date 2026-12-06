@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sportm8s/core/enums/enums_container.dart';
+import 'package:sportm8s/features/events/domain/event_enums.dart';
 import 'package:sportm8s/features/events/domain/event_utility.dart';
 import 'package:sportm8s/features/events/presentation/join/map_join_event.dart';
 import 'package:sportm8s/features/map/engine/sport_event_engine.dart';

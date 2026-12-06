@@ -14,7 +14,7 @@ import 'package:sportm8s/features/user/presentation/change_display_profile_scree
 import 'package:sportm8s/core/network/api_client.dart';
 import 'package:sportm8s/features/events/data/events_api.dart';
 
-import 'package:sportm8s/core/enums/enums_container.dart';
+import 'package:sportm8s/features/map/domain/map_enums.dart';
 
 class HomeScreen extends StatefulWidget{
   const HomeScreen({super.key});

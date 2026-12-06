@@ -2,14 +2,14 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sportm8s/core/enums/enums_container.dart';
+import 'package:sportm8s/features/auth/data/auth_connection_type.dart';
 import 'package:sportm8s/core/logging/logger_service.dart';
 import 'package:sportm8s/features/auth/data/auth_service.dart';
 import 'package:sportm8s/features/aggreements/presentation/screens/aggreements_screen.dart';
 import 'package:sportm8s/features/auth/presentation/screens/login_screen.dart';
 import 'package:sportm8s/features/auth/presentation/sign_out_flow.dart';
 import 'package:sportm8s/gen/assets.gen.dart';
-import 'package:sportm8s/core/network/api_client.dart';
+import 'package:sportm8s/features/auth/data/auth_connection_api.dart';
 
 enum _GateStatus { checking, signedOut, connectFailed }
 
@@ -69,7 +69,7 @@ class _AuthGateState extends State<AuthGate> {
       return;
     }
 
-    final connected = await container.read(apiClientProvider).connectToServer(APIAuthConnectionType.Login);
+    final connected = await container.read(authConnectionApiProvider).connectToServer(APIAuthConnectionType.Login);
     if (!mounted) return;
 
     if (!connected) {

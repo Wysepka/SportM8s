@@ -7,7 +7,6 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:sportm8s/core/enums/enums_container.dart';
 import 'package:sportm8s/core/location/location_name_utility.dart';
 
 import 'package:sportm8s/core/logging/logger_service.dart';
@@ -241,21 +240,6 @@ class LocationUtility {
 
     } catch (_) {
       return 'Unknown place';
-    }
-  }
-
-  static EventDistanceQueryType getDistanceSortTypeByString(String distanceSortTypeString){
-    switch(distanceSortTypeString){
-      case "All":
-        return EventDistanceQueryType.All;
-      case "10km":
-        return EventDistanceQueryType.km10;
-      case "25km":
-        return EventDistanceQueryType.km25;
-      case "100km":
-        return EventDistanceQueryType.km100;
-      default:
-        return EventDistanceQueryType.All;
     }
   }
 }

@@ -5,10 +5,9 @@ import 'package:sportm8s/features/auth/data/auth_service.dart';
 import 'package:sportm8s/shared/widgets/card_container.dart';
 import 'package:sportm8s/features/auth/presentation/widgets/auth_field_validation_helper.dart';
 
-import '../../../../core/enums/enums_container.dart';
+import 'package:sportm8s/features/auth/domain/reset_password_email_state.dart';
 import 'package:sportm8s/core/logging/logger_service.dart';
 import '../../../../shared/widgets/input_decoration_factory.dart';
-import 'email_auth_screen.dart';
 
 class ResetPasswordScreen extends ConsumerStatefulWidget{
   const ResetPasswordScreen({super.key});

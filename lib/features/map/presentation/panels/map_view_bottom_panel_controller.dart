@@ -1,6 +1,6 @@
 import 'package:flutter/cupertino.dart';
 
-import 'package:sportm8s/core/enums/enums_container.dart';
+import 'package:sportm8s/features/map/domain/map_enums.dart';
 
 class MapViewBottomPanelController extends ChangeNotifier{
   MapViewBottomPanelType bottomPanelType = MapViewBottomPanelType.CreatingEvent;

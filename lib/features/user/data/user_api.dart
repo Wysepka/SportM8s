@@ -2,7 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:http/io_client.dart';
-import 'package:sportm8s/core/enums/enums_container.dart';
+import 'package:sportm8s/core/config/app_environment.dart';
+import 'package:sportm8s/features/user/domain/profile_display_property_type.dart';
 import 'package:sportm8s/core/logging/logger_service.dart';
 import 'package:sportm8s/core/network/api_result.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,7 +32,7 @@ class UserApi {
       //TODO replace client with _serverService method for constistency
       //it need to be changed because the api endpoint prefix is confusing with other similar methods
       final response = await client.post(
-        Uri.parse('${ApiClient.baseUrl}/api/user/update'),
+        Uri.parse('${AppEnvironment.baseUrl}/api/user/update'),
         headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',
