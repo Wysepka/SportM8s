@@ -8,6 +8,7 @@ import 'package:sportm8s/calendar/widgets/calendar_top_bar.dart';
 import 'package:sportm8s/calendar/widgets/calendar_week_bar.dart';
 import 'package:sportm8s/core/enums/enums_container.dart';
 import 'package:sportm8s/core/logger/logger_service.dart';
+import 'package:sportm8s/core/services/current_user_provider.dart';
 import 'package:sportm8s/core/utility/api_error_utility.dart';
 import 'package:sportm8s/core/utility/event_utility.dart';
 import 'package:sportm8s/dto/api_result.dart';
@@ -61,28 +62,25 @@ class _CalendarScreen extends State<CalendarScreen>{
   }
 
   void onCalendarEventTileClicked(CalendarEventsTile eventsTile) async{
-    final isEventCreatorResult = await widget.sportEventEngine.sportService.getIsCurrentUserEventCreator(eventsTile.mapSportEventData.eventID);
+    final currentUser = await readCurrentUserOrShowError(context,
+        failedAction: AppLocalizations.of(context)?.apiAction_OpenEvent);
 
-    if(!mounted) return;
+    if(!mounted || currentUser == null) return;
 
-    if(isEventCreatorResult is! OkResult<bool>){
-      showApiError(context, isEventCreatorResult, failedAction: AppLocalizations.of(context)?.apiAction_OpenEvent);
-      return;
-    }
-
-    OkResult<bool> isEventCreatorOkResult = isEventCreatorResult;
+    // Derived from the event at tap time, never cached.
+    bool isEventCreator = currentUser.isCreatorOf(eventsTile.mapSportEventData);
     bool isEventPastDate = EventUtility.isEventPastDate(eventsTile.mapSportEventData);
-    EventTimeDisplayType eventTimeDisplayType = EventUtility.eventTimeDisplayType(eventsTile.mapSportEventData, isEventCreatorOkResult.data);
+    EventTimeDisplayType eventTimeDisplayType = EventUtility.eventTimeDisplayType(eventsTile.mapSportEventData, isEventCreator);
     String eventScreenTitleLocValue = EventUtility.getEventTimeDisplayTitleLocValue(eventTimeDisplayType , AppLocalizations.of(context));
 
-    Navigator.of(context).push(
+    await Navigator.of(context).push(
       MaterialPageRoute(builder:
         (context) => Scaffold(
           appBar: AppBar(
               title: Text(eventScreenTitleLocValue)
           ),
           body: SafeArea(
-            child: (isEventCreatorOkResult.data && !isEventPastDate) ?
+            child: (isEventCreator && !isEventPastDate) ?
               MapEditEvent(
                   mapEventData: eventsTile.mapSportEventData,
                   onEditEvent: _onEditEvent,
@@ -98,6 +96,12 @@ class _CalendarScreen extends State<CalendarScreen>{
           ),
         )
     ));
+
+    // Joining / leaving / deleting on that screen changes which section the
+    // event belongs to, so rebuild the grid to re-split it.
+    if(mounted) {
+      setState(() {});
+    }
   }
 
   Future<void> _onUserButtonRequestSend(UserEventRequestType requestType) async {

@@ -181,6 +181,9 @@ class ServerSportService
         ));
   }
 
+  /// Server-side creator check. The UI no longer calls this on every tap: it
+  /// compares `event.creatorID` with `currentUserProvider` locally instead.
+  /// Kept for cases that need the server's answer.
   Future<ApiResult<bool>> getIsCurrentUserEventCreator(String mapEventID) async {
     final result = await serverService.request(
         HttpMethod.get, "SportMap/$mapEventID/isCurrentUserEventCreator");

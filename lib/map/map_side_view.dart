@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:sportm8s/core/enums/enums_container.dart';
 import 'package:sportm8s/core/logger/logger_service.dart';
+import 'package:sportm8s/core/services/current_user_provider.dart';
 import 'package:sportm8s/core/utility/api_error_utility.dart';
 import 'package:sportm8s/core/utility/event_utility.dart';
 import 'package:sportm8s/core/utility/location_utility.dart';
@@ -336,19 +338,21 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
   {
     _currentClickedMapEvent = mapEventData;
 
-    final isEventCreatorResult = await _withRequestOverlay(EventServiceRequestType.LoadingEventScreen,
-        () => widget.sportEventEngine.sportService.getIsCurrentUserEventCreator(mapEventData.eventID));
-    if(!mounted) return;
+    // The user ID is normally already loaded, so there is no network call and
+    // no overlay. The overlay is only shown for the first load or a retry.
+    final cachedUser = ProviderScope.containerOf(context, listen: false).read(currentUserProvider);
+    final String? failedAction = AppLocalizations.of(context)?.apiAction_OpenEvent;
+    final CurrentUser? currentUser = cachedUser is AsyncData<CurrentUser>
+        ? cachedUser.value
+        : await _withRequestOverlay(EventServiceRequestType.LoadingEventScreen,
+            () => readCurrentUserOrShowError(context, failedAction: failedAction));
+    if(!mounted || currentUser == null) return;
 
-    if(isEventCreatorResult is! OkResult<bool>){
-      showApiError(context, isEventCreatorResult, failedAction: AppLocalizations.of(context)?.apiAction_OpenEvent);
-      return;
-    }
-
-    OkResult<bool> isEventCreatorOkResult = isEventCreatorResult;
+    // Derived from the event at tap time, never cached.
+    bool isEventCreator = currentUser.isCreatorOf(mapEventData);
     bool isEventPastDate = EventUtility.isEventPastDate(mapEventData);
 
-    if(isEventCreatorOkResult.data && !isEventPastDate){
+    if(isEventCreator && !isEventPastDate){
       _stateMachineResolver.goToState(StateInstanceMapEditEvent, context);
     }
     else {

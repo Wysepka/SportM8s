@@ -13,7 +13,8 @@ import 'package:sportm8s/core/utility/location_utility.dart';
 import 'package:sportm8s/core/utility/time_utility.dart';
 import 'package:sportm8s/map/engine/sport_event_repository.dart';
 import 'package:sportm8s/map/models/map_event_data.dart';
-import 'package:sportm8s/services/server_user_service.dart';
+import 'package:sportm8s/core/services/current_user_provider.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 import '../../map/models/map_sport_event_marker.dart';
 
@@ -29,18 +30,51 @@ class CalendarEventsGrid extends ConsumerStatefulWidget{
 }
 
 class _CalendarEventsGrid extends ConsumerState<CalendarEventsGrid>{
+  /// Created once: the grid is rebuilt after every event screen closes and
+  /// must not re-fetch the location (and flash a spinner) each time.
+  late final Future<LatLng> _currentLocationFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentLocationFuture = LocationUtility.loadCurrentUserLocation(LoggerService());
+  }
+
   @override
   Widget build(BuildContext context) {
-    final serverUserService = ref.watch(serverUserServiceProvider);
+    return ref.watch(currentUserProvider).when(
+      skipLoadingOnRefresh: false,
+      loading: () => const Center(
+        child: SizedBox(
+          height: 16,
+          width: 16,
+          child: CircularProgressIndicator(),
+        ),
+      ),
+      error: (error, _) => Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(AppLocalizations.of(context)?.currentUser_LoadFailed ?? "Could not load your account"),
+            TextButton(
+              onPressed: () => ref.invalidate(currentUserProvider),
+              child: Text(AppLocalizations.of(context)?.common_Retry ?? "Retry"),
+            ),
+          ],
+        ),
+      ),
+      data: (currentUser) => _buildGrid(currentUser),
+    );
+  }
 
+  Widget _buildGrid(CurrentUser currentUser) {
+    // The split is recomputed from the live (poll-updated) events on every
+    // build; only the user's identity is cached.
     List<MapSportEventData> eventDatas = widget.mainSportEventRepository.getMapSportEventDatas();
     List<EventDateTimeContainer> sortedEventDatasByDate = EventUtility.sortMapEventDatasByDay(eventDatas);
 
-    return FutureBuilder(
-      future: Future.wait([
-        serverUserService.getUserID(),
-        LocationUtility.loadCurrentUserLocation(LoggerService())
-      ]),
+    return FutureBuilder<LatLng>(
+      future: _currentLocationFuture,
       builder: (context, snapshot) {
 
         if(snapshot.connectionState == ConnectionState.waiting){
@@ -65,9 +99,8 @@ class _CalendarEventsGrid extends ConsumerState<CalendarEventsGrid>{
           );
         }
 
-        final results = snapshot.data!;
-        String userID = results[0] as String;
-        LatLng currentPosition = results[1] as LatLng;
+        String userID = currentUser.id;
+        LatLng currentPosition = snapshot.data!;
 
         List<EventDateTimeContainer> pastParticipatedEvents = EventUtility.getEventDateTimeContainerWithUserID(sortedEventDatasByDate, userID, EventDataTimeType.Past);
         List<EventDateTimeContainer> upcomingParticipatingEvents = EventUtility.getEventDateTimeContainerWithUserID(sortedEventDatasByDate, userID , EventDataTimeType.Upcoming);

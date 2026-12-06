@@ -123,6 +123,9 @@
     "apiAction_OpenEvent": "Could not open the event",
     "apiAction_LoadParticipants": "Could not load participants",
 
+    "currentUser_LoadFailed": "Could not load your account",
+    "common_Retry": "Retry",
+
     "sportEventType_Name_Soccer": "Soccer",
     "sportEventType_Name_Volleyball": "Volleyball",
     "sportEventType_Name_Basketball": "Basketball",

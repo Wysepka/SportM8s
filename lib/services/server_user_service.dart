@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:http/io_client.dart';
 import 'package:sportm8s/core/enums/enums_container.dart';
 import 'package:sportm8s/core/logger/logger_service.dart';
+import 'package:sportm8s/dto/api_result.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import './server_service.dart';
 
@@ -194,23 +195,28 @@ class ServerUserService {
     }
   }
 
-  Future<String> getUserID() async{
-    try{
-      final result = await _serverService.getDynamicMap("User/getUserID");
-      if(result.isNotEmpty && result.entries.first.value != null){
-        return result.entries.first.value;
-      }
-      else if(result.isNotEmpty && result.entries.first.value == null){
-        return "Profile Name is null";
-      }
-      else{
-        return "Error while loading data";
-      }
+  /// The backend (Cosmos) ID of the signed-in user. Use `currentUserProvider`
+  /// instead of calling this directly: it caches the ID per signed-in account.
+  ///
+  /// Never returns a placeholder string. An empty or unexpected payload is an
+  /// [ErrorResult] with `ApiErrorCodes.invalidResponse`.
+  Future<ApiResult<String>> getUserID() async {
+    final result = await _serverService.request(HttpMethod.get, "User/getUserID");
+    final userID = result.mapData((payload) => _parseUserID(payload.data));
+    if (userID is ErrorResult<String>) {
+      _logger.error("Could not load the user ID | status: ${userID.statusCode} | ${userID.error.errorMessage}");
     }
-    catch(error , stacktrace){
-      _logger.error("There was an error while trying to get getUserID | E:$error ||| StackTrace:$stacktrace");
-      return "Error while loading data";
+    return userID;
+  }
+
+  /// The endpoint answers with a flat object whose first value is the ID
+  /// (e.g. `{"userID": "..."}`). A bare string is accepted too.
+  static String _parseUserID(dynamic data) {
+    final value = (data is Map && data.isNotEmpty) ? data.values.first : data;
+    if (value is String && value.isNotEmpty) {
+      return value;
     }
+    throw FormatException("No user ID in response: $data");
   }
 
   Future<bool> setProfileDisplayParam(String value, ProfileDisplayPropertyType type) async {
