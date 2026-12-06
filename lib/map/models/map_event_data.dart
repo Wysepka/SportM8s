@@ -48,6 +48,34 @@ class MapEventData
     );
   }
 
+  /// Request body for the SportMap / User endpoints that take a whole event
+  /// (join, leave, update, participants lookup). Wire format must not change.
+  Map<String, dynamic> toJson() =>
+      _toWireJson(includeEventID: true, currentParticipants: capacity.currentParticipants);
+
+  /// Request body for `SportMap/addSportEvent`: no `eventID` (the server assigns
+  /// it) and the creator counts as the first participant.
+  Map<String, dynamic> toCreateJson() =>
+      _toWireJson(includeEventID: false, currentParticipants: 1);
+
+  Map<String, dynamic> _toWireJson({required bool includeEventID, required int currentParticipants}) => {
+    'eventName': eventName,
+    'eventDescription': eventDescription,
+    'sportEventType': sportEventType.index,
+    if (includeEventID) 'eventID': eventID,
+    'eventPosition': {
+      'latitude': position.latitude,
+      'longitude': position.longitude,
+    },
+    'capacity': {
+      'maxParticipants': capacity.maxParticipants,
+      'currentParticipants': currentParticipants,
+    },
+    'eventDateTime': eventStartDate.toIso8601String(),
+    'eventTime': '${eventDuration.hour.toString().padLeft(2, '0')}:'
+        '${eventDuration.minute.toString().padLeft(2, '0')}:00',
+  };
+
   void update(MapEventData otherMatching , LoggerService loggerService){
     if(otherMatching.eventID != eventID){
       loggerService.log.e("Wrong MapEventData, eventID is different , current $eventID , matching: ${otherMatching.eventID}");
