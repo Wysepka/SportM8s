@@ -29,6 +29,12 @@ import 'package:vector_map_tiles/vector_map_tiles.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:sportm8s/features/map/engine/sport_event_engine.dart';
 import 'package:sportm8s/features/map/presentation/map_animations.dart';
+import 'package:sportm8s/features/events/presentation/preview/event_preview_sheet.dart';
+import 'package:sportm8s/gen/assets.gen.dart';
+import 'package:sportm8s/shared/animations/pulse.dart';
+import 'package:sportm8s/shared/theme/sportm8s_tokens.dart';
+import 'package:sportm8s/shared/widgets/blocking_overlay.dart';
+import 'package:sportm8s/shared/widgets/empty_state.dart';
 
 
 class MapSideView extends StatefulWidget{
@@ -46,8 +52,11 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
   final MapController _mapController = MapController();
   double _zoomValue = 0;
   EventServiceRequestType _eventRequestType = EventServiceRequestType.Idle;
+  /// Last non-idle request, so the overlay keeps its message while fading out.
+  EventServiceRequestType _overlayMessageType = EventServiceRequestType.Idle;
   MapEventData? _currentClickedMapEvent;
-  MapViewBottomPanel? bottomPanel;
+  /// Created once (it used to be re-created on every build, P7).
+  final MapViewBottomPanelController _bottomPanelController = MapViewBottomPanelController();
 
   late Future<MapViewDataContainer> _initializationFuture;
 
@@ -102,6 +111,7 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
     // the Calendar tab, and a quick Map -> Calendar -> Map switch (two map views
     // alive during the cross-fade) can't cancel the new view's timer.
     _mapAnimations.dispose();
+    _bottomPanelController.dispose();
 
     super.dispose();
   }
@@ -131,26 +141,42 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
 
         if (snapshot.connectionState == ConnectionState.waiting) {
           return Center(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Text(l10n?.map_MapIsLoading ?? "Initializing Map..."),
-                const SizedBox(width: 10),
-                const CircularProgressIndicator(),
+                Pulse(child: Assets.illustrations.mapIllustration.svg(width: 180)),
+                const SizedBox(height: 24),
+                Text(
+                  l10n?.map_MapIsLoading ?? "Initializing Map...",
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 14),
+                const SizedBox(
+                  width: 160,
+                  child: ClipRRect(
+                    borderRadius: SportM8sRadius.pillAll,
+                    child: LinearProgressIndicator(minHeight: 4),
+                  ),
+                ),
               ],
             ),
           );
         }
 
-        if (snapshot.hasError) {
-          return Center(
-            child: Text(l10n?.map_LoadingDataError ??"Error while initializing map"),
-          );
-        }
-
-        if(!snapshot.hasData){
-          return Center(
-            child: Text(l10n?.map_LoadedDataEmpty ?? "Loaded map data is empty"),
+        if (snapshot.hasError || !snapshot.hasData) {
+          return EmptyState(
+            illustration: Opacity(
+              opacity: 0.6,
+              child: Assets.illustrations.mapIllustration.svg(width: 180),
+            ),
+            title: snapshot.hasError
+                ? (l10n?.map_LoadingDataError ?? "Error while initializing map")
+                : (l10n?.map_LoadedDataEmpty ?? "Loaded map data is empty"),
+            action: FilledButton.icon(
+              onPressed: _retryInitialization,
+              icon: const Icon(Icons.refresh_rounded),
+              label: Text(l10n?.common_Retry ?? "Retry"),
+            ),
           );
         }
 
@@ -171,6 +197,12 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
       },
     );
 
+  }
+
+  void _retryInitialization() {
+    setState(() {
+      _initializationFuture = MapViewInitializer(_loggerService).initializeMapData();
+    });
   }
 
   void _updateMapPosition(){
@@ -225,33 +257,18 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
                 ]
             ),
 
-            bottomPanel = MapViewBottomPanel(MapViewBottomPanelController(), _onCreateEventTap),
-
-            if(_eventRequestType != EventServiceRequestType.Idle)...[
-              Positioned.fill(
-                  // AbsorbPointer (not IgnorePointer) so taps on the map/markers
-                  // underneath are blocked while a backend request is in flight.
-                  child: AbsorbPointer(
-                    absorbing: true,
-                    child: Container(
-                      color: Colors.white38.withValues(alpha: 0.5),
-                      child: Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            CircularProgressIndicator(),
-                            Text(
-                                EventUtility.getLocalisedEventRequestTypeName(
-                                    _eventRequestType))
-                          ],
-                        ),
-                      ),
-                    ),
-                  )
-              )
-            ],
+            MapViewBottomPanel(_bottomPanelController, _onCreateEventTap),
 
             MapLocationPinWidget(_loggerService, _mapAnimations , widget.sideViewController.mapViewDataContainer),
+
+            // Blocks taps on the map / markers while a backend request is in
+            // flight. Kept in the tree so it can fade out.
+            Positioned.fill(
+              child: BlockingOverlay(
+                visible: _eventRequestType != EventServiceRequestType.Idle,
+                message: _requestMessage(_overlayMessageType),
+              ),
+            ),
           ]
       );
   }
@@ -266,6 +283,7 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
   Future<T> _withRequestOverlay<T>(EventServiceRequestType type, Future<T> Function() request) async {
     setState(() {
       _eventRequestType = type;
+      _overlayMessageType = type;
     });
     try {
       return await request();
@@ -275,6 +293,22 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
           _eventRequestType = EventServiceRequestType.Idle;
         });
       }
+    }
+  }
+
+  String? _requestMessage(EventServiceRequestType type) {
+    final l10n = AppLocalizations.of(context);
+    switch (type) {
+      case EventServiceRequestType.Idle:
+        return null;
+      case EventServiceRequestType.CreatingEvent:
+        return l10n?.map_Request_Creating ?? "Creating event…";
+      case EventServiceRequestType.ModifyingEvent:
+        return l10n?.map_Request_Modifying ?? "Saving changes…";
+      case EventServiceRequestType.JoiningEvent:
+        return l10n?.map_Request_Joining ?? "Joining event…";
+      case EventServiceRequestType.LoadingEventScreen:
+        return l10n?.map_Request_Loading ?? "Opening event…";
     }
   }
 
@@ -357,6 +391,19 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
     bool isEventCreator = currentUser.isCreatorOf(mapEventData);
     bool isEventPastDate = EventUtility.isEventPastDate(mapEventData);
 
+    // Quick look first; the full Join / Edit screen only on request.
+    final bool? openEvent = await showEventPreviewSheet(
+      context,
+      event: mapEventData,
+      isCreator: isEventCreator,
+      isParticipant: currentUser.isParticipantOf(mapEventData),
+    );
+    if(!mounted || openEvent != true) return;
+
+    // A map move (e.g. fling inertia) while the sheet was open clears the
+    // selection; the states below read it.
+    _currentClickedMapEvent = mapEventData;
+
     if(isEventCreator && !isEventPastDate){
       _stateMachineResolver.goToState(StateInstanceMapEditEvent, context);
     }
@@ -366,9 +413,7 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
   }
 
   void _trySetBottomPanelEventType(MapViewBottomPanelType type){
-    if(bottomPanel != null){
-      bottomPanel!.controller.changeBottomPanelType(type);
-    }
+    _bottomPanelController.changeBottomPanelType(type);
   }
 
   bool isMapEventClicked() => _currentClickedMapEvent != null;

@@ -182,6 +182,25 @@
     "nav_Profile": "Profile",
     "account_Title": "Account",
     "account_EditProfile": "Edit profile",
-    "profile_SavedSuccess": "Profile saved"
+    "profile_SavedSuccess": "Profile saved",
+
+    "common_Today": "Today",
+    "common_Tomorrow": "Tomorrow",
+    "map_MyLocation": "My location",
+    "map_Preview_OpenEvent": "Open event",
+    "map_Preview_ManageEvent": "Manage event",
+    "map_Preview_Ended": "Ended",
+    "map_Preview_YourEvent": "Your event",
+    "map_Preview_YouAreIn": "You're in",
+    "map_Preview_SpotsLeft": "{count, plural, =1{1 spot left} other{{count} spots left}}",
+    "@map_Preview_SpotsLeft": {
+        "placeholders": {
+            "count": { "type": "int" }
+        }
+    },
+    "map_Request_Creating": "Creating event…",
+    "map_Request_Modifying": "Saving changes…",
+    "map_Request_Joining": "Joining event…",
+    "map_Request_Loading": "Opening event…"
 
 }

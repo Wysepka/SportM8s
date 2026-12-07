@@ -50,7 +50,7 @@ class MapSportEventData
         capacity: Capacity.fromJson(value['capacity'] as Map<String, dynamic>?),
     );
 
-    Marker marker = Marker(point: position, child: markerData.mapIconEvent(eventData) , width: 160, height: 360 , alignment: Alignment.bottomCenter);
+    Marker marker = _buildMarker(position, markerData.mapIconEvent(eventData));
 
     mapSportEventDataParsed = MapSportEventData(marker, eventData);
 
@@ -58,9 +58,16 @@ class MapSportEventData
   }
 
   factory MapSportEventData.rebuild(MapSportEventData other, LatLng position , Widget iconWidget){
-    Marker marker = Marker(point: position, child: iconWidget , width: 160 , height: 360, alignment: Alignment.bottomCenter);
+    Marker marker = _buildMarker(position, iconWidget);
     return MapSportEventData(marker, other.eventData);
   }
+
+  /// The marker box sits *above* the point (flutter_map 6: topCenter = the
+  /// box's bottom-centre is on the point). MapIcon bottom-aligns its pin in
+  /// the box, so the pointer tip marks the exact event position.
+  /// Size matches MapIcon.boxWidth / MapIcon.boxHeight.
+  static Marker _buildMarker(LatLng position, Widget child) =>
+      Marker(point: position, child: child, width: 170, height: 150, alignment: Alignment.topCenter);
 
   void update(MapSportEventData mapEventData , LoggerService loggerService){
     eventData.update(mapEventData.eventData , loggerService);

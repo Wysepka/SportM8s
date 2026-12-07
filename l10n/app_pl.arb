@@ -182,5 +182,19 @@
     "nav_Profile": "Profil",
     "account_Title": "Konto",
     "account_EditProfile": "Edytuj profil",
-    "profile_SavedSuccess": "Profil zapisany"
+    "profile_SavedSuccess": "Profil zapisany",
+
+    "common_Today": "Dzisiaj",
+    "common_Tomorrow": "Jutro",
+    "map_MyLocation": "Moja lokalizacja",
+    "map_Preview_OpenEvent": "Otwórz wydarzenie",
+    "map_Preview_ManageEvent": "Zarządzaj wydarzeniem",
+    "map_Preview_Ended": "Zakończone",
+    "map_Preview_YourEvent": "Twoje wydarzenie",
+    "map_Preview_YouAreIn": "Bierzesz udział",
+    "map_Preview_SpotsLeft": "{count, plural, =1{Zostało 1 miejsce} few{Zostały {count} miejsca} many{Zostało {count} miejsc} other{Zostało {count} miejsca}}",
+    "map_Request_Creating": "Tworzenie wydarzenia…",
+    "map_Request_Modifying": "Zapisywanie zmian…",
+    "map_Request_Joining": "Dołączanie do wydarzenia…",
+    "map_Request_Loading": "Otwieranie wydarzenia…"
 }
