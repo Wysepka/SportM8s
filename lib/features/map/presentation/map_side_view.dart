@@ -98,7 +98,9 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
     widget.sportEventEngine.eventController.removeListener(refreshMarkers);
     widget.sideViewController.mapViewDataContainer.removeListener(_updateMapPosition);
 
-    widget.sportEventEngine.dispose();
+    // The engine is owned (and disposed) by HomeScreen: polling keeps running on
+    // the Calendar tab, and a quick Map -> Calendar -> Map switch (two map views
+    // alive during the cross-fade) can't cancel the new view's timer.
     _mapAnimations.dispose();
 
     super.dispose();
@@ -185,7 +187,8 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
                 options: MapOptions(
                   //TODO add LatLng info getting from phone localization
                   initialCenter: initialPosition,
-                  initialZoom: 13.0,
+                  // Remembered across tab switches (defaults to 13).
+                  initialZoom: widget.sideViewController.mapViewDataContainer.currentZoom,
                   minZoom: 7,
                   maxZoom: 16,
                   cameraConstraint: CameraConstraint.containCenter(bounds: LocationUtility.polandLatLngBounds),

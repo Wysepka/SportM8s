@@ -9,7 +9,11 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class ChangeDisplayProfileScreen extends ConsumerStatefulWidget
 {
-  const ChangeDisplayProfileScreen({super.key});
+  /// True when shown as the Profile tab of HomeScreen: no own AppBar, and
+  /// saving stays on the tab (snackbar) instead of navigating to Home.
+  final bool embedded;
+
+  const ChangeDisplayProfileScreen({super.key, this.embedded = false});
 
   @override
   ConsumerState<ChangeDisplayProfileScreen> createState() => _ChangeDisplayProfileScreen();
@@ -75,11 +79,11 @@ class _ChangeDisplayProfileScreen extends ConsumerState<ChangeDisplayProfileScre
     final l10n = AppLocalizations.of(context);
     var storageServiceAsync = ref.watch(profileStorageProvider);
     return Scaffold(
-        appBar: AppBar(title: Text(l10n?.profile_Title_EditProfile ?? "Edit Profile"),),
+        appBar: widget.embedded ? null : AppBar(title: Text(l10n?.profile_Title_EditProfile ?? "Edit Profile"),),
         body: SafeArea(
           child: Stack(
             children: [
-              Padding(padding: EdgeInsets.fromLTRB(20 , 70, 20, 20),
+              Padding(padding: EdgeInsets.fromLTRB(20 , widget.embedded ? 24 : 70, 20, 20),
                 child: ListView(
                   //mainAxisAlignment: MainAxisAlignment.center,
                   //crossAxisAlignment: CrossAxisAlignment.center,
@@ -175,7 +179,15 @@ class _ChangeDisplayProfileScreen extends ConsumerState<ChangeDisplayProfileScre
                   }
 
                   //TODO ADD SOME SNACKBAR INFO ABOUT NOT ALL RESULTS SENT
-                  if (context.mounted) {
+                  if (widget.embedded) {
+                    if (mounted) {
+                      _logger.info('All Profile Params sent ! Staying on the Profile tab');
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                        content: Text(AppLocalizations.of(context)?.profile_SavedSuccess ?? "Profile saved"),
+                      ));
+                    }
+                  }
+                  else if (context.mounted) {
                     _logger.info(
                         'All Profile Params sent ! Navigating to HomeScreen');
                     WidgetsBinding.instance.addPostFrameCallback((_) {

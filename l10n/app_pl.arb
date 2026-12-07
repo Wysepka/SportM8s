@@ -175,5 +175,12 @@
     "calendar_WeekDayThursdayShortcut": "Czw",
     "calendar_WeekDayFridayShortcut": "Pią",
     "calendar_WeekDaySaturdayShortcut": "Sob",
-    "calendar_WeekDaySundayShortcut": "Nie"
+    "calendar_WeekDaySundayShortcut": "Nie",
+
+    "nav_Map": "Mapa",
+    "nav_Calendar": "Kalendarz",
+    "nav_Profile": "Profil",
+    "account_Title": "Konto",
+    "account_EditProfile": "Edytuj profil",
+    "profile_SavedSuccess": "Profil zapisany"
 }
