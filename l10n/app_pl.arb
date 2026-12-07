@@ -196,5 +196,24 @@
     "map_Request_Creating": "Tworzenie wydarzenia…",
     "map_Request_Modifying": "Zapisywanie zmian…",
     "map_Request_Joining": "Dołączanie do wydarzenia…",
-    "map_Request_Loading": "Otwieranie wydarzenia…"
+    "map_Request_Loading": "Otwieranie wydarzenia…",
+
+    "common_Delete": "Usuń",
+    "common_Remove": "Usuń",
+    "event_Section_Details": "Szczegóły",
+    "event_Section_When": "Kiedy",
+    "event_Field_Date": "Data",
+    "event_Field_Time": "Godzina",
+    "event_Field_Select": "Wybierz",
+    "event_Button_SaveChanges": "Zapisz zmiany",
+    "event_Delete_ConfirmTitle": "Usunąć wydarzenie?",
+    "event_Delete_ConfirmBody": "Wydarzenie zostanie usunięte dla wszystkich uczestników. Tej operacji nie można cofnąć.",
+    "event_RemoveParticipant_ConfirmTitle": "Usunąć uczestnika?",
+    "event_RemoveParticipant_ConfirmBody": "Uczestnik {name} zostanie usunięty z wydarzenia.",
+    "event_Participants_Empty": "Brak uczestników",
+    "event_Organizer": "Organizator",
+    "event_Updating": "Aktualizowanie wydarzenia…",
+    "event_SelectLocation_Title": "Miejsce wydarzenia",
+    "event_SelectLocation_Hint": "Przesuń mapę, aby ustawić pinezkę",
+    "event_SelectLocation_Confirm": "Potwierdź lokalizację"
 }

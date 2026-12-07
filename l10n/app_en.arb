@@ -201,6 +201,30 @@
     "map_Request_Creating": "Creating event…",
     "map_Request_Modifying": "Saving changes…",
     "map_Request_Joining": "Joining event…",
-    "map_Request_Loading": "Opening event…"
+    "map_Request_Loading": "Opening event…",
+
+    "common_Delete": "Delete",
+    "common_Remove": "Remove",
+    "event_Section_Details": "Details",
+    "event_Section_When": "When",
+    "event_Field_Date": "Date",
+    "event_Field_Time": "Time",
+    "event_Field_Select": "Select",
+    "event_Button_SaveChanges": "Save changes",
+    "event_Delete_ConfirmTitle": "Delete event?",
+    "event_Delete_ConfirmBody": "The event will be removed for all participants. This can't be undone.",
+    "event_RemoveParticipant_ConfirmTitle": "Remove participant?",
+    "event_RemoveParticipant_ConfirmBody": "{name} will be removed from this event.",
+    "@event_RemoveParticipant_ConfirmBody": {
+        "placeholders": {
+            "name": { "type": "String" }
+        }
+    },
+    "event_Participants_Empty": "No participants yet",
+    "event_Organizer": "Organizer",
+    "event_Updating": "Updating event…",
+    "event_SelectLocation_Title": "Event location",
+    "event_SelectLocation_Hint": "Move the map to place the pin",
+    "event_SelectLocation_Confirm": "Confirm location"
 
 }

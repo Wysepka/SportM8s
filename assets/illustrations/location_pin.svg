@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="60" viewBox="0 0 48 60">
+  <!-- Location picker pin. The tip (24, ~58) marks the chosen point. -->
+  <path d="M24 2C12.4 2 3 11.2 3 22.6 3 37.4 20.6 55.3 22.4 57.2a2.2 2.2 0 0 0 3.2 0C27.4 55.3 45 37.4 45 22.6 45 11.2 35.6 2 24 2z" fill="#FF8C1A" stroke="#F5F7FA" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="24" cy="22.5" r="9" fill="#0F1C2E"/>
+  <circle cx="24" cy="22.5" r="3.5" fill="#FF8C1A"/>
+</svg>

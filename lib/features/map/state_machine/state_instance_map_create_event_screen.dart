@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:sportm8s/features/events/presentation/create/map_create_event.dart';
 import 'package:sportm8s/features/events/domain/map_event_data.dart';
 import 'package:sportm8s/features/events/data/events_api.dart';
@@ -21,7 +22,7 @@ class StateInstanceMapCreateEventScreen extends StateInstance{
             builder: (context) =>
                 Scaffold(
                   appBar: AppBar(
-                    title: Text("Create Event"),
+                    title: Text(AppLocalizations.of(context)?.event_Title_CreateEvent ?? "Create Event"),
                   ),
                   body: SafeArea(
                       child: MapCreateEventPanel(_onApplyClicked , _serverSportService),

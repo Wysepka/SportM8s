@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:sportm8s/core/state_machine/state_instance_widget_type.dart';
 import 'package:sportm8s/features/map/domain/map_enums.dart';
 import 'package:sportm8s/features/events/presentation/create/map_select_event_position.dart';
@@ -34,7 +35,7 @@ class StateInstanceMapCreateEventSelectPoint extends StateInstance{
             builder: (context) =>
                 Scaffold(
                   appBar: AppBar(
-                    title: Text("Select Event Location"),
+                    title: Text(AppLocalizations.of(context)?.event_SelectLocation_Title ?? "Event location"),
                   ),
                   body: SafeArea(
                     child: MapSelectEventPosition(mapInitializationDataResult , sportEventEngine , goToNextState),

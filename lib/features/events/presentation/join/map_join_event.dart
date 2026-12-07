@@ -7,6 +7,7 @@ import 'package:sportm8s/features/events/data/events_api.dart';
 
 import 'package:sportm8s/features/events/presentation/widgets/map_event_panel_container.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:sportm8s/shared/widgets/blocking_overlay.dart';
 
 class MapJoinEvent extends StatefulWidget
 {
@@ -35,32 +36,18 @@ class _MapJoinEvent extends State<MapJoinEvent>{
 
   Widget _getJoinEventMainPanelWidget(AppLocalizations? l10n){
     return MapEventPanelContainer(
-        child: IgnorePointer(
-          ignoring: isPerformingAsyncOperation,
-          child: Stack(
-            children:
-            [
-              if(isPerformingAsyncOperation)...{
-                Positioned.fill(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text("Event is being updated"),
-                        CircularProgressIndicator(),
-                      ],
-                    )
-                ),
-              },
-              Column(
-                children: [
-                  Flexible(
-                      fit: FlexFit.loose,
-                      child: MapEventJoinScrollView(widget.mapEventData , widget.serverSportService , _onUserButtonRequestSend , widget.sportRepository)
-                  ),
-                ],
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: MapEventJoinScrollView(widget.mapEventData , widget.serverSportService , _onUserButtonRequestSend , widget.sportRepository),
+            ),
+            Positioned.fill(
+              child: BlockingOverlay(
+                visible: isPerformingAsyncOperation,
+                message: l10n?.event_Updating ?? "Updating event…",
               ),
-            ]
-          ),
+            ),
+          ],
         )
     );
   }

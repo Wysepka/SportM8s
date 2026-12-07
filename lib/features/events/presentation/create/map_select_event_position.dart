@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:sportm8s/core/logging/logger_service.dart';
 import 'package:sportm8s/core/location/location_utility.dart';
-import 'package:sportm8s/shared/theme/sportm8s_theme.dart';
+import 'package:sportm8s/gen/assets.gen.dart';
+import 'package:sportm8s/shared/animations/fade_slide_in.dart';
+import 'package:sportm8s/shared/theme/sportm8s_tokens.dart';
 import 'package:sportm8s/features/map/engine/sport_event_engine.dart';
 import 'package:sportm8s/features/map/presentation/map_animations.dart';
 import 'package:sportm8s/features/map/presentation/map_view_initializer.dart';
 import 'package:sportm8s/features/map/presentation/panels/map_location_pin_widget.dart';
 import 'package:vector_map_tiles/vector_map_tiles.dart';
 
+/// Step 1 of creating an event: move the map under a fixed centre pin, then
+/// confirm. The map centre (= the pin tip) becomes the event position.
 class MapSelectEventPosition extends StatefulWidget{
 
   final MapViewDataContainer mapViewDataContainer;
@@ -27,9 +32,11 @@ class _MapSelectEventPosition extends State<MapSelectEventPosition> with TickerP
   final MapController mapController = MapController();
   late final MapAnimations mapAnimations;
 
+  /// The pin lifts while the map is being dragged and drops when it stops.
+  bool _isMoving = false;
+
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
 
     mapAnimations = MapAnimations(mapController: mapController, vsync: this , mapViewDataContainer: widget.mapViewDataContainer);
@@ -37,19 +44,19 @@ class _MapSelectEventPosition extends State<MapSelectEventPosition> with TickerP
 
   @override
   void dispose() {
-    // TODO: implement dispose
+    mapAnimations.dispose();
     super.dispose();
-
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Stack(
       children: [
         FlutterMap(
           mapController: mapController,
           options: MapOptions(
-            //TODO add LatLng info getting from phone localization
             initialCenter: widget.mapViewDataContainer.position,
             initialZoom: widget.mapViewDataContainer.currentZoom,
             initialRotation: widget.mapViewDataContainer.rotation,
@@ -62,6 +69,8 @@ class _MapSelectEventPosition extends State<MapSelectEventPosition> with TickerP
                   || event is MapEventMoveStart ||
                   event is MapEventMoveEnd) {
                 setState(() {
+                  if (event is MapEventMoveStart) _isMoving = true;
+                  if (event is MapEventMoveEnd) _isMoving = false;
                   widget.mapViewDataContainer.currentZoom = event.camera.zoom;
                   widget.mapViewDataContainer.rotation = mapController.camera.rotation;
                   widget.mapViewDataContainer.setMapPosition(mapController.camera.center);
@@ -76,88 +85,38 @@ class _MapSelectEventPosition extends State<MapSelectEventPosition> with TickerP
               theme: widget.mapViewDataContainer.style!.theme,
               tileProviders: widget.mapViewDataContainer.style!.providers,
             ),
-            //MarkerLayer(markers: RandomUtility.getTestMarkers(_getMarkerWidth, _getMarkerHeight, _getMapIcon , _getZoomMultiplier))
             SafeArea(child: MarkerLayer(markers: _getMarkers()))
           ]
         ),
-        Positioned(
-            right: 0,
-            bottom: 0,
-            left: 0,
-            child: Container(
-              height: 10,
-              color: Colors.red,
-            )
+
+        // Centre pin: its tip is exactly the map centre.
+        IgnorePointer(
+          child: Center(child: _CenterPin(lifted: _isMoving)),
         ),
+
         Positioned(
-            bottom: 0,
-            left: 0,
-            top: 0,
-            child: Container(
-              width: 10,
-              color: Colors.red,
-            )
+          left: 16,
+          right: 80,
+          top: 16,
+          child: FadeSlideIn(
+            offset: const Offset(0, -0.6),
+            child: _HintPill(text: l10n?.event_SelectLocation_Hint ?? "Move the map to place the pin"),
+          ),
         ),
-        Positioned(
-            right: 0,
-            left: 0,
-            top: 0,
-            child: Container(
-              height: 10,
-              color: Colors.red,
-            )
-        ),
-        Positioned(
-            bottom: 0,
-            right: 0,
-            top: 0,
-            child: Container(
-              width: 10,
-              color: Colors.red,
-            )
-        ),
-        Positioned(
-          left: 0,
-          right: 0,
-          top: 0,
-          bottom: 0,
-          child: Icon(Icons.location_on , size: 26, color: SportM8sColors.accent,),
-        ),
-        Positioned(
-            left: 20,
-            top: 20,
-            right: 65,
-            child: Container(
-              height: 30,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                  color: SportM8sColors.info,
-                  borderRadius: BorderRadius.all(Radius.circular(12))
-              ),
-              child: Text(
-                "Select Location",
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            )
-        ),
+
         Positioned(
           left: 20,
           right: 20,
           bottom: 20,
-          child: ElevatedButton.icon(
-            onPressed: () => onConfirmedLocationClicked(context),
-            label: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.check_circle),
-                Text(
-                  "Confirm location",
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-              ],
+          child: FadeSlideIn(
+            offset: const Offset(0, 0.8),
+            child: _ConfirmButton(
+              label: l10n?.event_SelectLocation_Confirm ?? "Confirm location",
+              onPressed: () => onConfirmedLocationClicked(context),
             ),
           ),
         ),
+
         MapLocationPinWidget(LoggerService(),mapAnimations , widget.mapViewDataContainer),
       ]
     );
@@ -173,4 +132,136 @@ class _MapSelectEventPosition extends State<MapSelectEventPosition> with TickerP
     widget.onConfirmedLocationCallback(context);
   }
 
+}
+
+/// Pin whose tip sits at the centre of a 48×120 box (so centring the box
+/// centres the tip), plus a small ground shadow under the tip.
+class _CenterPin extends StatelessWidget {
+  final bool lifted;
+
+  static const double _pinWidth = 48;
+  static const double _pinHeight = 60;
+
+  const _CenterPin({required this.lifted});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: _pinWidth,
+      height: _pinHeight * 2,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          // Ground shadow at the tip; smaller and lighter while lifted.
+          Positioned(
+            left: 0,
+            right: 0,
+            top: _pinHeight - 3,
+            child: Center(
+              child: AnimatedContainer(
+                duration: SportM8sMotion.fast,
+                width: lifted ? 10 : 18,
+                height: lifted ? 4 : 6,
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: lifted ? 0.2 : 0.4),
+                  borderRadius: const BorderRadius.all(Radius.elliptical(9, 3)),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            top: 0,
+            width: _pinWidth,
+            height: _pinHeight,
+            child: AnimatedSlide(
+              offset: Offset(0, lifted ? -0.22 : 0),
+              duration: lifted ? SportM8sMotion.fast : SportM8sMotion.medium,
+              curve: lifted ? Curves.easeOut : Curves.easeOutBack,
+              child: Assets.illustrations.locationPin.svg(width: _pinWidth, height: _pinHeight),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HintPill extends StatelessWidget {
+  final String text;
+
+  const _HintPill({required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerHigh,
+        borderRadius: SportM8sRadius.pillAll,
+        border: Border.all(color: colorScheme.outlineVariant),
+        boxShadow: [
+          BoxShadow(
+            color: colorScheme.shadow.withValues(alpha: 0.35),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.pan_tool_alt_rounded, size: 18, color: colorScheme.primary),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ConfirmButton extends StatelessWidget {
+  final String label;
+  final VoidCallback onPressed;
+
+  const _ConfirmButton({required this.label, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: SportM8sRadius.mdAll,
+        boxShadow: [
+          BoxShadow(
+            color: colorScheme.primary.withValues(alpha: 0.35),
+            blurRadius: 20,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: SizedBox(
+        height: 56,
+        child: FilledButton.icon(
+          onPressed: onPressed,
+          icon: const Icon(Icons.check_circle_rounded),
+          label: Text(label),
+          style: FilledButton.styleFrom(
+            textStyle: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+          ),
+        ),
+      ),
+    );
+  }
 }

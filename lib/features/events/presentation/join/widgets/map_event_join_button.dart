@@ -8,6 +8,8 @@ import 'package:sportm8s/core/network/api_result.dart';
 import 'package:sportm8s/features/events/data/events_api.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:sportm8s/features/events/domain/map_event_data.dart';
+import 'package:sportm8s/shared/feedback/confirm_dialog.dart';
+import 'package:sportm8s/shared/theme/sportm8s_tokens.dart';
 
 class MapEventJoinButton extends StatefulWidget{
   final EventsApi _sportService;
@@ -61,7 +63,7 @@ class _MapEventJoinButton extends State<MapEventJoinButton>{
         return ref.watch(currentUserProvider).when(
           skipLoadingOnRefresh: false,
           loading: () => const SizedBox(
-            height: 48,
+            height: 52,
             child: Center(child: CircularProgressIndicator()),
           ),
           error: (error, _) => SizedBox(
@@ -100,42 +102,83 @@ class _MapEventJoinButton extends State<MapEventJoinButton>{
     String notSendingThroughNetworkDisplayText = alreadyParticipant ? notSendingNetworkCurrentUserCreatorText : l10n?.map_Event_Button_Join ?? "Join Event";
 
     String buttonFinalLabelValue = _isSendingDataThroughNetwork ? sendingThroughNetworkDisplayText : notSendingThroughNetworkDisplayText;
+    IconData buttonIcon = alreadyParticipant
+        ? (isCurrentUserCreator ? Icons.delete_outline_rounded : Icons.logout_rounded)
+        : Icons.person_add_alt_1_rounded;
     if(blockJoinBecauseFull){
       buttonFinalLabelValue = l10n?.map_Event_Button_Full ?? "Full";
+      buttonIcon = Icons.block_rounded;
     }
     if(isEventPastDate){
       buttonFinalLabelValue = l10n?.map_Event_Button_PastDate ?? "Past Date";
+      buttonIcon = Icons.history_rounded;
     }
 
-    return SizedBox(
-      height: 48,
-      child: ElevatedButton.icon(
-        onPressed: (isEventPastDate || _isSendingDataThroughNetwork || blockJoinBecauseFull) ? null :   // null disables & greys out the button
-          alreadyParticipant
-              ? (isCurrentUserCreator
-                  //TODO: after a successful delete, close the screen (widget._onDeleteButtonClicked()).
-                  ? () => _sendRequest(
-                      () => widget._sportService.deleteSportEvent(event),
-                      l10n?.apiAction_DeleteEvent)
-                  : () => _sendRequest(
-                      () => widget._sportService.leaveSportEvent(event),
-                      l10n?.apiAction_LeaveEvent,
-                      notifyRequestType: UserEventRequestType.Leave))
+    final colorScheme = Theme.of(context).colorScheme;
+    // Leave / delete is the "undo" action: a soft red instead of the orange CTA.
+    final bool isLeaveStyle = alreadyParticipant && !isEventPastDate;
+
+    final VoidCallback? onPressed = (isEventPastDate || _isSendingDataThroughNetwork || blockJoinBecauseFull) ? null :   // null disables & greys out the button
+      alreadyParticipant
+          ? (isCurrentUserCreator
+              //TODO: after a successful delete, close the screen (widget._onDeleteButtonClicked()).
+              ? () => _confirmDelete(event, l10n)
               : () => _sendRequest(
-                  () => widget._sportService.joinSportEvent(event),
-                  l10n?.apiAction_JoinEvent,
-                  notifyRequestType: UserEventRequestType.Join),
-        label: Text(buttonFinalLabelValue),
-        icon: _isSendingDataThroughNetwork ?
-          SizedBox(
-              height: 28,
-              width: 28,
-              child: CircularProgressIndicator(),
-          ) :
-          Icon(
-              alreadyParticipant ? Icons.close : Icons.add_circle
+                  () => widget._sportService.leaveSportEvent(event),
+                  l10n?.apiAction_LeaveEvent,
+                  notifyRequestType: UserEventRequestType.Leave))
+          : () => _sendRequest(
+              () => widget._sportService.joinSportEvent(event),
+              l10n?.apiAction_JoinEvent,
+              notifyRequestType: UserEventRequestType.Join);
+
+    return SizedBox(
+      height: 52,
+      child: FilledButton(
+        onPressed: onPressed,
+        style: isLeaveStyle
+            ? FilledButton.styleFrom(
+                backgroundColor: colorScheme.errorContainer,
+                foregroundColor: colorScheme.onErrorContainer,
+              )
+            : null,
+        child: AnimatedSwitcher(
+          duration: SportM8sMotion.fast,
+          child: Row(
+            key: ValueKey(buttonFinalLabelValue),
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _isSendingDataThroughNetwork
+                  ? SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        color: isLeaveStyle ? colorScheme.onErrorContainer : colorScheme.onPrimary,
+                      ),
+                    )
+                  : Icon(buttonIcon, size: 22),
+              const SizedBox(width: 10),
+              Text(buttonFinalLabelValue),
+            ],
           ),
+        ),
       ),
+    );
+  }
+
+  Future<void> _confirmDelete(MapEventData event, AppLocalizations? l10n) async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: l10n?.event_Delete_ConfirmTitle ?? "Delete event?",
+      message: l10n?.event_Delete_ConfirmBody ?? "The event will be removed for all participants. This can't be undone.",
+      confirmLabel: l10n?.common_Delete ?? "Delete",
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    await _sendRequest(
+      () => widget._sportService.deleteSportEvent(event),
+      l10n?.apiAction_DeleteEvent,
     );
   }
 
