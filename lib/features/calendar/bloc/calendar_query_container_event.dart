@@ -1,4 +1,3 @@
-import 'package:sportm8s/features/calendar/domain/calendar_bar_date_container.dart';
 import 'package:sportm8s/features/calendar/domain/calendar_enums.dart';
 import 'package:sportm8s/features/events/domain/event_enums.dart';
 
@@ -15,8 +14,11 @@ class CalendarEventDistanceChangedEvent extends CalendarQueryContainerEvent{
 
   CalendarEventDistanceChangedEvent(this.eventDistanceQueryType);
 }
-class CalendarEventDateRangeChanged extends CalendarQueryContainerEvent{
-  final CalendarBarDateContainer barDateContainer;
+class CalendarEventDayChangedEvent extends CalendarQueryContainerEvent{
+  /// `null` selects all days.
+  final DateTime? selectedDay;
 
-  CalendarEventDateRangeChanged(this.barDateContainer);
+  CalendarEventDayChangedEvent(this.selectedDay);
 }
+/// Back to all sports, any distance, all days.
+class CalendarFiltersClearedEvent extends CalendarQueryContainerEvent{}

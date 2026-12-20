@@ -1,5 +1,5 @@
 <h1>Terms of Service</h1>
-<p>Last updated: January 13, 2026</p>
+<p>Last updated: December 20, 2026</p>
 <p>These Terms of Service govern Your access to and use of the Service. By accessing or using the Service, You agree to be bound by these Terms of Service. If You disagree with any part of these Terms of Service, then You may not access the Service.</p>
 <p>These Terms of Service have been created with the help of common industry templates and are intended to be used alongside our Privacy Policy.</p>
 
@@ -127,4 +127,37 @@
 <p>To the maximum extent permitted by applicable law, the Company’s total liability for any claims arising out of or related to the Service shall be limited to the amount You paid for the Service in the 12 months before the event giving rise to the claim, or 0 PLN if You have not paid anything.</p>
 
 <h2>Indemnification</h2>
-<p>You agree to defend, indemnify and hold harmless the Company and its affiliates, licensors, and service providers, and its and their respective officers, directors, employees
+<p>You agree to defend, indemnify and hold harmless the Company and its affiliates, licensors, and service providers, and its and their respective officers, directors, employees, contractors, and agents from and against third-party claims, damages, and reasonable costs (including reasonable legal fees) to the extent they result from Your culpable violation of these Terms of Service, applicable law, or the rights of another person, including through Content You post.</p>
+<p>This section does not apply to consumers to the extent it would limit their rights under mandatory law.</p>
+
+<h2>Consumer Rights</h2>
+<p>Nothing in these Terms of Service excludes or limits rights that cannot be excluded or limited under mandatory law. In particular, nothing limits Our liability for damage caused intentionally or for personal injury for which We are responsible by law.</p>
+<p>If You are a consumer, or a sole trader with consumer rights under Polish law, any provision of these Terms of Service that is less favorable to You than mandatory law does not apply to You to that extent.</p>
+
+<h2>Technical Requirements</h2>
+<p>To use the Service You need a Device with an operating system version supported by the Application, an Internet connection, and an active email address or Google account. Features based on Your position also require location permission.</p>
+
+<h2>Ending the Agreement</h2>
+<p>The agreement is concluded for an indefinite period when You create an Account and accept these Terms of Service. You may end it at any time, without giving a reason and free of charge, by stopping use of the Service and sending Us a request to delete Your Account.</p>
+
+<h2>Complaints and Reporting Content</h2>
+<p>You may submit a complaint about the Service by email. Please include the email address of Your Account and a description of the problem. We will reply within 14 days of receiving the complaint.</p>
+<p>You may also report Content that You believe is illegal or violates these Terms of Service. Please describe the Content, where it can be found, and the reason for the report. We will review the report and inform You of Our decision. If We remove Your Content or restrict Your Account, We will give You the reason, and You may appeal by email.</p>
+
+<h2>Changes to These Terms of Service</h2>
+<p>We may change these Terms of Service for important reasons, such as changes in law, security, or the features of the Service. We will inform You in the Application or by email at least 14 days before the changes take effect, unless the law requires an earlier change.</p>
+<p>If You do not agree to the changes, You may end the agreement before they take effect.</p>
+
+<h2>Governing Law and Disputes</h2>
+<p>These Terms of Service are governed by the laws of the Country. If You are a consumer, this does not deprive You of the protection of the mandatory laws of the country where You live.</p>
+<p>Please contact Us first so that We can try to resolve a dispute amicably. Disputes that are not resolved are decided by the competent court. Consumers may also use out-of-court dispute resolution, including the help of a consumer ombudsman or the Trade Inspection.</p>
+
+<h2>Severability</h2>
+<p>If any provision of these Terms of Service is found invalid or unenforceable, the remaining provisions stay in effect.</p>
+
+<h2>Contact Us</h2>
+<p>If You have any questions about these Terms of Service, You can contact Us:</p>
+<ul>
+  <li>Marcin Wysocki Usługi Programistyczne, Leszczynowy Zaułek 7, 05-509 Julianów, Poland, NIP: 1231558010</li>
+  <li>By email: sportm8s.app@gmail.com</li>
+</ul>

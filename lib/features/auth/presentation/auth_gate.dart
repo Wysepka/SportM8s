@@ -8,7 +8,7 @@ import 'package:sportm8s/features/auth/data/auth_service.dart';
 import 'package:sportm8s/features/aggreements/presentation/screens/aggreements_screen.dart';
 import 'package:sportm8s/features/auth/presentation/screens/login_screen.dart';
 import 'package:sportm8s/features/auth/presentation/sign_out_flow.dart';
-import 'package:sportm8s/gen/assets.gen.dart';
+import 'package:sportm8s/features/auth/presentation/widgets/auth_scaffold.dart';
 import 'package:sportm8s/features/auth/data/auth_connection_api.dart';
 
 enum _GateStatus { checking, signedOut, connectFailed }
@@ -81,7 +81,7 @@ class _AuthGateState extends State<AuthGate> {
     _logger.info('Resumed session, skipping login');
     Navigator.of(context).pushReplacement(MaterialPageRoute(
       settings: const RouteSettings(name: '/aggreements'),
-      builder: (_) => const AggreementsScreen(resumingSession: true),
+      builder: (_) => const AggreementsScreen(),
     ));
   }
 
@@ -108,20 +108,7 @@ class _AuthGateState extends State<AuthGate> {
       case _GateStatus.signedOut:
         return const LoginScreen();
       case _GateStatus.checking:
-        return Scaffold(
-          body: SafeArea(
-            child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Image.asset(Assets.logos.sportM8sLogoSplashOrange.path),
-                  const SizedBox(height: 24),
-                  const CircularProgressIndicator(),
-                ],
-              ),
-            ),
-          ),
-        );
+        return const AuthLoadingScreen();
       case _GateStatus.connectFailed:
         return _buildConnectFailed(context);
     }
@@ -130,39 +117,23 @@ class _AuthGateState extends State<AuthGate> {
   Widget _buildConnectFailed(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Image.asset(Assets.logos.sportM8sLogoSplashOrange.path),
-                const SizedBox(height: 24),
-                Text(
-                  l10n?.auth_ResumeConnectFailed ??
-                      'Could not connect to the server. Check your connection and try again.',
-                  style: Theme.of(context).textTheme.titleMedium,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 24),
-                FilledButton.icon(
-                  onPressed: _resolve,
-                  icon: const Icon(Icons.refresh),
-                  label: Text(l10n?.common_Retry ?? 'Retry'),
-                ),
-                const SizedBox(height: 8),
-                TextButton.icon(
-                  onPressed: () => signOutAndReturnToLogin(context, confirm: false),
-                  icon: const Icon(Icons.logout),
-                  label: Text(l10n?.auth_SignOut ?? 'Sign out'),
-                ),
-              ],
-            ),
-          ),
+    return AuthScaffold(
+      header: const AuthStatusIcon(icon: Icons.cloud_off_rounded),
+      message: l10n?.auth_ResumeConnectFailed ??
+          'Could not connect to the server. Check your connection and try again.',
+      children: [
+        AuthPrimaryButton(
+          icon: Icons.refresh_rounded,
+          label: l10n?.common_Retry ?? 'Retry',
+          onPressed: _resolve,
         ),
-      ),
+        const SizedBox(height: 8),
+        TextButton.icon(
+          onPressed: () => signOutAndReturnToLogin(context, confirm: false),
+          icon: const Icon(Icons.logout_rounded),
+          label: Text(l10n?.auth_SignOut ?? 'Sign out'),
+        ),
+      ],
     );
   }
 }

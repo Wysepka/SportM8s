@@ -1,20 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sportm8s/features/user/domain/profile_display_property_type.dart';
-import 'package:sportm8s/core/logging/logger_service.dart';
-import 'package:sportm8s/features/user/data/user_api.dart';
 
 final profileStorageProvider = FutureProvider<ProfileStorage>((ref) async {
   return await ProfileStorage.getInstance();
 });
 
-/// The signed-in user's profile: server reads/writes through [UserApi] plus the
-/// local "profile confirmed on this device" flag.
+/// Local "this account already confirmed its profile" flags. They decide
+/// whether the profile screen is shown after signing in.
 class ProfileStorage
 {
-  final LoggerService _logger = LoggerService();
-
-  static const String profileDisplayChangedKey = "ProfileDisplayChanged";
+  /// Older app versions stored one flag for whichever account was signed in.
+  static const String _legacyConfirmedKey = "ProfileDisplayChanged";
 
   static ProfileStorage? _instance;
   static SharedPreferences? _sharedPreferences;
@@ -27,109 +23,26 @@ class ProfileStorage
 
   ProfileStorage._();
 
-  //============================================ SESSION METHODS ==============================================//
+  static String _confirmedKey(String firebaseUid) => "ProfileConfirmed_$firebaseUid";
 
-  /// True once the signed-in account saved (or confirmed) its profile on this
-  /// device. A resumed session uses it to skip the profile screen.
-  bool get hasConfirmedProfile => _sharedPreferences?.getBool(profileDisplayChangedKey) ?? false;
+  /// True once the account saved (or confirmed) its profile on this device.
+  /// Survives signing out, so each account is asked only once.
+  bool hasConfirmedProfile(String firebaseUid) =>
+      (_sharedPreferences?.getBool(_confirmedKey(firebaseUid)) ?? false) ||
+      (_sharedPreferences?.getBool(_legacyConfirmedKey) ?? false);
 
-  /// Clears local flags that belong to the signed-out account, so the next
-  /// account on this device does not inherit them.
+  Future<void> markProfileConfirmed(String firebaseUid) async {
+    await _sharedPreferences?.setBool(_confirmedKey(firebaseUid), true);
+  }
+
+  /// Call when signing out. The old shared flag belongs to the account that is
+  /// leaving: it is moved to that account, so the next one doesn't inherit it.
   ///
   /// Agreement flags are kept: they are only a local "maybe accepted" hint and
   /// are always confirmed with the server for the current account.
-  Future<void> clearAccountFlags() async {
-    await _sharedPreferences?.remove(profileDisplayChangedKey);
-  }
-
-  //============================================ PROFILE METHODS ==============================================//
-
-  Future<String> getUserPictureURL(WidgetRef ref) async {
-    try {
-      final serverUserService = ref.read(userApiProvider);
-      final serverStatus = await serverUserService.getUserProfileURL();
-      return serverStatus;
-    } catch (e , stacktrace) {
-      _logger.error("Error loading UserPictureURL ! E:$e | ST:$stacktrace");
-      return "https://i.sstatic.net/l60Hf.png";
-    }
-  }
-
-  Future<String> getOtherUserPictureURL(WidgetRef ref , String userID) async{
-    try {
-      final serverUserService = ref.read(userApiProvider);
-      final otherUserProfileURL = await serverUserService.getOtherUserProfileURL(userID);
-      return otherUserProfileURL;
-    }
-    catch(e , stacktrace){
-      _logger.error("Error loading UserPictureURL ! E:$e | ST:$stacktrace");
-      return "https://i.sstatic.net/l60Hf.png";
-    }
-  }
-
-  Future<bool> getChangeProfilePictureDisplayStatus(WidgetRef ref) async {
-    try{
-      final serverUserService = ref.read(userApiProvider);
-      final serverStatus = await serverUserService.getChangeProfilePictureDisplayStatus();
-      return serverStatus;
-    }
-    catch (e , stacktrace){
-      _logger.error("Error loading UserPictureURL ! E:$e | ST:$stacktrace");
-      return false;
-    }
-  }
-
-  Future<String> getUserUserName(WidgetRef ref) async
-  {
-    try{
-      final serverUserService = ref.read(userApiProvider);
-      final serverStatus = await serverUserService.getChangeProfileNameStatus();
-      return serverStatus;
-    }
-    catch (e , stacktrace){
-      _logger.error("Error loading UserPictureURL ! E:$e | ST:$stacktrace");
-      return "Error";
-    }
-  }
-
-  Future<String> getUserSurname(WidgetRef ref) async
-  {
-    try{
-      final serverUserService = ref.read(userApiProvider);
-      final serverStatus = await serverUserService.getChangeProfileSurnameStatus();
-      return serverStatus;
-    }
-    catch (e , stacktrace){
-      _logger.error("Error loading UserPictureURL ! E:$e | ST:$stacktrace");
-      return "Error";
-    }
-  }
-
-  Future<String> getUserDisplayName(WidgetRef ref) async
-  {
-    try{
-      final serverUserService = ref.read(userApiProvider);
-      final serverStatus = await serverUserService.getChangeProfileDisplayNameStatus();
-      return serverStatus;
-    }
-    catch (e , stacktrace){
-      _logger.error("Error loading UserPictureURL ! E:$e | ST:$stacktrace");
-      return "Error";
-    }
-  }
-
-  Future<bool> setUserDisplayProfileParam(WidgetRef ref, String value, ProfileDisplayPropertyType type) async {
-    try{
-      final serverUserService = ref.read(userApiProvider);
-      final profileDisplayChangeResult = await serverUserService.setProfileDisplayParam(value, type);
-      if(profileDisplayChangeResult){
-        await _sharedPreferences?.setBool(profileDisplayChangedKey, true);
-      }
-      return profileDisplayChangeResult;
-    }
-    catch(e , stacktrace){
-      _logger.error("Error sending ProfileDisplayData to server ! E: $e | StackTrace: $stacktrace");
-      return false;
-    }
+  Future<void> releaseLegacyFlag(String? signedOutUid) async {
+    if (!(_sharedPreferences?.getBool(_legacyConfirmedKey) ?? false)) return;
+    if (signedOutUid != null) await markProfileConfirmed(signedOutUid);
+    await _sharedPreferences?.remove(_legacyConfirmedKey);
   }
 }

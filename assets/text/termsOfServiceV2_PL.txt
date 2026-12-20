@@ -1,5 +1,5 @@
 <h1>Regulamin świadczenia usług</h1>
-<p>Ostatnia aktualizacja: 13 stycznia 2026</p>
+<p>Ostatnia aktualizacja: 20 grudnia 2026</p>
 <p>Niniejszy Regulamin („Terms of Service”) reguluje Twój dostęp do Usługi oraz korzystanie z niej. Uzyskując dostęp do Usługi lub korzystając z niej, zgadzasz się na związanie niniejszym Regulaminem. Jeśli nie zgadzasz się z jakąkolwiek częścią niniejszego Regulaminu, nie możesz uzyskać dostępu do Usługi.</p>
 <p>Niniejszy Regulamin został przygotowany z pomocą powszechnych szablonów branżowych i jest przeznaczony do stosowania łącznie z naszą Polityką Prywatności.</p>
 
@@ -127,4 +127,37 @@
 <p>W maksymalnym zakresie dozwolonym przez obowiązujące prawo łączna odpowiedzialność Firmy za wszelkie roszczenia wynikające z Usługi lub z nią związane będzie ograniczona do kwoty zapłaconej przez Ciebie za Usługę w ciągu 12 miesięcy przed zdarzeniem powodującym roszczenie albo do 0 PLN, jeśli nic nie zapłaciłeś(-aś).</p>
 
 <h2>Zabezpieczenie roszczeń</h2>
-<p>Zobowiązujesz się bronić, zwolnić z odpowiedzialności i zabezpieczyć Firmę oraz jej podmioty powiązane, licencjodawców i dostawców usług, a także ich odpowiednich członków władz, dyrektorów, pracowników
+<p>Zobowiązujesz się bronić, zwolnić z odpowiedzialności i zabezpieczyć Firmę oraz jej podmioty powiązane, licencjodawców i dostawców usług, a także ich odpowiednich członków władz, dyrektorów, pracowników, współpracowników i przedstawicieli przed roszczeniami osób trzecich, szkodami i uzasadnionymi kosztami (w tym uzasadnionymi kosztami obsługi prawnej) w zakresie, w jakim wynikają one z zawinionego naruszenia przez Ciebie niniejszego Regulaminu, obowiązującego prawa lub praw innej osoby, w tym poprzez publikowane przez Ciebie Treści.</p>
+<p>Niniejsza sekcja nie ma zastosowania do konsumentów w zakresie, w jakim ograniczałaby ich prawa wynikające z bezwzględnie obowiązujących przepisów.</p>
+
+<h2>Prawa konsumentów</h2>
+<p>Żadne postanowienie niniejszego Regulaminu nie wyłącza ani nie ogranicza praw, których nie można wyłączyć lub ograniczyć na podstawie bezwzględnie obowiązujących przepisów. W szczególności nie ogranicza naszej odpowiedzialności za szkody wyrządzone umyślnie ani za szkody na osobie, za które odpowiadamy na podstawie prawa.</p>
+<p>Jeśli jesteś konsumentem lub osobą prowadzącą jednoosobową działalność gospodarczą, której przysługują prawa konsumenta, postanowienia niniejszego Regulaminu mniej korzystne dla Ciebie niż bezwzględnie obowiązujące przepisy nie mają do Ciebie zastosowania w tym zakresie.</p>
+
+<h2>Wymagania techniczne</h2>
+<p>Do korzystania z Usługi potrzebne są: Urządzenie z wersją systemu operacyjnego obsługiwaną przez Aplikację, połączenie z Internetem oraz aktywny adres email lub konto Google. Funkcje oparte na Twoim położeniu wymagają także uprawnienia do lokalizacji.</p>
+
+<h2>Rozwiązanie umowy</h2>
+<p>Umowa zostaje zawarta na czas nieokreślony z chwilą utworzenia Konta i akceptacji niniejszego Regulaminu. Możesz ją rozwiązać w każdym czasie, bez podania przyczyny i bezpłatnie, zaprzestając korzystania z Usługi i przesyłając nam żądanie usunięcia Konta.</p>
+
+<h2>Reklamacje i zgłaszanie Treści</h2>
+<p>Reklamację dotyczącą Usługi możesz złożyć mailowo. Podaj adres email swojego Konta oraz opis problemu. Odpowiemy w terminie 14 dni od otrzymania reklamacji.</p>
+<p>Możesz również zgłosić Treści, które Twoim zdaniem są nielegalne lub naruszają niniejszy Regulamin. Opisz te Treści, wskaż, gdzie się znajdują, i podaj powód zgłoszenia. Rozpatrzymy zgłoszenie i poinformujemy Cię o naszej decyzji. Jeśli usuniemy Twoje Treści lub ograniczymy Twoje Konto, podamy Ci powód, a Ty możesz odwołać się mailowo.</p>
+
+<h2>Zmiany Regulaminu</h2>
+<p>Możemy zmienić niniejszy Regulamin z ważnych powodów, takich jak zmiany prawa, względy bezpieczeństwa lub zmiany funkcji Usługi. Poinformujemy Cię o tym w Aplikacji lub mailowo co najmniej 14 dni przed wejściem zmian w życie, chyba że przepisy wymagają wcześniejszej zmiany.</p>
+<p>Jeśli nie zgadzasz się na zmiany, możesz rozwiązać umowę przed ich wejściem w życie.</p>
+
+<h2>Prawo właściwe i spory</h2>
+<p>Niniejszy Regulamin podlega prawu Kraju. Jeśli jesteś konsumentem, nie pozbawia Cię to ochrony wynikającej z bezwzględnie obowiązujących przepisów państwa, w którym mieszkasz.</p>
+<p>Prosimy, aby najpierw skontaktować się z nami, abyśmy mogli spróbować rozwiązać spór polubownie. Nierozwiązane spory rozstrzyga właściwy sąd. Konsumenci mogą także skorzystać z pozasądowych sposobów rozwiązywania sporów, w tym z pomocy rzecznika konsumentów lub Inspekcji Handlowej.</p>
+
+<h2>Rozdzielność postanowień</h2>
+<p>Jeśli którekolwiek postanowienie niniejszego Regulaminu okaże się nieważne lub niewykonalne, pozostałe postanowienia pozostają w mocy.</p>
+
+<h2>Skontaktuj się z nami</h2>
+<p>Jeśli masz pytania dotyczące niniejszego Regulaminu, możesz skontaktować się z nami:</p>
+<ul>
+  <li>Marcin Wysocki Usługi Programistyczne, Leszczynowy Zaułek 7, 05-509 Julianów, NIP: 1231558010</li>
+  <li>Mailowo: sportm8s.app@gmail.com</li>
+</ul>

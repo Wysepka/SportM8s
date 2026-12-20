@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:sportm8s/shared/feedback/confirm_dialog.dart';
 
+/// Red outlined "Delete event" button; asks for confirmation first.
 class MapEventDeleteButton extends StatelessWidget{
   final void Function() onDeleteButtonCallback;
 
@@ -7,43 +10,35 @@ class MapEventDeleteButton extends StatelessWidget{
 
   @override
   Widget build(BuildContext context) {
-    return ElevatedButton.icon(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: Colors.red,   // button background
-        foregroundColor: Colors.white,  // text + icon color
+    final l10n = AppLocalizations.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return SizedBox(
+      height: 52,
+      child: OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: colorScheme.error,
+          side: BorderSide(color: colorScheme.error.withValues(alpha: 0.6)),
+        ),
+        onPressed: () => _confirmAndDelete(context),
+        label: Text(l10n?.map_Event_Button_Delete ?? "Delete Event"),
+        icon: const Icon(Icons.delete_outline_rounded),
       ),
-      onPressed: () => showDeleteEventConfirmation(context),
-      label: Text("Delete Event"),
-      icon: Icon(Icons.cloud_upload),
     );
   }
 
-  Future<bool?> showDeleteEventConfirmation(BuildContext context) {
-    return showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('Delete event'),
-          content: const Text('Are you sure you want to delete this event?'),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop(false);
-              },
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop(true);
-                onDeleteButtonCallback();
-              },
-              child: const Text('Delete'),
-            ),
-          ],
-        );
-      },
+  Future<void> _confirmAndDelete(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showConfirmDialog(
+      context,
+      title: l10n?.event_Delete_ConfirmTitle ?? "Delete event?",
+      message: l10n?.event_Delete_ConfirmBody ?? "The event will be removed for all participants. This can't be undone.",
+      confirmLabel: l10n?.common_Delete ?? "Delete",
+      destructive: true,
     );
+    if (confirmed) {
+      onDeleteButtonCallback();
+    }
   }
 
 }

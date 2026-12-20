@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <!-- SportM8s app mark: orange rounded tile, navy map pin holding a ball. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFA24D"/>
+      <stop offset="1" stop-color="#FF7A00"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="48" height="48" rx="14" fill="url(#tile)"/>
+  <!-- pin -->
+  <path d="M24 8.5c-6.9 0-12.5 5.4-12.5 12.2 0 8.6 10.3 17.6 11.3 18.5.7.6 1.7.6 2.4 0 1-.9 11.3-9.9 11.3-18.5C36.5 13.9 30.9 8.5 24 8.5z" fill="#0F1C2E"/>
+  <!-- ball -->
+  <circle cx="24" cy="20.7" r="6.6" fill="#F5F7FA"/>
+  <path d="M17.6 19.2c2.6.9 4.4 2.9 5 5.9M30.4 19.2c-2.6.9-4.4 2.9-5 5.9M24 14.1c-1.2 1.9-1.2 4.1 0 6.4 1.2-2.3 1.2-4.5 0-6.4z" fill="none" stroke="#0F1C2E" stroke-width="1.4" stroke-linecap="round"/>
+</svg>

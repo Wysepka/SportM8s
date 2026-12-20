@@ -1,247 +1,165 @@
-import 'dart:ui';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_html/flutter_html.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sportm8s/features/aggreements/domain/aggreement_type.dart';
-import 'package:sportm8s/features/aggreements/data/aggreement_storage.dart';
-import 'package:sportm8s/features/aggreements/presentation/screens/privacy_policy_screen.dart';
-import 'package:sportm8s/features/user/data/profile_storage.dart';
-import 'package:sportm8s/core/logging/logger_service.dart';
-import 'package:sportm8s/shared/theme/sportm8s_theme.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sportm8s/core/logging/logger_service.dart';
+import 'package:sportm8s/features/aggreements/application/pending_aggreements_provider.dart';
+import 'package:sportm8s/features/aggreements/domain/aggreement_type.dart';
+import 'package:sportm8s/features/aggreements/presentation/widgets/aggreement_widget.dart';
+import 'package:sportm8s/features/auth/data/auth_service.dart';
+import 'package:sportm8s/features/auth/presentation/sign_out_flow.dart';
+import 'package:sportm8s/features/auth/presentation/widgets/auth_scaffold.dart';
+import 'package:sportm8s/features/user/application/current_user_provider.dart';
+import 'package:sportm8s/features/user/data/profile_storage.dart';
+import 'package:sportm8s/shared/feedback/api_error_snackbar.dart';
+import 'package:sportm8s/shared/theme/sportm8s_tokens.dart';
+import 'package:sportm8s/shared/widgets/blocking_overlay.dart';
 
-
-class AggreementsScreen extends ConsumerStatefulWidget
+/// Shows the agreements the account still has to accept, one after another,
+/// then continues to the profile or the map. With nothing to accept it only
+/// shows the loading screen for a moment.
+class AggreementsScreen extends StatefulWidget
 {
-  /// Opened by [AuthGate] for an already signed-in user (app restart) instead
-  /// of after a fresh login. Once all agreements are accepted it goes straight
-  /// to the map when this account already confirmed its profile on this device.
-  final bool resumingSession;
-
-  const AggreementsScreen({super.key, this.resumingSession = false});
+  const AggreementsScreen({super.key});
 
   @override
-  ConsumerState<AggreementsScreen> createState() => _AggreementsScreenState();
-
+  State<AggreementsScreen> createState() => _AggreementsScreenState();
 }
 
-class _AggreementsScreenState extends ConsumerState<AggreementsScreen>{
-
+class _AggreementsScreenState extends State<AggreementsScreen>{
   final LoggerService _logger = LoggerService();
-  bool _isLoading = false;
 
-  /*
-  Future<bool> hasAcceptedPrivacyPolicy() async
-  {
-    AggreementStorage instance = await AggreementStorage.getInstance();
-    _logger.debug('Checking if privacy policy is accepted');
-    return instance.hasPrivacyPolicyAccepted;
-  }
-  */
+  bool _isSaving = false;
+  bool _isLeaving = false;
 
-  Future<String> getPrivacyPolicyHtml() async
-  {
-    _logger.debug('Loading privacy policy HTML content');
-    if(PlatformDispatcher.instance.locale.countryCode == "PL"){
-      return await rootBundle.loadString('assets/text/privacyPolicyV3_PL.txt');
-    }
-    else {
-      return await rootBundle.loadString('assets/text/privacyPolicyV3.txt');
-    }
-  }
+  /// How many documents this visit started with, for "Document 1 of 2".
+  int _total = 0;
 
-  Future<String> getTermsOfServiceHtml() async
-  {
-    _logger.debug('Loading terms of service HTML content');
-    if(PlatformDispatcher.instance.locale.countryCode == "PL"){
-      return await rootBundle.loadString('assets/text/termsOfServiceV2_PL.txt');
-    }
-    else {
-      return await rootBundle.loadString('assets/text/termsOfServiceV2.txt');
-    }
-  }
+  Future<void> _accept(AggreementType type) async {
+    if (_isSaving) return;
+    final l10n = AppLocalizations.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
 
-  Map<String, Style> _getHtmlStylesTermsOfService() {
-    return {
-      "h3": Style(
-        fontSize: FontSize(20),
-        fontWeight: FontWeight.bold,
-        margin: Margins.only(top: 24, bottom: 12),
-        color: SportM8sColors.textPrimary,
-      ),
-      "p": Style(
-        fontSize: FontSize(16),
-        lineHeight: LineHeight(1.5),
-        margin: Margins.only(bottom: 12),
-        color: SportM8sColors.textPrimary,
-      ),
-      "li": Style(
-        fontSize: FontSize(16),
-        lineHeight: LineHeight(1.5),
-        margin: Margins.only(left: 16, bottom: 8),
-        color: SportM8sColors.textPrimary,
-      ),
-      "ul": Style(
-        margin: Margins.only(left: 16, top: 8, bottom: 16),
-      ),
-    };
-  }
-
-  Map<String, Style> _getPrivacyPolicyHtmlStyles() {
-    return {
-      "h2": Style(
-        color: SportM8sColors.textPrimary,
-        fontSize: FontSize(24),
-      ),
-      "p": Style(
-        color: SportM8sColors.textPrimary,
-        fontSize: FontSize(16),
-      ),
-      "li": Style(
-        color: SportM8sColors.textPrimary,
-        margin: Margins.only(left: 16),
-      ),
-    };
-  }
-
-  void onAggreementApplied(AggreementType aggreementType) async{
-    final storageServiceAsync = ref.read(aggreementStorageProvider);
-    final storageService = storageServiceAsync.valueOrNull;
-    if (storageService == null) {
-      // Storage is still loading or failed: don't show a spinner that nothing will reset.
-      _logger.error('Cannot apply agreement, storage service not ready: ${storageServiceAsync.error ?? 'loading'}');
-      return;
-    }
-
-    setState(() {
-      _isLoading = true;
-    });
+    setState(() => _isSaving = true);
     try {
-      _logger.info('Applying agreement: ${aggreementType.toString()}');
-      switch (aggreementType) {
-        case AggreementType.PrivacyPolicy:
-          await storageService.setPrivacyPolicyAccepted(ref, true);
-          _logger.debug('Privacy Policy accepted');
-          break;
-        case AggreementType.TermsOfService:
-          await storageService.setTermsOfServiceAccepted(ref, true);
-          _logger.debug('Terms of Service accepted');
-          break;
-        case AggreementType.EndUserLicense:
-          await storageService.setEndUserLicenseAccepted(ref, true);
-          _logger.debug('End User License accepted');
-          break;
-        case AggreementType.ConsentForDataCollection:
-          await storageService.setDataCollectionConsentAccepted(ref, true);
-          _logger.debug('Data Collection Consent accepted');
-          break;
+      final error = await container.read(pendingAggreementsProvider.notifier).accept(type);
+      if (error != null && mounted) {
+        showApiError(context, error, failedAction: l10n?.agreement_SaveFailed ?? 'Could not save your consent');
       }
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
     }
-    catch(error, stacktrace){
-      _logger.error("Error setting Agreement Applied variable in server ! E: $error , ST: $stacktrace");
+  }
+
+  Future<void> _continue() async {
+    if (!mounted) return;
+    final container = ProviderScope.containerOf(context, listen: false);
+
+    // Each account is asked for its profile only once.
+    var profileConfirmed = false;
+    try {
+      final storage = await container.read(profileStorageProvider.future);
+      final firebaseUid = container.read(authServiceProvider).currentUser?.uid;
+      profileConfirmed = firebaseUid != null && storage.hasConfirmedProfile(firebaseUid);
+    } catch (error, stackTrace) {
+      _logger.error('Could not read the profile flag, showing the profile screen', error, stackTrace);
     }
-    finally {
-      // Also triggers the rebuild that shows the next agreement, if any.
-      if(mounted){
-        setState(() {
-          _isLoading = false;
-        });
-      }
-    }
+    if (!mounted) return;
+
+    final nextRoute = profileConfirmed ? '/map-root-screen' : '/change-profile-screen';
+    _logger.info('All agreements accepted, navigating to $nextRoute');
+    Navigator.pushReplacementNamed(context, nextRoute);
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
-    }
+    return Consumer(
+      builder: (context, ref, _) => ref.watch(pendingAggreementsProvider).when(
+        loading: () => const AuthLoadingScreen(),
+        error: (error, _) => _buildError(ref, error),
+        data: (pending) {
+          if (pending.isNotEmpty) return _buildDocument(pending);
 
-    final l10n = AppLocalizations.of(context);
-    final storageService = ref.watch(aggreementStorageProvider);
-    return storageService.when(
-      data: (storageService) {
-        return FutureBuilder<bool>(
-          future: storageService.hasPrivacyPolicyAccepted(ref),
-          builder: (context, privacySnapshot) {
-            if (privacySnapshot.connectionState == ConnectionState.waiting) {
-              return const Scaffold(
-                body: Center(child: CircularProgressIndicator()),
-              );
-            }
-
-            if (!privacySnapshot.data!) {
-              _logger.debug('Showing Privacy Policy screen');
-              return PrivacyPolicyScreen(
-                aggrementNameKey: l10n?.agreement_Title_PrivacyPolicy ?? "Privacy Policy",
-                useHtmlMarking: true,
-                aggreementType: AggreementType.PrivacyPolicy,
-                aggreementTypeCallback: onAggreementApplied,
-                loadAggrementHtmlText: getPrivacyPolicyHtml,
-                textHtmlStyle: _getPrivacyPolicyHtmlStyles(),
-                consentTextKey: l10n?.agreement_ConfirmCheckbox_ReadWholeDoc ?? "I have read whole document",
-              );
-            }
-
-            return FutureBuilder<bool>(
-              future: storageService.hasTermsOfServiceAccepted(ref),
-              builder: (context, termsSnapshot) {
-                if (termsSnapshot.connectionState == ConnectionState.waiting) {
-                  return const Scaffold(
-                    body: Center(child: CircularProgressIndicator()),
-                  );
-                }
-
-                if (!termsSnapshot.data!) {
-                  _logger.debug('Showing Terms of Service screen');
-                  return PrivacyPolicyScreen(
-                    aggrementNameKey: l10n?.agreement_Title_TermsOfService ?? "Terms of Service",
-                    useHtmlMarking: true,
-                    aggreementType: AggreementType.TermsOfService,
-                    aggreementTypeCallback: onAggreementApplied,
-                    loadAggrementHtmlText: getTermsOfServiceHtml,
-                    textHtmlStyle: _getHtmlStylesTermsOfService(),
-                    consentTextKey: l10n?.agreement_ConfirmCheckbox_ReadWholeDoc ?? "I have read whole document",
-                  );
-                }
-
-                if(context.mounted) {
-                  WidgetsBinding.instance.addPostFrameCallback((_) async {
-                    if (!mounted) return;
-                    final profileStorage = await ref.read(profileStorageProvider.future);
-                    if (!context.mounted) return;
-                    final nextRoute = widget.resumingSession && profileStorage.hasConfirmedProfile
-                        ? '/map-root-screen'
-                        : '/change-profile-screen';
-                    _logger.info('All agreements accepted, navigating to $nextRoute');
-                    Navigator.pushReplacementNamed(context, nextRoute);
-                  });
-                }
-                return const Scaffold(
-                  body: Center(
-                    child: CircularProgressIndicator(),
-                  ),
-                );
-              }
-            );
+          if (!_isLeaving) {
+            _isLeaving = true;
+            WidgetsBinding.instance.addPostFrameCallback((_) => _continue());
           }
-        );
-      },
-      error: (error, stack) {
-        _logger.error('Failed to load Storage Service', error, stack);
-        return Scaffold(body: Center(child: Text(
-            "Loading Service Storage Failed Excp: $error ")));
-      },
-      loading: () {
-        _logger.debug('Loading Storage Service');
-        return const Scaffold(body: Center(child: CircularProgressIndicator()));
-      }
+          return const AuthLoadingScreen();
+        },
+      ),
     );
   }
 
+  Widget _buildError(WidgetRef ref, Object error) {
+    final l10n = AppLocalizations.of(context);
+
+    return AuthScaffold(
+      header: const AuthStatusIcon(icon: Icons.cloud_off_rounded),
+      title: l10n?.agreement_LoadFailed ?? 'Could not check your agreements',
+      message: l10n == null ? null : apiErrorMessage(l10n, CurrentUserLoadException.from(error).result),
+      children: [
+        AuthPrimaryButton(
+          icon: Icons.refresh_rounded,
+          label: l10n?.common_Retry ?? 'Retry',
+          onPressed: () => ref.invalidate(pendingAggreementsProvider),
+        ),
+        const SizedBox(height: 8),
+        TextButton.icon(
+          onPressed: () => signOutAndReturnToLogin(context, confirm: false),
+          icon: const Icon(Icons.logout_rounded),
+          label: Text(l10n?.auth_SignOut ?? 'Sign out'),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDocument(List<AggreementType> pending) {
+    final l10n = AppLocalizations.of(context);
+    final type = pending.first;
+    _total = math.max(_total, pending.length);
+
+    return PopScope(
+      canPop: !_isSaving,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(switch (type) {
+            AggreementType.TermsOfService => l10n?.agreement_Title_TermsOfService ?? 'Terms of Service',
+            _ => l10n?.agreement_Title_PrivacyPolicy ?? 'Privacy Policy',
+          }),
+          actions: [
+            // The way out for someone who doesn't want to accept.
+            IconButton(
+              onPressed: _isSaving ? null : () => signOutAndReturnToLogin(context),
+              icon: const Icon(Icons.logout_rounded),
+              tooltip: l10n?.auth_SignOut ?? 'Sign out',
+            ),
+          ],
+        ),
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: AnimatedSwitcher(
+                duration: SportM8sMotion.medium,
+                child: AggreementWidget(
+                  // A new document starts unread, at the top.
+                  key: ValueKey(type),
+                  type: type,
+                  step: _total - pending.length + 1,
+                  totalSteps: _total,
+                  onAccept: () => _accept(type),
+                ),
+              ),
+            ),
+            Positioned.fill(
+              child: BlockingOverlay(
+                visible: _isSaving,
+                message: l10n?.profile_Saving ?? 'Saving…',
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

@@ -1,378 +1,347 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sportm8s/core/logging/logger_service.dart';
+import 'package:sportm8s/core/network/api_result.dart';
+import 'package:sportm8s/features/auth/data/auth_service.dart';
+import 'package:sportm8s/features/user/application/current_user_provider.dart';
+import 'package:sportm8s/features/user/application/user_profile_provider.dart';
 import 'package:sportm8s/features/user/data/profile_storage.dart';
+import 'package:sportm8s/features/user/domain/user_profile.dart';
 import 'package:sportm8s/features/user/presentation/widgets/profile_picture_widget.dart';
 import 'package:sportm8s/features/user/domain/profile_display_property_type.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:sportm8s/shared/animations/fade_slide_in.dart';
+import 'package:sportm8s/shared/feedback/api_error_snackbar.dart';
+import 'package:sportm8s/shared/theme/sportm8s_tokens.dart';
+import 'package:sportm8s/shared/widgets/blocking_overlay.dart';
+import 'package:sportm8s/shared/widgets/card_container.dart';
+import 'package:sportm8s/shared/widgets/empty_state.dart';
 
-class ChangeDisplayProfileScreen extends ConsumerStatefulWidget
+/// Name, surname and display name of the signed-in user.
+class ChangeDisplayProfileScreen extends StatelessWidget
 {
-  const ChangeDisplayProfileScreen({super.key});
+  /// True when shown as the Profile tab of HomeScreen: no own AppBar, and
+  /// saving stays on the tab (snackbar) instead of navigating to Home.
+  /// False right after signing in, when the profile is confirmed once.
+  final bool embedded;
 
-  @override
-  ConsumerState<ChangeDisplayProfileScreen> createState() => _ChangeDisplayProfileScreen();
-
-}
-
-class _ChangeDisplayProfileScreen extends ConsumerState<ChangeDisplayProfileScreen> {
-  final LoggerService _logger = LoggerService();
-
-  late TextFormField nameTextField;
-  final TextEditingController nameTextController = TextEditingController();
-  final FocusNode nameFocus = FocusNode();
-  late TextFormField surnameTextField;
-  final TextEditingController surnameTextController = TextEditingController();
-  final FocusNode surnameFocus = FocusNode();
-  late TextFormField displayNameTextField;
-  final TextEditingController displayNameTextController = TextEditingController();
-  final FocusNode displayNameFocus = FocusNode();
-
-  bool _hasChangedNameField = false;
-  bool _hasChangedSurnameField = false;
-  bool _hasChangedDisplayNameField = false;
-
-  String? _nameFieldLoadedValue = "";
-  String? _surnameFieldLoadedValue = "";
-  String? _displayNameFieldLoadedValue ="";
-
-  bool _isSendingValuesOverNetwork = false;
-  bool _canSendNameValues = true;
-  bool _canSendSurnameValues = true;
-  bool _canSendDisplayNameValus = true;
-
-  bool _ditInitName = false;
-  bool _didInitSurname = false;
-  bool _didInitDisplayName = false;
-
-  @override
-  void initState() {
-    super.initState();
-
-
-    nameTextController.addListener(()  {
-        if(!nameFocus.hasFocus) {
-          _revalidateAllFields();
-        }
-    });
-    surnameTextController.addListener(() {
-      if(!surnameFocus.hasFocus) {
-        _revalidateAllFields();
-      }
-    });
-    displayNameTextController.addListener(() {
-      if(!displayNameFocus.hasFocus) {
-        _revalidateAllFields();
-      }
-    });
-  }
-
+  const ChangeDisplayProfileScreen({super.key, this.embedded = false});
 
   @override
   Widget build(BuildContext context) {
-    // TODO: implement build
     final l10n = AppLocalizations.of(context);
-    var storageServiceAsync = ref.watch(profileStorageProvider);
+
     return Scaffold(
-        appBar: AppBar(title: Text(l10n?.profile_Title_EditProfile ?? "Edit Profile"),),
-        body: SafeArea(
-          child: Stack(
-            children: [
-              Padding(padding: EdgeInsets.fromLTRB(20 , 70, 20, 20),
-                child: ListView(
-                  //mainAxisAlignment: MainAxisAlignment.center,
-                  //crossAxisAlignment: CrossAxisAlignment.center,
-                  //mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ProfilePictureWidget(pictureRadius: 60),
-                    SizedBox(height: 10,),
-                    Text(
-                      l10n?.profile_Subtitle_PublicInfo ?? "Public Info",
-                      style: Theme.of(context).textTheme.titleMedium,),
-                    SizedBox(height: 5,),
-                    Text(
-                      l10n?.profile_Subtitle_UpdatePublicData ?? "Update your name , surname, and display name shown for other users",
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant
-                      ),
-                    ),
-                    SizedBox(height: 20,),
-                    Card(
-                      color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.6),
-                      child: Form(
-                        child: Column(
-                          children: [
-                            _buildUserPropTypeWidget(storageServiceAsync, ProfileDisplayPropertyType.Name),
-                            SizedBox(height: 8,),
-                            _buildUserPropTypeWidget(storageServiceAsync, ProfileDisplayPropertyType.Surname),
-                            SizedBox(height: 8,),
-                            _buildUserPropTypeWidget(storageServiceAsync, ProfileDisplayPropertyType.DisplayName),
-                        ],),
-                      ) ,),
-                    SizedBox(height: 10),
-                    _getEndResultButton(storageServiceAsync),
-                  ],
-                )
+      appBar: embedded ? null : AppBar(title: Text(l10n?.profile_Onboarding_Title ?? 'Set up your profile')),
+      body: SafeArea(
+        child: Consumer(
+          builder: (context, ref, _) => ref.watch(userProfileProvider).when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (error, _) => EmptyState(
+              icon: Icons.cloud_off_rounded,
+              title: l10n?.profile_LoadFailed ?? 'Could not load your profile',
+              message: l10n == null ? null : apiErrorMessage(l10n, CurrentUserLoadException.from(error).result),
+              action: FilledButton.icon(
+                onPressed: () => ref.invalidate(userProfileProvider),
+                icon: const Icon(Icons.refresh_rounded),
+                label: Text(l10n?.common_Retry ?? 'Retry'),
               ),
-              if(_isSendingValuesOverNetwork)...{
-                Positioned.fill(
-                    child: IgnorePointer(
-                      ignoring: true,
-                      child: Container(
-                        color: Colors.black.withValues(alpha: 0.3),
-                        child: Center(
-                          child: CircularProgressIndicator(),
-                        ),
-                      ),
-                    )
-                ),
-              }
-            ]
+            ),
+            data: (profile) => _ProfileForm(profile: profile, embedded: embedded),
           ),
-        )
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileForm extends StatefulWidget {
+  final UserProfile profile;
+  final bool embedded;
+
+  const _ProfileForm({required this.profile, required this.embedded});
+
+  @override
+  State<_ProfileForm> createState() => _ProfileFormState();
+}
+
+class _ProfileFormState extends State<_ProfileForm> {
+  final LoggerService _logger = LoggerService();
+  final _formKey = GlobalKey<FormState>();
+
+  /// Filled once; `widget.profile` is what the server has and follows saves.
+  late final Map<ProfileDisplayPropertyType, TextEditingController> _controllers = {
+    for (final type in ProfileDisplayPropertyType.values)
+      type: TextEditingController(text: widget.profile.valueOf(type)),
+  };
+
+  bool _isSaving = false;
+
+  String _valueOf(ProfileDisplayPropertyType type) => _controllers[type]!.text.trim();
+
+  List<ProfileDisplayPropertyType> get _changedTypes => [
+        for (final type in ProfileDisplayPropertyType.values)
+          if (_valueOf(type) != widget.profile.valueOf(type)) type,
+      ];
+
+  @override
+  void dispose() {
+    for (final controller in _controllers.values) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_isSaving || !_formKey.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
+
+    final l10n = AppLocalizations.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
+    // Confirming after signing in sends everything, so the server also knows
+    // about values it only prefilled.
+    final types = widget.embedded ? _changedTypes : ProfileDisplayPropertyType.values;
+    if (types.isEmpty) return;
+
+    setState(() => _isSaving = true);
+    final ErrorResult<bool>? error;
+    try {
+      error = await container
+          .read(userProfileProvider.notifier)
+          .save({for (final type in types) type: _valueOf(type)});
+      if (error == null) await _markConfirmed(container);
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+    if (!mounted) return;
+
+    if (error != null) {
+      showApiError(context, error, failedAction: l10n?.profile_SaveFailed ?? 'Could not save your profile');
+      return;
+    }
+
+    if (widget.embedded) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n?.profile_SavedSuccess ?? 'Profile saved')));
+    } else {
+      Navigator.pushReplacementNamed(context, '/map-root-screen');
+    }
+  }
+
+  Future<void> _markConfirmed(ProviderContainer container) async {
+    try {
+      final uid = container.read(authServiceProvider).currentUser?.uid;
+      if (uid == null) return;
+      final storage = await container.read(profileStorageProvider.future);
+      await storage.markProfileConfirmed(uid);
+    } catch (error, stackTrace) {
+      // Not fatal: the user is only asked again next time.
+      _logger.error('Could not remember the confirmed profile', error, stackTrace);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: Form(
+            key: _formKey,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      FadeSlideIn.staggered(index: 0, child: _buildHeader()),
+                      FadeSlideIn.staggered(index: 1, child: _buildFields(l10n)),
+                      FadeSlideIn.staggered(index: 2, child: _buildButton(l10n)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Positioned.fill(
+          child: BlockingOverlay(visible: _isSaving, message: l10n?.profile_Saving ?? 'Saving…'),
+        ),
+      ],
     );
   }
 
-  Widget _getEndResultButton(AsyncValue<ProfileStorage> storageServiceAsync){
-    bool hasChangedAnything = _hasChangedNameField || _hasChangedSurnameField || _hasChangedDisplayNameField;
-    bool sendValuesAllGood = _nameFieldLoadedValue!.isNotEmpty &&
-                             _surnameFieldLoadedValue!.isNotEmpty &&
-                             _displayNameFieldLoadedValue!.isNotEmpty;
+  /// Preview of how others see the user; follows the display name as it's typed.
+  Widget _buildHeader() {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
 
-    final l10n = AppLocalizations.of(context);
-
-    return SizedBox(
-      height: 48,
-      child: FilledButton.icon(
-          onPressed: () {
-            if (sendValuesAllGood) {
-              storageServiceAsync.when(
-                data: (storageServiceData) async {
-                  setState(() {
-                    _isSendingValuesOverNetwork = true;
-                  });
-                  try {
-                    final resultName = storageServiceData
-                        .setUserDisplayProfileParam(ref, nameTextController.text,
-                        ProfileDisplayPropertyType.Name);
-                    final resultSurname = storageServiceData
-                        .setUserDisplayProfileParam(ref, surnameTextController.text,
-                        ProfileDisplayPropertyType.Surname);
-                    final resultDisplayName = storageServiceData
-                        .setUserDisplayProfileParam(
-                        ref, displayNameTextController.text,
-                        ProfileDisplayPropertyType.DisplayName);
-
-                    await Future.wait(
-                        [resultName, resultSurname, resultDisplayName]);
-                  } finally {
-                    if (mounted) {
-                      setState(() {
-                        _isSendingValuesOverNetwork = false;
-                      });
-                    }
-                  }
-
-                  //TODO ADD SOME SNACKBAR INFO ABOUT NOT ALL RESULTS SENT
-                  if (context.mounted) {
-                    _logger.info(
-                        'All Profile Params sent ! Navigating to HomeScreen');
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      Navigator.pushReplacementNamed(context, '/map-root-screen');
-                    });
-                  }
-                },
-                error: (err, stack) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    //TODO replace string value with loc key
-                      SnackBar(
-                        content: Text(
-                            "Could not send ProfileDisplayData to server"),
-                        backgroundColor: Colors.red,
-                        duration: const Duration(seconds: 3),
-                      )
+    return Container(
+      margin: const EdgeInsets.fromLTRB(20, 8, 20, 10),
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        borderRadius: SportM8sRadius.lgAll,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color.alphaBlend(colorScheme.primary.withValues(alpha: 0.22), colorScheme.surfaceContainerHigh),
+            colorScheme.surfaceContainerHigh,
+          ],
+        ),
+        border: Border.all(color: colorScheme.primary.withValues(alpha: 0.35)),
+      ),
+      child: ValueListenableBuilder(
+        valueListenable: _controllers[ProfileDisplayPropertyType.DisplayName]!,
+        builder: (context, value, _) {
+          final displayName = value.text.trim();
+          return Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: colorScheme.primary, width: 2),
+                ),
+                child: ProfilePictureWidget(
+                  name: displayName,
+                  pictureUrl: widget.profile.pictureUrl,
+                  pictureRadius: 46,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                displayName.isEmpty ? '…' : displayName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleLarge,
+              ),
+              Consumer(
+                builder: (context, ref, _) {
+                  final email = ref.watch(authStateProvider).valueOrNull?.email;
+                  if (email == null) return const SizedBox.shrink();
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      email,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
+                    ),
                   );
                 },
-                loading: () => CircularProgressIndicator(),
-              );
-            }
-          },
-          label: Text(
-            sendValuesAllGood ? (hasChangedAnything ? l10n?.profile_Button_Save ?? "Save" : l10n?.profile_Button_Continue ?? "Continue") : l10n?.profile_Button_DataMalformed ?? "Data Malformed",
-          ),
-          icon: _isSendingValuesOverNetwork ? const SizedBox(
-            width: 18,
-            height: 18,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          )
-          : sendValuesAllGood ? const Icon(Icons.check) : const Icon(Icons.error),
-      ),
-    );
-  }
-
-  Future<String> _getUserTypeFomService(ProfileStorage service , ProfileDisplayPropertyType type) {
-    if(type == ProfileDisplayPropertyType.Name) 
-    {
-      return service.getUserUserName(ref);
-    }
-    else if(type == ProfileDisplayPropertyType.Surname){
-      return service.getUserSurname(ref);
-    }
-    else if(type == ProfileDisplayPropertyType.DisplayName){
-      return service.getUserDisplayName(ref);
-    }
-    return service.getUserUserName(ref);
-  }
-
-  Widget _buildUserPropTypeWidget(AsyncValue<ProfileStorage> storageServiceAsync , ProfileDisplayPropertyType type) {
-    final l10n = AppLocalizations.of(context);
-
-    return storageServiceAsync.when(
-      data: (service) => FutureBuilder<String>(
-        future: _getUserTypeFomService(service , type),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          } else if (snapshot.hasError || !snapshot.hasData) {
-            return const Center(child: Text("Error loading user profile data"));
-          }
-
-          late TextFormField widgetTextField;
-
-          if(type == ProfileDisplayPropertyType.Name)
-          {
-            if(!_ditInitName){
-              //_ditInitName = true;
-              WidgetsBinding.instance.addPostFrameCallback( (_) {
-                setState(() {
-                  _ditInitName = true;
-                  nameTextController.text = snapshot.data!;
-                  _nameFieldLoadedValue = snapshot.data;
-                });
-              });
-            }
-
-            _canSendNameValues = _nameFieldLoadedValue != null && _nameFieldLoadedValue!.isNotEmpty;
-            widgetTextField = TextFormField(
-              focusNode: nameFocus,
-              decoration: InputDecoration(
-                  labelText: l10n?.profile_Name ??  "Name",
-                  hintText: l10n?.profile_NameExample ?? "e.g. Jacob",
-                prefixIcon: Icon(Icons.badge_outlined),
               ),
-              controller: nameTextController,
-              textInputAction: TextInputAction.next,
-              autofillHints: const [AutofillHints.name],
-              validator: (v) => _requiredValidator(v , 15 , "Name"),
-              onFieldSubmitted: (v) => _revalidateAllFields(),
-            );
-            nameTextField = widgetTextField;
-          }
-          else if(type == ProfileDisplayPropertyType.Surname)
-          {
-            if(!_didInitSurname){
-              WidgetsBinding.instance.addPostFrameCallback( (_) {
-                setState(() {
-                  _didInitSurname = true;
-                  surnameTextController.text = snapshot.data!;
-                  _surnameFieldLoadedValue = snapshot.data;
-                });
-              });
-            }
-
-            _canSendSurnameValues = _surnameFieldLoadedValue != null && _surnameFieldLoadedValue!.isNotEmpty;
-            widgetTextField = TextFormField(
-              focusNode: surnameFocus,
-              decoration: InputDecoration(
-                  labelText: l10n?.profile_Surname ?? "Surname",
-                  hintText: l10n?.profile_SurnameExample ?? "e.g. Smith",
-                  prefixIcon: Icon(Icons.badge_outlined),
-              ),
-              controller: surnameTextController,
-              textInputAction: TextInputAction.next,
-              autofillHints: const [AutofillHints.familyName],
-              validator: (v) => _requiredValidator(v , 20 , l10n?.profile_Surname ?? "Surname"),
-              onFieldSubmitted: (v) => _revalidateAllFields(),
-            );
-            surnameTextField = widgetTextField;
-          }
-          else if(type == ProfileDisplayPropertyType.DisplayName)
-          {
-            if(!_didInitDisplayName){
-              WidgetsBinding.instance.addPostFrameCallback( (_) {
-                setState(() {
-                  _didInitDisplayName = true;
-                  displayNameTextController.text = snapshot.data!;
-                  _displayNameFieldLoadedValue = snapshot.data;
-                });
-              });
-            }
-            _canSendDisplayNameValus = _displayNameFieldLoadedValue != null && _displayNameFieldLoadedValue!.isNotEmpty;
-            widgetTextField = TextFormField(
-              focusNode: displayNameFocus,
-              decoration: InputDecoration(
-                helperText: l10n?.profile_DisplayNameHelper ?? "What other users will see when displaying your participation in event",
-                labelText: l10n?.profile_DisplayNameLabel ?? "Display Name",
-                hintText: l10n?.profile_DisplayNameHint ?? "What other users will see",
-                prefixIcon: Icon(Icons.alternate_email)),
-              controller: displayNameTextController,
-              textInputAction: TextInputAction.done,
-              autofillHints: const [AutofillHints.nickname],
-              validator: (v) => _requiredValidator(v , 15 , l10n?.profile_DisplayNameLabel ?? "Display Name"),
-              onFieldSubmitted: (v) => _revalidateAllFields(),
-            );
-            displayNameTextField = widgetTextField;
-          }
-
-          return widgetTextField;
+            ],
+          );
         },
       ),
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (err, stack) => Center(child: Text("Error: $err")),
     );
   }
 
-  String? _requiredValidator(String? v, int max, String label) {
+  Widget _buildFields(AppLocalizations? l10n) {
+    final theme = Theme.of(context);
+
+    return CardContainer(
+      icon: Icons.badge_outlined,
+      title: l10n?.profile_Subtitle_PublicInfo ?? 'Public Info',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n?.profile_Subtitle_UpdatePublicData ??
+                'Set your name, surname and the display name other users will see',
+            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: 16),
+          _buildField(
+            ProfileDisplayPropertyType.Name,
+            label: l10n?.profile_Name ?? 'Name',
+            hint: l10n?.profile_NameExample ?? 'e.g. John',
+            icon: Icons.person_outline,
+            maxLength: 15,
+            autofillHint: AutofillHints.givenName,
+          ),
+          const SizedBox(height: 14),
+          _buildField(
+            ProfileDisplayPropertyType.Surname,
+            label: l10n?.profile_Surname ?? 'Surname',
+            hint: l10n?.profile_SurnameExample ?? 'e.g. Smith',
+            icon: Icons.person_outline,
+            maxLength: 20,
+            autofillHint: AutofillHints.familyName,
+          ),
+          const SizedBox(height: 14),
+          _buildField(
+            ProfileDisplayPropertyType.DisplayName,
+            label: l10n?.profile_DisplayNameLabel ?? 'Display Name',
+            hint: l10n?.profile_DisplayNameHint ?? 'What other users will see',
+            helper: l10n?.profile_DisplayNameHelper ??
+                'What other users will see when displaying your participation in event',
+            icon: Icons.alternate_email,
+            maxLength: 15,
+            autofillHint: AutofillHints.nickname,
+            isLast: true,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildField(
+    ProfileDisplayPropertyType type, {
+    required String label,
+    required String hint,
+    required IconData icon,
+    required int maxLength,
+    required String autofillHint,
+    String? helper,
+    bool isLast = false,
+  }) {
+    return TextFormField(
+      controller: _controllers[type],
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: hint,
+        helperText: helper,
+        helperMaxLines: 2,
+        prefixIcon: Icon(icon),
+      ),
+      textCapitalization: isLast ? TextCapitalization.none : TextCapitalization.words,
+      textInputAction: isLast ? TextInputAction.done : TextInputAction.next,
+      autofillHints: [autofillHint],
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      validator: (value) => _validate(value, maxLength, label),
+      onFieldSubmitted: isLast ? (_) => _save() : null,
+    );
+  }
+
+  String? _validate(String? value, int maxLength, String label) {
     final l10n = AppLocalizations.of(context);
-    final value = v?.trim() ?? '';
-    if (value.isEmpty) return '$label ${l10n?.profile_CannotBeEmpty ?? "cannot be empty"}';
-    if (value.length > max) return '$label ${l10n?.profile_IsTooLong ?? "is too long"}';
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return '$label ${l10n?.profile_CannotBeEmpty ?? "cannot be empty"}';
+    if (text.length > maxLength) return '$label ${l10n?.profile_IsTooLong ?? "is too long"}';
     return null;
   }
 
-  void _revalidateAllFields() {
-    final nameOk = nameTextController.text.trim().isNotEmpty;
-    final surnameOk = surnameTextController.text.trim().isNotEmpty;
-    final displayOk = displayNameTextController.text.trim().isNotEmpty;
-
-    final changedName = nameTextController.text != (_nameFieldLoadedValue ?? '');
-    final changedSurname = surnameTextController.text != (_surnameFieldLoadedValue ?? '');
-    final changedDisplay = displayNameTextController.text != (_displayNameFieldLoadedValue ?? '');
-
-    final shouldRebuild =
-        nameOk != _canSendNameValues ||
-            surnameOk != _canSendSurnameValues ||
-            displayOk != _canSendDisplayNameValus ||
-            changedName != _hasChangedNameField ||
-            changedSurname != _hasChangedSurnameField ||
-            changedDisplay != _hasChangedDisplayNameField;
-
-    if (!shouldRebuild) return;
-
-    setState(() {
-      _canSendNameValues = nameOk;
-      _canSendSurnameValues = surnameOk;
-      _canSendDisplayNameValus = displayOk;
-
-      _nameFieldLoadedValue = nameTextController.text;
-      _surnameFieldLoadedValue = surnameTextController.text;
-      _displayNameFieldLoadedValue = displayNameTextController.text;
-
-      _hasChangedNameField = changedName;
-      _hasChangedSurnameField = changedSurname;
-      _hasChangedDisplayNameField = changedDisplay;
-    });
+  Widget _buildButton(AppLocalizations? l10n) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+      child: ListenableBuilder(
+        listenable: Listenable.merge(_controllers.values),
+        builder: (context, _) => FilledButton.icon(
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+          // On the Profile tab there is nothing to save until something changes.
+          onPressed: widget.embedded && _changedTypes.isEmpty ? null : _save,
+          icon: Icon(widget.embedded ? Icons.check_rounded : Icons.arrow_forward_rounded),
+          label: Text(
+            widget.embedded ? (l10n?.profile_Button_Save ?? 'Save') : (l10n?.profile_Button_Continue ?? 'Continue'),
+          ),
+        ),
+      ),
+    );
   }
-
 }

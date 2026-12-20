@@ -23,38 +23,6 @@ class AuthConnectionApi {
 
   AuthConnectionApi(this._userApi);
 
-  Future<void> testConnection() async {
-    // Create a client that accepts all certificates in development
-    final httpClient = HttpClient()
-      ..badCertificateCallback = ((X509Certificate cert, String host, int port) => AppEnvironment.isRunningLocally);
-    final client = IOClient(httpClient);
-
-    try {
-      _logger.info('Testing server health check...');
-      final healthResponse = await client.get(
-        Uri.parse('${AppEnvironment.baseUrl}/api/auth/health'),
-        headers: {'Content-Type': 'application/json'},
-      ).timeout(const Duration(seconds: 10));
-      _logger.info('Health check status: ${healthResponse.statusCode}');
-      _logger.info('Health check body: ${healthResponse.body}');
-
-      // Add more detailed error logging
-      if (healthResponse.statusCode != 200) {
-        _logger.error('Server responded with non-200 status code');
-        _logger.debug('Response headers: ${healthResponse.headers}');
-      }
-    } catch (e) {
-      _logger.error('Connection test failed with error: $e');
-      if (e is SocketException) {
-        _logger.error('Socket error - likely cannot reach server. Check if server is running and port is correct');
-      } else if (e is TimeoutException) {
-        _logger.error('Request timed out - server might be slow or unreachable');
-      }
-    } finally {
-      client.close();
-    }
-  }
-
   Future<bool> connectToServer(APIAuthConnectionType authConnectionType) async {
     final httpClient = HttpClient()
       ..badCertificateCallback = ((X509Certificate cert, String host, int port) => AppEnvironment.isRunningLocally);
@@ -65,9 +33,6 @@ class AuthConnectionApi {
       _logger.info('=== Starting server connection attempt ===');
       _logger.info('Platform: ${defaultTargetPlatform.toString()}');
       _logger.info('Using URL: $baseUrl');
-
-      // Test basic connectivity first
-      await testConnection();
 
       // Get the current Firebase user
       final user = FirebaseAuth.instance.currentUser;

@@ -1,96 +1,40 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
-class AuthFormFieldValidationData{
-  bool isProperlyValidated = false;
-  String rejectionReason = "";
-}
+/// Validators for the email / password fields. Each returns the localized
+/// reason, or `null` when the value is fine.
+abstract final class AuthFieldValidationHelper{
+  static const int minPasswordLength = 8;
 
-class PasswordAPIValidationSession{
-  bool hasProvidedIncorrectPassword = false;
-  int incorrectPasswordProvidedCount = 0;
-}
+  // Loose on purpose: the address is proven by the verification email. A strict
+  // pattern rejects valid addresses ("me+sport@mail.com", long domains).
+  static final RegExp _emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$');
 
-class AuthFieldValidationHelper{
-  String? onEmailSubmitted(String? value , BuildContext context , AuthFormFieldValidationData validationData){
-
-    final l10n = AppLocalizations.of(context);
-
-    if(value == null){
-      return l10n?.authError_writeYourEmail ?? "Write your email";
-    }
-
-    final email = value.trim();
-
-    final emailRegex = RegExp(
-      r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
-    );
-
-    if (email.isEmpty) {
-      String rejectionReason = l10n?.authError_emailIsRequired ?? "Email is required";
-      validationData.isProperlyValidated = false;
-      validationData.rejectionReason = rejectionReason;
-      debugPrint(rejectionReason);
-      return rejectionReason;
-    }
-
-    if (!emailRegex.hasMatch(email)) {
-      String rejectionReason = l10n?.authError_wrongEmailFormat ?? "Invalid email format";
-      validationData.isProperlyValidated = false;
-      validationData.rejectionReason = rejectionReason;
-      debugPrint(rejectionReason);
-      return rejectionReason;
-    }
-
-    validationData.isProperlyValidated = true;
-
-    debugPrint('Email is valid');
+  static String? validateEmail(String? value, AppLocalizations? l10n){
+    final email = value?.trim() ?? '';
+    if (email.isEmpty) return l10n?.authError_emailIsRequired ?? "Email is required";
+    if (!_emailRegex.hasMatch(email)) return l10n?.authError_wrongEmailFormat ?? "Invalid email format";
     return null;
   }
 
-  String? onPasswordSumbitted(String? password , BuildContext context, AuthFormFieldValidationData validationData){
-    final l10n = AppLocalizations.of(context);
-
-    if(password == null){
-      return l10n?.auth_typeYourPassword ?? "Type your password";
-    }
-
-    if (password.isEmpty) {
-      String rejectionReason = l10n?.auth_passwordIsRequired ?? "Password is required";
-      validationData.isProperlyValidated = false;
-      validationData.rejectionReason = rejectionReason;
-      debugPrint(rejectionReason);
-      return rejectionReason;
-    }
-
-    if (password.length < 8) {
-      String rejectionReason = l10n?.auth_passwordMinChars ?? "Password must be minimum of 8 chars";
-      validationData.isProperlyValidated = false;
-      validationData.rejectionReason = rejectionReason;
-      debugPrint(rejectionReason);
-      return rejectionReason;
-    }
-
-    if (!RegExp(r'[A-Z]').hasMatch(password)) {
-      String rejectionReason = l10n?.auth_passwordMinOneUppercaseChar ?? "Password must have one uppercase letter";
-      validationData.isProperlyValidated = false;
-      validationData.rejectionReason = rejectionReason;
-      debugPrint(rejectionReason);
-      return rejectionReason;
-    }
-
-    if (!RegExp(r'[0-9]').hasMatch(password)) {
-      String rejectionReason = l10n?.auth_passwordMinOneNumber ?? "Password must have at least one number";
-      validationData.isProperlyValidated = false;
-      validationData.rejectionReason = rejectionReason;
-      debugPrint(rejectionReason);
-      return rejectionReason;
-    }
-
-    validationData.isProperlyValidated = true;
-
-    debugPrint('Password is valid');
+  /// For signing in. The strength rules don't apply here: a password set on
+  /// the reset web page may not follow them and still has to work.
+  static String? validateExistingPassword(String? password, AppLocalizations? l10n){
+    if (password == null || password.isEmpty) return l10n?.auth_passwordIsRequired ?? "Password is required";
     return null;
   }
 
+  /// For creating an account.
+  static String? validateNewPassword(String? password, AppLocalizations? l10n){
+    if (password == null || password.isEmpty) return l10n?.auth_passwordIsRequired ?? "Password is required";
+    if (password.length < minPasswordLength) {
+      return l10n?.auth_passwordMinChars ?? "Password must be minimum of 8 chars";
+    }
+    if (!password.contains(RegExp(r'[A-Z]'))) {
+      return l10n?.auth_passwordMinOneUppercaseChar ?? "Password must have one uppercase letter";
+    }
+    if (!password.contains(RegExp(r'[0-9]'))) {
+      return l10n?.auth_passwordMinOneNumber ?? "Password must have at least one number";
+    }
+    return null;
+  }
 }

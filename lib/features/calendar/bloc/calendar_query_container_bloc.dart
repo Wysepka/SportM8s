@@ -1,21 +1,32 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sportm8s/features/calendar/bloc/calendar_query_container_event.dart';
 import 'package:sportm8s/features/calendar/bloc/calendar_query_container_state.dart';
-import 'package:sportm8s/features/calendar/domain/calendar_bar_date_container.dart';
-import 'package:sportm8s/features/calendar/domain/calendar_enums.dart';
-import 'package:sportm8s/features/events/domain/event_enums.dart';
 
 class CalendarQueryContainerBloc extends Bloc<CalendarQueryContainerEvent , CalendarQueryContainerState>{
-  CalendarQueryContainerBloc()
-  : super(CalendarQueryContainerState(SportEventType.Invalid, EventDistanceQueryType.All , CalendarBarDateContainer())){
+  CalendarQueryContainerBloc() : super(const CalendarQueryContainerState()){
     on<CalendarSportEventChangedEvent>((event, emit) {
-      emit(CalendarQueryContainerState(event.sportEventType, state.queriedEventDistanceType , state.barDateContainer));
+      emit(CalendarQueryContainerState(
+        queriedSportEventType: event.sportEventType,
+        queriedEventDistanceType: state.queriedEventDistanceType,
+        selectedDay: state.selectedDay,
+      ));
     });
     on<CalendarEventDistanceChangedEvent>((event, emit){
-      emit(CalendarQueryContainerState(state.queriedSportEventType, event.eventDistanceQueryType , state.barDateContainer));
+      emit(CalendarQueryContainerState(
+        queriedSportEventType: state.queriedSportEventType,
+        queriedEventDistanceType: event.eventDistanceQueryType,
+        selectedDay: state.selectedDay,
+      ));
     });
-    on<CalendarEventDateRangeChanged>((event, emit){
-      emit(CalendarQueryContainerState(state.queriedSportEventType, state.queriedEventDistanceType, event.barDateContainer));
+    on<CalendarEventDayChangedEvent>((event, emit){
+      emit(CalendarQueryContainerState(
+        queriedSportEventType: state.queriedSportEventType,
+        queriedEventDistanceType: state.queriedEventDistanceType,
+        selectedDay: event.selectedDay,
+      ));
+    });
+    on<CalendarFiltersClearedEvent>((event, emit){
+      emit(const CalendarQueryContainerState());
     });
   }
 }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sportm8s/core/logging/logger_service.dart';
 import 'package:sportm8s/features/auth/data/auth_service.dart';
 import 'package:sportm8s/features/user/data/profile_storage.dart';
+import 'package:sportm8s/shared/feedback/confirm_dialog.dart';
 
 final LoggerService _logger = LoggerService();
 
@@ -24,29 +25,20 @@ Future<bool> signOutAndReturnToLogin(BuildContext context, {bool confirm = true}
   final container = ProviderScope.containerOf(context, listen: false);
 
   if (confirm) {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n?.auth_SignOutConfirmTitle ?? 'Sign out?'),
-        content: Text(l10n?.auth_SignOutConfirmBody ??
-            'You will need to sign in again. You can then choose a different account.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n?.common_Cancel ?? 'Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n?.auth_SignOut ?? 'Sign out'),
-          ),
-        ],
-      ),
+    final confirmed = await showConfirmDialog(
+      context,
+      title: l10n?.auth_SignOutConfirmTitle ?? 'Sign out?',
+      message: l10n?.auth_SignOutConfirmBody ??
+          'You will need to sign in again. You can then choose a different account.',
+      confirmLabel: l10n?.auth_SignOut ?? 'Sign out',
+      icon: Icons.logout_rounded,
     );
-    if (confirmed != true) {
+    if (!confirmed) {
       return false;
     }
   }
 
+  final signedOutUid = container.read(authServiceProvider).currentUser?.uid;
   try {
     await container.read(authServiceProvider).signOut();
   } catch (error, stackTrace) {
@@ -61,10 +53,10 @@ Future<bool> signOutAndReturnToLogin(BuildContext context, {bool confirm = true}
 
   try {
     final profileStorage = await ProfileStorage.getInstance();
-    await profileStorage.clearAccountFlags();
+    await profileStorage.releaseLegacyFlag(signedOutUid);
   } catch (error, stackTrace) {
     // Not fatal: the worst case is that the next account skips the profile
-    // screen on a resumed session.
+    // screen.
     _logger.error('Could not clear account flags after sign-out', error, stackTrace);
   }
 

@@ -1,93 +1,39 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
-import 'package:sportm8s/features/auth/data/auth_connection_type.dart';
 import 'package:sportm8s/core/logging/logger_service.dart';
-import 'package:sportm8s/features/auth/data/auth_connection_api.dart';
 
+/// [AuthResult.errorCode] values that don't come from Firebase or Google.
+abstract final class AuthErrorCodes {
+  static const String cancelled = 'cancelled';
+  static const String unknown = 'unknown';
+}
+
+/// Outcome of a sign-in / sign-up. Failures carry a code (Firebase, Google or
+/// [AuthErrorCodes]); the UI turns it into text with `authErrorMessage`.
 class AuthResult {
   final User? user;
-  final String? error;
-  final String? errorID;
-  final bool succesfull;
-  
-  AuthResult({this.user, this.error, this.errorID ,required this.succesfull});
-  
-  AuthResult.error(String errorMessage , String this.errorID)
-      : error = errorMessage,
-        user = null,
-        succesfull = false;
+  final String? errorCode;
+
+  /// False when the account was created but the verification email could not
+  /// be sent. The user can request it again on the verification screen.
+  final bool verificationEmailSent;
+
+  const AuthResult.success(User this.user, {this.verificationEmailSent = true}) : errorCode = null;
+
+  const AuthResult.failure(String this.errorCode)
+      : user = null,
+        verificationEmailSent = false;
+
+  bool get isCancelled => errorCode == AuthErrorCodes.cancelled;
 }
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final GoogleSignIn _googleSignIn = GoogleSignIn();
   final LoggerService loggerService = LoggerService();
-
-
-  Future<AuthResult> connectToBackendServer(AuthResult previousResult , BuildContext context , AuthConnectionApi authConnectionApi ,APIAuthConnectionType connectionType) async {
-    try {
-
-      if (previousResult.user != null) {
-        loggerService.info('User successfully signed in to FirebaseAuth');
-        // Try to connect to server after successful Google sign-in
-        final connected = await authConnectionApi.connectToServer(connectionType);
-        if (!context.mounted) {
-          return AuthResult(succesfull: false);
-        }
-
-        if (!connected) {
-          loggerService.error('Failed to connect to server');
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text("Failed to connect to server (Error ID: SERVER_CONNECTION_FAILED). Please try again later."),
-              backgroundColor: Colors.red,
-              duration: const Duration(seconds: 3),
-            ),
-          );
-          return AuthResult(succesfull: false , error: "Failed to connect to backend server !");
-        }
-        loggerService.info('Successfully connected to server');
-
-        return AuthResult(succesfull: true);
-        //Navigator.pushReplacementNamed(context, "/aggreements");
-      } else {
-        loggerService.error('Google sign-in error: ${previousResult.error}');
-        // Handle specific authentication errors
-        String errorMessage = switch (previousResult.error) {
-          'user-disabled' => 'This account has been disabled',
-          'user-not-found' => 'No account found with this email',
-          'invalid-credential' => 'Invalid credentials provided',
-          'operation-not-allowed' => 'Google sign-in is not enabled',
-          'network-request-failed' => 'Network connection failed',
-          'popup-closed-by-user' => 'Sign-in cancelled by user',
-          _ => previousResult.error ?? 'An unknown error occurred'
-        };
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("Failed to connect to server Error:$errorMessage."),
-            backgroundColor: Colors.red,
-            duration: const Duration(seconds: 3),
-          ),
-        );
-        return AuthResult(succesfull: false , error: errorMessage);
-      }
-    } catch (e) {
-      loggerService.error('Unexpected error during login Error:${e.toString()}');
-      if (!context.mounted) return AuthResult(succesfull: false ,error: e.toString());
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Could not connect to backend server."),
-          backgroundColor: Colors.red,
-          duration: const Duration(seconds: 3),
-        ),
-      );
-      return AuthResult(succesfull: false , error: "Could not connect to backend server");
-    }
-  }
 
   // Sign in with email and password
   Future<AuthResult> signInWithEmailPassword(String email, String password) async {
@@ -96,20 +42,13 @@ class AuthService {
         email: email,
         password: password,
       );
-      if(userCredential.user != null) {
-        loggerService.info('User signed in successfully with email');
-        return AuthResult(user: userCredential.user , succesfull: true);
-      }
-      else{
-        loggerService.info("Could not sign in with email: $email method");
-        return AuthResult(succesfull: false);
-      }
+      return _resultFrom(userCredential, 'email sign-in');
     } on FirebaseAuthException catch (e) {
       loggerService.error('Firebase Auth Exception during email sign-in Error:${e.toString()}');
-      return AuthResult(error: getSignInErrorMessage(e.code) , succesfull: false);
+      return AuthResult.failure(e.code);
     } catch (e) {
       loggerService.error('Unexpected error during email sign-in Error:${e.toString()}');
-      return AuthResult(error: 'An error occurred. Please try again.' , succesfull: false);
+      return const AuthResult.failure(AuthErrorCodes.unknown);
     }
   }
 
@@ -120,29 +59,22 @@ class AuthService {
         email: email,
         password: password,
       );
-
-      final acs = ActionCodeSettings(
-        url: 'https://auth.sportm8s.app/auth/verified', // where user ends up after success
-        handleCodeInApp: false,                   // web first
-      );
-
-      await userCredential.user!.sendEmailVerification(acs);
-      loggerService.info("Email veryfication email sent succesfully");
-
-      if(userCredential.user != null) {
-        loggerService.info('New user created successfully with email');
-        return AuthResult(user: userCredential.user , succesfull: true);
+      final user = userCredential.user;
+      if (user == null) {
+        return _resultFrom(userCredential, 'sign-up');
       }
-      else{
-        loggerService.info("Could not create a new account with email:$email");
-        return AuthResult(succesfull: false);
-      }
+
+      // The account exists from here on, so a failed email must not be
+      // reported as a failed sign-up.
+      final emailError = await sendVerificationEmail();
+      loggerService.info('New user created successfully with email');
+      return AuthResult.success(user, verificationEmailSent: emailError == null);
     } on FirebaseAuthException catch (e) {
       loggerService.error('Firebase Auth Exception during sign-up Error:${e.toString()}');
-      return AuthResult(error: getSignUpErrorMessage(e.code) , succesfull: false);
+      return AuthResult.failure(e.code);
     } catch (e) {
       loggerService.error('Unexpected error during sign-up Error:${e.toString()}');
-      return AuthResult(error: 'An error occurred. Please try again.' , succesfull:  false);
+      return const AuthResult.failure(AuthErrorCodes.unknown);
     }
   }
 
@@ -150,10 +82,10 @@ class AuthService {
   Future<AuthResult> signInWithGoogle() async {
     try {
       final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
-      
+
       if (googleUser == null) {
         loggerService.warning('Google sign-in was cancelled by user');
-        return AuthResult.error('Sign in was cancelled' , "Cancel");
+        return const AuthResult.failure(AuthErrorCodes.cancelled);
       }
 
       loggerService.info('Google sign-in successful, getting auth details');
@@ -164,16 +96,29 @@ class AuthService {
       );
 
       final userCredential = await _auth.signInWithCredential(credential);
-      loggerService.info('User successfully signed in with Google');
-      return AuthResult(user: userCredential.user , succesfull: true);
-      
+      return _resultFrom(userCredential, 'Google sign-in');
+
+    } on FirebaseAuthException catch (e) {
+      loggerService.error('Firebase Auth Exception during Google sign-in Error:${e.toString()}');
+      return AuthResult.failure(e.code);
     } on PlatformException catch (e) {
       loggerService.error('Platform Exception during Google sign-in Error:${e.toString()}');
-      return AuthResult.error(_getPlatformErrorMessage(e.code) , e.code);
+      final cancelled = e.code == 'sign_in_canceled' || e.code == 'canceled';
+      return AuthResult.failure(cancelled ? AuthErrorCodes.cancelled : e.code);
     } catch (e) {
       loggerService.error('Unexpected error during Google sign-in Error:${e.toString()}');
-      return AuthResult.error('An unexpected error occurred' , "Exception");
+      return const AuthResult.failure(AuthErrorCodes.unknown);
     }
+  }
+
+  AuthResult _resultFrom(UserCredential credential, String action) {
+    final user = credential.user;
+    if (user == null) {
+      loggerService.error('No user returned after $action');
+      return const AuthResult.failure(AuthErrorCodes.unknown);
+    }
+    loggerService.info('Successful $action');
+    return AuthResult.success(user);
   }
 
   /// Signs out of Firebase and Google.
@@ -223,97 +168,41 @@ class AuthService {
     }
   }
 
-  Future<bool> sendPasswordResetEmail(String email) async{
-    try{
-      await _auth.sendPasswordResetEmail(email: email);
-      return true;
-    }
-    catch(e){
-      loggerService.error('Error during password-reset Error:${e.toString()}');
-      throw Exception('Failed to reset password: $e');
+  /// Sends the verification email to the signed-in user. Returns `null` on
+  /// success, otherwise an error code.
+  Future<String?> sendVerificationEmail() => _runForErrorCode('verification email', () async {
+        final user = _auth.currentUser;
+        if (user == null) throw StateError('No signed-in user');
+
+        await user.sendEmailVerification(ActionCodeSettings(
+          url: 'https://auth.sportm8s.app/auth/verified', // where user ends up after success
+          handleCodeInApp: false,                   // web first
+        ));
+      });
+
+  /// Returns `null` on success, otherwise an error code.
+  Future<String?> sendPasswordResetEmail(String email) =>
+      _runForErrorCode('password reset', () => _auth.sendPasswordResetEmail(email: email));
+
+  Future<String?> _runForErrorCode(String action, Future<void> Function() run) async {
+    try {
+      await run();
+      loggerService.info('Sent: $action');
+      return null;
+    } on FirebaseAuthException catch (e) {
+      loggerService.error('Firebase Auth Exception during $action Error:${e.toString()}');
+      return e.code;
+    } catch (e) {
+      loggerService.error('Unexpected error during $action Error:${e.toString()}');
+      return AuthErrorCodes.unknown;
     }
   }
-
 
   // Get current user
   User? get currentUser => _auth.currentUser;
 
   // Stream of auth state changes
   Stream<User?> get authStateChanges => _auth.authStateChanges();
-
-  String _getPlatformErrorMessage(String code) {
-    switch (code) {
-      case 'sign_in_canceled':
-      case 'canceled':
-        return 'Sign in was cancelled';
-      case 'network_error':
-        return 'Network error occurred';
-      case 'sign_in_failed':
-      case 'failed':
-        return 'Sign in failed';
-      case 'api_not_available':
-        return 'Google Play Services not available';
-      case 'developer_error':
-        return 'Configuration error - check your Firebase setup';
-      case 'exception':
-        return 'Authentication failed - please try again';
-      default:
-        loggerService.warning('Unhandled platform error code: $code');
-        return 'An error occurred during sign in ($code)';
-    }
-  }
-
-  Future<void> signOutGoogle() async {
-    await _googleSignIn.signOut();
-    await _auth.signOut();
-  }
-
-  String getSignInErrorMessage(String code) {
-    switch (code) {
-      case 'invalid-email':
-        return 'The email address is not valid.';
-      case 'user-disabled':
-        return 'This user account has been disabled.';
-      case 'user-not-found':
-        return 'No user found with this email address.';
-      case 'wrong-password':
-        return 'Incorrect password. Please try again.';
-      case 'too-many-requests':
-        return 'Too many attempts. Please try again later.';
-      case 'network-request-failed':
-        return 'Network error. Please check your connection.';
-      case 'user-token-expired':
-        return 'Your session has expired. Please sign in again.';
-      case 'INVALID_LOGIN_CREDENTIALS':
-      case 'invalid-credential':
-        return 'Invalid login credentials. Please check your email and password.';
-      case 'operation-not-allowed':
-        return 'Email/password sign-in is not enabled. Please contact support.';
-      default:
-        return 'An error occurred. Please try again.';
-    }
-  }
-
-  String getSignUpErrorMessage(String code) {
-    switch (code) {
-      case 'email-already-in-use':
-        return 'An account already exists with this email address.';
-      case 'invalid-email':
-        return 'The email address is not valid.';
-      case 'operation-not-allowed':
-        return 'Email/password accounts are not enabled. Please contact support.';
-      case 'weak-password':
-        return 'The password is not strong enough.';
-      case 'network-request-failed':
-        return 'Network error. Please check your connection.';
-      case 'too-many-requests':
-        return 'Too many attempts. Please try again later.';
-      case 'user-token-expired':
-        return 'Your session has expired. Please try again.';
-      default:
-        return 'An error occurred. Please try again.';
-    }
-  }
 }
 
 // Providers
@@ -321,4 +210,4 @@ final authServiceProvider = Provider<AuthService>((ref) => AuthService());
 
 final authStateProvider = StreamProvider<User?>((ref) {
   return ref.watch(authServiceProvider).authStateChanges;
-}); 
+});

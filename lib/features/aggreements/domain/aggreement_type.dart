@@ -2,10 +2,16 @@
 // ignore_for_file: constant_identifier_names
 
 enum AggreementType{
-  PrivacyPolicy,
-  TermsOfService,
-  EndUserLicense,
-  ConsentForDataCollection,
-}
+  PrivacyPolicy("PrivacyPolicyAccepted"),
+  TermsOfService("TermsOfServiceAccepted"),
+  EndUserLicense("EndUserLicenseAccepted"),
+  ConsentForDataCollection("DataCollectionConsentAccepted");
 
-typedef AggreementTypeCallback = void Function(AggreementType type);
+  const AggreementType(this.storageKey);
+
+  /// Name of the agreement on the server and of the local flag.
+  final String storageKey;
+
+  /// Agreements every user has to accept, in the order they are shown.
+  static const List<AggreementType> required = [PrivacyPolicy, TermsOfService];
+}

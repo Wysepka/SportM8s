@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:sportm8s/shared/theme/sportm8s_tokens.dart';
 
 
 
@@ -117,6 +118,8 @@ class SportM8sTheme {
     // Surfaces
     surface: SportM8sColors.surface,
     onSurface: SportM8sColors.textPrimary,
+     // Without this, Material falls back to a lilac grey that clashes with navy.
+    onSurfaceVariant: SportM8sColors.textSecondary,
     surfaceDim: SportM8sColors.surfaceDim,
     surfaceBright: SportM8sColors.surfaceBright,
 
@@ -275,6 +278,15 @@ class SportM8sTheme {
         backgroundColor: SportM8sColors.primary,
         foregroundColor: SportM8sColors.textPrimary,
         centerTitle: true,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+        titleTextStyle: TextStyle(
+          color: SportM8sColors.textPrimary,
+          fontSize: 20,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.2,
+        ),
         systemOverlayStyle: SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
           statusBarIconBrightness: Brightness.light,
@@ -365,6 +377,103 @@ class SportM8sTheme {
         contentTextStyle: const TextStyle(color: SportM8sColors.textPrimary),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         behavior: SnackBarBehavior.floating,
+      ),
+
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: SportM8sColors.accent,
+          shape: const RoundedRectangleBorder(borderRadius: SportM8sRadius.mdAll),
+          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+      ),
+
+      iconTheme: const IconThemeData(color: SportM8sColors.textPrimary),
+
+      // Bottom navigation (Map / Calendar / Profile).
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: SportM8sColors.surfaceContainerLow,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        height: 68,
+        indicatorColor: SportM8sColors.accent.withValues(alpha: 0.18),
+        indicatorShape: const StadiumBorder(),
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        iconTheme: WidgetStateProperty.resolveWith((states) => IconThemeData(
+          color: states.contains(WidgetState.selected)
+              ? SportM8sColors.accent
+              : SportM8sColors.textSecondary,
+        )),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
+          fontSize: 12,
+          fontWeight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+          color: states.contains(WidgetState.selected)
+              ? SportM8sColors.textPrimary
+              : SportM8sColors.textSecondary,
+        )),
+      ),
+
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: SportM8sColors.surface,
+        modalBackgroundColor: SportM8sColors.surface,
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: true,
+        dragHandleColor: SportM8sColors.outlineVariant,
+        modalBarrierColor: Color(0x8C000000),
+        shape: RoundedRectangleBorder(borderRadius: SportM8sRadius.sheetTop),
+      ),
+
+      dialogTheme: const DialogTheme(
+        backgroundColor: SportM8sColors.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: SportM8sRadius.lgAll),
+        titleTextStyle: TextStyle(
+          color: SportM8sColors.textPrimary,
+          fontSize: 20,
+          fontWeight: FontWeight.w800,
+        ),
+        contentTextStyle: TextStyle(
+          color: SportM8sColors.textSecondary,
+          fontSize: 14,
+          height: 1.4,
+        ),
+      ),
+
+      chipTheme: const ChipThemeData(
+        backgroundColor: SportM8sColors.surfaceContainerHigh,
+        selectedColor: Color(0x2EFF8C1A), // accent @ 18%
+        side: BorderSide(color: SportM8sColors.outlineVariant),
+        shape: StadiumBorder(),
+        labelStyle: TextStyle(
+          color: SportM8sColors.textPrimary,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: SportM8sColors.accent,
+        linearTrackColor: SportM8sColors.outlineVariant,
+        circularTrackColor: Colors.transparent,
+      ),
+
+      listTileTheme: const ListTileThemeData(
+        iconColor: SportM8sColors.textSecondary,
+        textColor: SportM8sColors.textPrimary,
+        selectedColor: SportM8sColors.accent,
+        selectedTileColor: Color(0x1FFF8C1A), // accent @ 12%
+        shape: RoundedRectangleBorder(borderRadius: SportM8sRadius.mdAll),
+      ),
+
+      popupMenuTheme: const PopupMenuThemeData(
+        color: SportM8sColors.surfaceContainerHigh,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: SportM8sRadius.mdAll),
+      ),
+
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        backgroundColor: SportM8sColors.accent,
+        foregroundColor: SportM8sColors.primary,
+        shape: RoundedRectangleBorder(borderRadius: SportM8sRadius.lgAll),
       ),
     );
   }

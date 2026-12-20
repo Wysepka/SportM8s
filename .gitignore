@@ -68,6 +68,7 @@ cursor.json
 # Claude Code local context & personal analysis notes (local-only)
 .claude/
 notes/
+notes-local/
 
 # FVM: keep only the version config (fvm_config.json / .fvmrc), not the SDK links
 .fvm/flutter_sdk

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:sportm8s/features/events/presentation/edit/map_edit_event.dart';
 import 'package:sportm8s/features/map/engine/sport_event_engine.dart';
 import 'package:sportm8s/features/events/domain/map_event_data.dart';
@@ -21,7 +22,7 @@ class StateInstanceMapEditEvent extends StateInstance{
             builder: (context) =>
                 Scaffold(
                   appBar: AppBar(
-                    title: Text("Edit Event"),
+                    title: Text(AppLocalizations.of(context)?.map_Event_EventScreenTitle_ModifyEvent ?? "Modify Event"),
                   ),
                   body: SafeArea(
                     child: MapEditEvent(mapEventData:  _getMapEventData() , onEditEvent: onEditEventCallback,onDeletedEvent: onDeletedEvent),

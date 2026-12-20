@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="160" viewBox="0 0 200 160">
+  <!-- Folded map with a dotted route to an orange pin. Map loading / error states. -->
+  <ellipse cx="100" cy="146" rx="72" ry="7" fill="#000000" opacity="0.28"/>
+
+  <!-- three folded panels -->
+  <path d="M30 40 L80 28 L80 128 L30 140 Z" fill="#1A2D41" stroke="#2D3E54" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M80 28 L125 40 L125 140 L80 128 Z" fill="#223447" stroke="#2D3E54" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M125 40 L172 28 L172 128 L125 140 Z" fill="#1A2D41" stroke="#2D3E54" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- park and water -->
+  <path d="M34 118 q10 -16 28 -10 q12 5 14 18 L34 136 Z" fill="#1F4A39"/>
+  <path d="M129 50 q16 -8 39 -6 l0 22 q-20 7 -39 1 Z" fill="#23455A"/>
+
+  <!-- streets -->
+  <path d="M30 70 L80 60 M80 100 L125 108 M125 116 L172 104 M56 34 L56 136 M150 34 L150 46" fill="none" stroke="#2D3E54" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- route -->
+  <path d="M46 92 C70 70 92 104 110 84 S140 68 150 90" fill="none" stroke="#FF8C1A" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.1 8"/>
+  <circle cx="46" cy="92" r="5" fill="#2FBF71" stroke="#0F1C2E" stroke-width="2"/>
+
+  <!-- pin -->
+  <path d="M150 50c-9 0-16 7-16 15.5 0 11 14 23.2 15 24.1.6.5 1.4.5 2 0 1-.9 15-13.1 15-24.1C166 57 159 50 150 50z" fill="#FF8C1A"/>
+  <circle cx="150" cy="65.5" r="6" fill="#0F1C2E"/>
+</svg>

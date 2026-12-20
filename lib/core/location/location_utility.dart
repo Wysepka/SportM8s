@@ -2,6 +2,7 @@
 // dependencies:
 //   latlong2: ^0.9.1
 
+import 'dart:async';
 import 'dart:math';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geocoding/geocoding.dart';
@@ -187,6 +188,16 @@ class LocationUtility {
     return distanceKm;
   }
 
+  /// An OS last-known fix younger than this is used instead of a fresh one.
+  static const Duration positionMaxAge = Duration(minutes: 2);
+  /// Longest wait for a fresh fix. Without a limit, a cold GPS (app start,
+  /// indoors) can keep the map on "Loading Map..." for a very long time.
+  static const Duration positionTimeLimit = Duration(seconds: 8);
+
+  /// The user's position, without waiting forever:
+  /// 1. the OS's last known fix, if younger than [positionMaxAge];
+  /// 2. otherwise a fresh fix, waiting at most [positionTimeLimit];
+  /// 3. on timeout the (older) last known fix, else [defaultPosition].
   static Future<LatLng> loadCurrentUserLocation(LoggerService logger) async {
     try {
       var isGeolocatorEnabled = await Geolocator.isLocationServiceEnabled();
@@ -209,12 +220,28 @@ class LocationUtility {
         }
       }
 
-      Position position = await Geolocator.getCurrentPosition();
-      return LatLng(position.latitude, position.longitude);
+      Position? lastKnown;
+      try {
+        lastKnown = await Geolocator.getLastKnownPosition();
+      } catch (_) {
+        // Not available on every platform; just skip it.
+      }
+      if (lastKnown != null && DateTime.now().difference(lastKnown.timestamp) < positionMaxAge) {
+        return LatLng(lastKnown.latitude, lastKnown.longitude);
+      }
+
+      try {
+        final position = await Geolocator.getCurrentPosition(timeLimit: positionTimeLimit);
+        return LatLng(position.latitude, position.longitude);
+      } on TimeoutException {
+        logger.info("No GPS fix within ${positionTimeLimit.inSeconds}s, using "
+            "${lastKnown != null ? 'the last known position' : 'the default position'}");
+        return lastKnown != null ? LatLng(lastKnown.latitude, lastKnown.longitude) : defaultPosition;
+      }
     }
     catch(e , stacktrace){
       logger.error("Error while trying to get current user location: Ex: $e | StackTrace: $stacktrace");
-      return LatLng(52, 21);
+      return defaultPosition;
     }
   }
 
