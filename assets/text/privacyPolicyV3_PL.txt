@@ -1,5 +1,5 @@
 <h1>Polityka prywatności</h1>
-<p>Ostatnia aktualizacja: 13 stycznia 2026</p>
+<p>Ostatnia aktualizacja: 20 grudnia 2026</p>
 
 <p>Niniejsza Polityka Prywatności opisuje nasze zasady i procedury dotyczące zbierania, wykorzystywania oraz ujawniania Twoich informacji podczas korzystania z Usługi oraz informuje o Twoich prawach dotyczących prywatności i o tym, w jaki sposób prawo Cię chroni.</p>
 
@@ -16,7 +16,7 @@
 <ul>
   <li><p><strong>Konto</strong> oznacza unikalne konto utworzone dla Ciebie w celu uzyskania dostępu do naszej Usługi lub jej części.</p></li>
   <li><p><strong>Aplikacja</strong> odnosi się do SportM8s, programu udostępnianego przez Firmę.</p></li>
-  <li><p><strong>Firma</strong> (określana jako „Firma”, „My”, „Nam” lub „Nasze”) odnosi się do SportM8s.</p></li>
+  <li><p><strong>Firma</strong> (określana jako „Firma”, „My”, „Nam” lub „Nasze”) odnosi się do SportM8s (Marcin Wysocki Usługi Programistyczne).</p></li>
   <li><p><strong>Kraj</strong> odnosi się do: Polska</p></li>
   <li><p><strong>Urządzenie</strong> oznacza każde urządzenie, które może uzyskać dostęp do Usługi, takie jak komputer, telefon komórkowy lub tablet.</p></li>
   <li><p><strong>Dane osobowe</strong> to wszelkie informacje dotyczące zidentyfikowanej lub możliwej do zidentyfikowania osoby fizycznej.</p></li>
@@ -25,6 +25,9 @@
   <li><p><strong>Dane użytkowania</strong> odnoszą się do danych zbieranych automatycznie, generowanych w wyniku korzystania z Usługi lub z infrastruktury Usługi.</p></li>
   <li><p><strong>Ty</strong> oznacza osobę uzyskującą dostęp do Usługi lub z niej korzystającą.</p></li>
 </ul>
+
+<h2>Administrator danych</h2>
+<p>Administratorem Twoich Danych Osobowych jest Marcin Wysocki Usługi Programistyczne, Leszczynowy Zaułek 7, 05-509 Julianów, NIP: 1231558010. W sprawach dotyczących Twoich Danych Osobowych możesz skontaktować się z nami mailowo: sportm8s.app@gmail.com.</p>
 
 <h2>Podstawa prawna przetwarzania danych osobowych (RODO)</h2>
 <p>Firma przetwarza Dane Osobowe na następujących podstawach prawnych:</p>
@@ -118,5 +121,6 @@
 <h2>Skontaktuj się z nami</h2>
 <p>Jeśli masz pytania dotyczące niniejszej Polityki Prywatności, możesz skontaktować się z nami:</p>
 <ul>
+  <li>Marcin Wysocki Usługi Programistyczne, Leszczynowy Zaułek 7, 05-509 Julianów, NIP: 1231558010</li>
   <li>Mailowo: sportm8s.app@gmail.com</li>
 </ul>
