@@ -40,7 +40,18 @@
 
     "agreement_Title_PrivacyPolicy": "Privacy Policy",
     "agreement_Title_TermsOfService": "Terms of Service",
-    "agreement_ConfirmCheckbox_ReadWholeDoc": "I have read whole document",
+    "agreement_ConfirmCheckbox_ReadWholeDoc": "I have read the whole document",
+    "agreement_Step": "Document {current} of {total}",
+    "@agreement_Step": {
+        "placeholders": {
+            "current": { "type": "int" },
+            "total": { "type": "int" }
+        }
+    },
+    "agreement_ScrollHint": "Scroll to the end to accept",
+    "agreement_LoadFailed": "Could not check your agreements",
+    "agreement_DocumentLoadFailed": "Could not open the document",
+    "agreement_SaveFailed": "Could not save your consent",
     "agreement_ConfirmButton_Accept": "Accept",
 
     "profile_Title_EditProfile": "Edit Profile",

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:sportm8s/gen/assets.gen.dart';
 import 'package:sportm8s/shared/animations/fade_slide_in.dart';
+import 'package:sportm8s/shared/animations/pulse.dart';
 import 'package:sportm8s/shared/widgets/blocking_overlay.dart';
+import 'package:sportm8s/shared/widgets/brand_title.dart';
 
 /// Common layout of the sign-in related screens: a soft orange glow, a
 /// [header] with [title] and [message], then [children] in one centered
@@ -92,6 +94,26 @@ class AuthScaffold extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Pulsing app mark with a spinner, shown while the app starts: restoring the
+/// session and checking the agreements look like one continuous screen.
+class AuthLoadingScreen extends StatelessWidget {
+  const AuthLoadingScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const AuthScaffold(
+      header: Column(
+        children: [
+          Pulse(child: AuthBrandMark(size: 104)),
+          SizedBox(height: 20),
+          BrandWordmark(fontSize: 36),
+        ],
+      ),
+      children: [Center(child: CircularProgressIndicator())],
     );
   }
 }

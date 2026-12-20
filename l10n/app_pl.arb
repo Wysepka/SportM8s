@@ -39,8 +39,13 @@
     "auth_ContinueToHomePageButton": "Strona startowa",
 
     "agreement_Title_PrivacyPolicy": "Polityka Prywatności",
-    "agreement_Title_TermsOfService": "Zasady użytkowania",
-    "agreement_ConfirmCheckbox_ReadWholeDoc": "Przeczytałem cały dokument",
+    "agreement_Title_TermsOfService": "Regulamin",
+    "agreement_ConfirmCheckbox_ReadWholeDoc": "Potwierdzam przeczytanie całego dokumentu",
+    "agreement_Step": "Dokument {current} z {total}",
+    "agreement_ScrollHint": "Przewiń do końca, aby zaakceptować",
+    "agreement_LoadFailed": "Nie udało się sprawdzić zgód",
+    "agreement_DocumentLoadFailed": "Nie udało się otworzyć dokumentu",
+    "agreement_SaveFailed": "Nie udało się zapisać zgody",
     "agreement_ConfirmButton_Accept": "Akceptuj",
 
     "profile_Title_EditProfile": "Edytuj Profil",

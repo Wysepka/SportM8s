@@ -10,8 +10,6 @@ import 'package:sportm8s/features/auth/presentation/screens/login_screen.dart';
 import 'package:sportm8s/features/auth/presentation/sign_out_flow.dart';
 import 'package:sportm8s/features/auth/presentation/widgets/auth_scaffold.dart';
 import 'package:sportm8s/features/auth/data/auth_connection_api.dart';
-import 'package:sportm8s/shared/animations/pulse.dart';
-import 'package:sportm8s/shared/widgets/brand_title.dart';
 
 enum _GateStatus { checking, signedOut, connectFailed }
 
@@ -110,16 +108,7 @@ class _AuthGateState extends State<AuthGate> {
       case _GateStatus.signedOut:
         return const LoginScreen();
       case _GateStatus.checking:
-        return const AuthScaffold(
-          header: Column(
-            children: [
-              Pulse(child: AuthBrandMark(size: 104)),
-              SizedBox(height: 20),
-              BrandWordmark(fontSize: 36),
-            ],
-          ),
-          children: [Center(child: CircularProgressIndicator())],
-        );
+        return const AuthLoadingScreen();
       case _GateStatus.connectFailed:
         return _buildConnectFailed(context);
     }

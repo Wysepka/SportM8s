@@ -51,21 +51,19 @@ class UserApi {
     }
   }
 
-  Future<void> updateAgreement({
+  Future<ApiResult<bool>> updateAgreement({
     required String agreementName,
     required DateTime acceptedAt,
   }) async {
-    try {
-      await _serverService.patch(
-        'User/agreements',
-        body: {
-          'agreementName': agreementName,
-          'acceptedAt': acceptedAt.toIso8601String(),
-        },
-      );
-    } catch (e) {
-      rethrow;
-    }
+    final result = await _serverService.request(
+      HttpMethod.patch,
+      'User/agreements',
+      body: {
+        'agreementName': agreementName,
+        'acceptedAt': acceptedAt.toIso8601String(),
+      },
+    );
+    return result.mapData((_) => true);
   }
 
   Future<void> resetAllAgreements() async{
@@ -78,14 +76,14 @@ class UserApi {
     }
   }
 
-  Future<bool> checkAgreementStatus(String agreementName) async {
-    try {
-      final response = await _serverService.getDynamicMap('user/agreement/$agreementName');
-      return response['isAccepted'] ?? false;
-    } catch (e) {
-      _logger.error('Error checking agreement status: $agreementName', e);
-      return false;
-    }
+  /// Whether the signed-in user accepted the agreement. A failed request is an
+  /// [ErrorResult], not "not accepted".
+  Future<ApiResult<bool>> checkAgreementStatus(String agreementName) async {
+    final result = await _serverService.request(HttpMethod.get, 'user/agreement/$agreementName');
+    return result.mapData((payload) {
+      final data = payload.data;
+      return data is Map && data['isAccepted'] == true;
+    });
   }
 
   /// The signed-in user's photo URL, or an empty string when there is none or
