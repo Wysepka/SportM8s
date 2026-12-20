@@ -1,257 +1,212 @@
 import 'package:flutter/material.dart';
-import 'package:sportm8s/features/calendar/domain/calendar_static_values.dart';
-import 'package:sportm8s/features/calendar/presentation/widgets/calendar_overlapping_avatars.dart';
-import 'package:sportm8s/core/logging/logger_service.dart';
-import 'package:sportm8s/core/location/location_utility.dart';
-import 'package:sportm8s/features/events/presentation/sport_utility.dart';
-import 'package:sportm8s/core/time/time_utility.dart';
-import 'package:sportm8s/shared/theme/sportm8s_theme.dart';
-import 'package:sportm8s/features/events/domain/map_event_data.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sportm8s/core/extensions/date_time_formatting.dart';
+import 'package:sportm8s/core/location/location_providers.dart';
+import 'package:sportm8s/core/location/location_utility.dart';
+import 'package:sportm8s/features/calendar/presentation/widgets/calendar_overlapping_avatars.dart';
+import 'package:sportm8s/features/events/domain/event_utility.dart';
+import 'package:sportm8s/features/events/domain/map_event_data.dart';
+import 'package:sportm8s/features/events/presentation/sport_utility.dart';
+import 'package:sportm8s/features/events/presentation/widgets/sport_badge.dart';
+import 'package:sportm8s/shared/animations/pressable_scale.dart';
+import 'package:sportm8s/shared/theme/sportm8s_theme.dart';
+import 'package:sportm8s/shared/theme/sportm8s_tokens.dart';
+import 'package:sportm8s/shared/widgets/capacity_bar.dart';
+import 'package:sportm8s/shared/widgets/info_chip.dart';
 
+/// One event in the calendar list: sport badge + name, time / place /
+/// distance chips, participants and capacity. Past events are faded.
+///
+/// The day is not repeated here, the list shows it as a header.
 class CalendarEventsTile extends StatefulWidget{
-  final Function(CalendarEventsTile) calendarEventsTileClicked;
-  final MapEventData mapSportEventData;
+  final MapEventData event;
+  final bool isCreator;
+  final ValueChanged<MapEventData> onTap;
 
-  const CalendarEventsTile(this.calendarEventsTileClicked,this.mapSportEventData, {super.key});
+  const CalendarEventsTile({super.key, required this.event, required this.isCreator, required this.onTap});
 
   @override
   State<StatefulWidget> createState() => _CalendarEventsTile();
-
 }
 
 class _CalendarEventsTile extends State<CalendarEventsTile>{
 
-  @override void initState() {
-    // TODO: implement initState
+  @override
+  void initState() {
     super.initState();
-
-    widget.mapSportEventData.registerToDataChange(onMapEventDataChanged);
+    widget.event.registerToDataChange(_onEventDataChanged);
   }
 
   @override
   void didUpdateWidget(covariant CalendarEventsTile oldWidget) {
-    // TODO: implement didUpdateWidget
     super.didUpdateWidget(oldWidget);
 
-    if(oldWidget.mapSportEventData != widget.mapSportEventData){
-      oldWidget.mapSportEventData.unregisterToDataChange(onMapEventDataChanged);
-      widget.mapSportEventData.registerToDataChange(onMapEventDataChanged);
+    if(oldWidget.event != widget.event){
+      oldWidget.event.unregisterToDataChange(_onEventDataChanged);
+      widget.event.registerToDataChange(_onEventDataChanged);
     }
   }
 
   @override
   void dispose() {
-    widget.mapSportEventData.unregisterToDataChange(onMapEventDataChanged);
+    widget.event.unregisterToDataChange(_onEventDataChanged);
     super.dispose();
   }
 
-  void onMapEventDataChanged(){
+  void _onEventDataChanged(){
     if(!mounted) return;
     setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
+    final event = widget.event;
+    final colorScheme = Theme.of(context).colorScheme;
+    final sportColor = SportEventUtils.getSportEventColor(event.sportEventType);
 
-    final l10n = AppLocalizations.of(context);
-
-    return Card(
-      child: GestureDetector(
-        onTap: onTileTapped,
-        child: Column(
-          children: [
-            getTileTopBarWidget(l10n),
-            SizedBox(height: 4,),
-            FutureBuilder<Widget>(
-              future: getTileMiddlePanelWidget(),
-              builder: (context, snapshot){
-                if(snapshot.connectionState == ConnectionState.waiting){
-                  return SizedBox(
-                    width: 10,
-                    height: 10,
-                    child: CircularProgressIndicator(),
-                  );
-                }
-
-                if(snapshot.hasError){
-                  return SizedBox(
-                      height: 10,
-                      child: Text("Err")
-                  );
-                }
-
-                if(!snapshot.hasData){
-                  return SizedBox(
-                      height: 10,
-                      child: Text("NoData")
-                  );
-                }
-
-                return snapshot.data!;
-              }
+    return Opacity(
+      opacity: EventUtility.isEventPastDate(event) ? 0.6 : 1,
+      child: PressableScale(
+        pressedScale: 0.98,
+        onTap: () => widget.onTap(event),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: SportM8sRadius.lgAll,
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color.alphaBlend(sportColor.withValues(alpha: 0.14), colorScheme.surfaceContainerHigh),
+                colorScheme.surfaceContainerHigh,
+              ],
             ),
-            Spacer(),
-            getTileBottomPanelWidget(),
-          ],
+            border: Border.all(color: sportColor.withValues(alpha: 0.3)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildHeader(sportColor),
+              const SizedBox(height: 12),
+              _buildFacts(),
+              const SizedBox(height: 12),
+              _buildCapacity(sportColor),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  void onTileTapped(){
-    widget.calendarEventsTileClicked(widget);
-  }
+  Widget _buildHeader(Color sportColor) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
 
-  Widget getTileTopBarWidget(AppLocalizations? appLocalisations){
     return Row(
       children: [
-        Padding(
-            padding: EdgeInsets.fromLTRB(10, 10, 0, 0),
-            child: Container(
-                width: CalendarStaticValues.eventTileSportIconSize,
-                height: CalendarStaticValues.eventTileSportIconSize,
-                decoration: BoxDecoration(
-                  color: SportEventUtils.getSportEventBackgroundColor(type: widget.mapSportEventData.sportEventType),
-                  borderRadius: BorderRadius.circular(7)
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(3.0),
-                  child: SportEventUtils.getTransparentIconBasedOnSportEventType(widget.mapSportEventData.sportEventType, CalendarStaticValues.eventTileSportIconSize * 0.8, CalendarStaticValues.eventTileSportIconSize * 0.8),
-                )
-            )
-        ),
+        SportBadge(sportType: widget.event.sportEventType, size: 44, elevated: false),
+        const SizedBox(width: 12),
         Expanded(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(4, 10, 4, 0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  SportEventUtils.getSportEventTypeToShortLocValue(widget.mapSportEventData.sportEventType, appLocalisations) ,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                  overflow: TextOverflow.fade,
-                  maxLines: 1,
-                  softWrap: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                SportEventUtils.getSportEventTypeToShortLocValue(widget.event.sportEventType, l10n).toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.8,
                 ),
-                //SizedBox(height: 2,),
-                Text(
-                    widget.mapSportEventData.eventName ,
-                    overflow: TextOverflow.fade,
-                    style: Theme.of(context).textTheme.bodySmall,
-                    maxLines: 1,
-                    softWrap: true,
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                widget.event.eventName,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ],
           ),
         ),
-        //Spacer(),
-        Padding(
-          padding: const EdgeInsets.all(3),
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.all(Radius.circular(6)),
-              color: SportM8sColors.tertiaryContainer,
-            ),
-            child:
-              Row(
-                children: [
-                  SizedBox(width: 2,),
-                  Icon(Icons.location_on ,size: 10,),
-                  SizedBox(width: 2,),
-                  FutureBuilder<String>(
-                    future: getDistanceInKilometersStringToEvent(),
-                    builder: (context , snapshot){
-                      if(snapshot.connectionState == ConnectionState.waiting){
-                        return SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(),
-                        );
-                      }
-
-                      if(snapshot.hasError){
-                        return Text("Err");
-                      }
-
-                      if(!snapshot.hasData){
-                        return Text("NoData");
-                      }
-
-                      return Text(snapshot.data! , style: Theme.of(context).textTheme.bodySmall,);
-                    }
-                  ),
-                  SizedBox(width: 2,),
-                ],
-              ),
-          ),
-        )
+        const SizedBox(width: 4),
+        Icon(Icons.chevron_right_rounded, color: theme.colorScheme.onSurfaceVariant),
       ],
     );
   }
 
-  Future<Widget> getTileMiddlePanelWidget() async {
-    // Read the theme before the await: the context may be gone afterwards.
-    final textTheme = Theme.of(context).textTheme;
+  Widget _buildFacts() {
+    final l10n = AppLocalizations.of(context);
 
-    String timeLocationFormated = TimeUtility.getRelativeDayLabel(widget.mapSportEventData.eventStartDate);
-    timeLocationFormated += " ${TimeUtility.formatHourMinute(widget.mapSportEventData.eventDuration)}";
-    String locationShortname = await LocationUtility.getShortPlaceNameFromLatLng(widget.mapSportEventData.position);
-    timeLocationFormated += " $locationShortname";
+    return Consumer(
+      builder: (context, ref, _) {
+        // Both appear once known; until then the chips are simply left out.
+        final placeName = ref.watch(placeNameProvider(widget.event.position)).valueOrNull;
+        final userPosition = ref.watch(currentPositionProvider).valueOrNull;
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(10, 0, 10, 0),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.calendar_month , size: CalendarStaticValues.eventTileCalendarIconSize),
-              Expanded(
-                child: Text(
-                  timeLocationFormated ,
-                  style: textTheme.labelSmall?.copyWith(fontSize: 8),
-                  overflow: TextOverflow.fade,
-                  maxLines: 1,
-                  softWrap: false,
-                ),
+        return Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            InfoChip(
+              icon: Icons.schedule_rounded,
+              label: widget.event.eventDuration.to24h(),
+              color: SportM8sColors.info,
+              dense: true,
+            ),
+            if (placeName != null)
+              InfoChip(
+                icon: Icons.place_rounded,
+                label: placeName,
+                color: SportM8sColors.info,
+                dense: true,
               ),
-            ],
-          ),
-          SizedBox(height: 2,),
-          Text(
-            widget.mapSportEventData.eventDescription,
-            style: textTheme.labelMedium?.copyWith(fontSize: 10),
-            overflow: TextOverflow.ellipsis,
-            maxLines: 4,
-            softWrap: true,
-          ),
-        ],
-      ),
+            if (userPosition != null)
+              InfoChip(
+                icon: Icons.near_me_rounded,
+                label: LocationUtility.getDistanceKmText(userPosition, widget.event.position),
+                color: SportM8sColors.info,
+                dense: true,
+              ),
+            if (widget.isCreator)
+              InfoChip(
+                icon: Icons.star_rounded,
+                label: l10n?.map_Preview_YourEvent ?? 'Your event',
+                color: Theme.of(context).colorScheme.primary,
+                dense: true,
+              ),
+          ],
+        );
+      },
     );
   }
 
-  Widget getTileBottomPanelWidget(){
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: CalendarOverlappingAvatars(
-        participants: widget.mapSportEventData.participantsIDs.values.toList(),
-        imageUrls: [
-          'https://i.pravatar.cc/100?img=1',
-          'https://i.pravatar.cc/100?img=2',
-          'https://i.pravatar.cc/100?img=3',
-        ],
-        currentCount: widget.mapSportEventData.capacity.currentParticipants,
-        maxCount: widget.mapSportEventData.capacity.maxParticipants,
-      ),
-    );
-  }
+  Widget _buildCapacity(Color sportColor) {
+    final theme = Theme.of(context);
+    final capacity = widget.event.capacity;
 
-  Future<String> getDistanceInKilometersStringToEvent() async {
-    final currentPosition = await LocationUtility.loadCurrentUserLocation(LoggerService());
-    return LocationUtility.getDistanceKmText(currentPosition, widget.mapSportEventData.position);
+    return Row(
+      children: [
+        if (widget.event.participantsIDs.isNotEmpty) ...[
+          CalendarOverlappingAvatars(participants: widget.event.participantsIDs.values.toList()),
+          const SizedBox(width: 12),
+        ],
+        Expanded(
+          child: CapacityBar(
+            current: capacity.currentParticipants,
+            max: capacity.maxParticipants,
+            color: sportColor,
+            height: 6,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Text(
+          '${capacity.currentParticipants}/${capacity.maxParticipants}',
+          style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+        ),
+      ],
+    );
   }
 }

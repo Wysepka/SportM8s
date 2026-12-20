@@ -225,6 +225,26 @@
     "event_Updating": "Updating event…",
     "event_SelectLocation_Title": "Event location",
     "event_SelectLocation_Hint": "Move the map to place the pin",
-    "event_SelectLocation_Confirm": "Confirm location"
+    "event_SelectLocation_Confirm": "Confirm location",
+
+    "calendar_Section_Participating": "Your upcoming events",
+    "calendar_Section_Upcoming": "Upcoming events",
+    "calendar_Section_Past": "Your past events",
+    "calendar_Empty_Title": "No events found",
+    "calendar_Empty_Filtered": "Nothing matches your filters. Try another day, sport or distance.",
+    "calendar_Empty_NoEvents": "There are no upcoming events yet. Create one on the map!",
+    "calendar_Filter_AllDays": "All days",
+    "calendar_Filter_AllSports": "All sports",
+    "calendar_Filter_AnyDistance": "Any distance",
+    "calendar_Filter_DistanceUpTo": "Up to {km} km",
+    "@calendar_Filter_DistanceUpTo": {
+        "placeholders": {
+            "km": { "type": "int" }
+        }
+    },
+    "calendar_Filter_Clear": "Clear filters",
+    "calendar_PickDate": "Pick a date",
+    "calendar_PreviousWeek": "Previous week",
+    "calendar_NextWeek": "Next week"
 
 }

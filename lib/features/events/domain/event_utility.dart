@@ -152,9 +152,12 @@ class EventUtility{
   }
 
   static bool isEventPastDate(MapEventData mapEventData){
-    DateTime combinedDateTime = TimeUtility.combineDateAndTime(mapEventData.eventStartDate, mapEventData.eventDuration);
-    return  DateTime.now().compareTo(combinedDateTime) > 0;
+    return DateTime.now().isAfter(eventStart(mapEventData));
   }
+
+  /// The event's start day and start time combined.
+  static DateTime eventStart(MapEventData mapEventData) =>
+      TimeUtility.combineDateAndTime(mapEventData.eventStartDate, mapEventData.eventDuration);
 
   static EventTimeDisplayType eventTimeDisplayType(MapEventData mapEventData , bool isEventCreator){
     if(isEventPastDate(mapEventData)){

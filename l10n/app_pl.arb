@@ -215,5 +215,20 @@
     "event_Updating": "Aktualizowanie wydarzenia…",
     "event_SelectLocation_Title": "Miejsce wydarzenia",
     "event_SelectLocation_Hint": "Przesuń mapę, aby ustawić pinezkę",
-    "event_SelectLocation_Confirm": "Potwierdź lokalizację"
+    "event_SelectLocation_Confirm": "Potwierdź lokalizację",
+
+    "calendar_Section_Participating": "Twoje nadchodzące wydarzenia",
+    "calendar_Section_Upcoming": "Nadchodzące wydarzenia",
+    "calendar_Section_Past": "Twoje minione wydarzenia",
+    "calendar_Empty_Title": "Brak wydarzeń",
+    "calendar_Empty_Filtered": "Nic nie pasuje do filtrów. Wybierz inny dzień, sport lub odległość.",
+    "calendar_Empty_NoEvents": "Nie ma jeszcze nadchodzących wydarzeń. Utwórz pierwsze na mapie!",
+    "calendar_Filter_AllDays": "Wszystkie dni",
+    "calendar_Filter_AllSports": "Wszystkie sporty",
+    "calendar_Filter_AnyDistance": "Dowolna odległość",
+    "calendar_Filter_DistanceUpTo": "Do {km} km",
+    "calendar_Filter_Clear": "Wyczyść filtry",
+    "calendar_PickDate": "Wybierz datę",
+    "calendar_PreviousWeek": "Poprzedni tydzień",
+    "calendar_NextWeek": "Następny tydzień"
 }
