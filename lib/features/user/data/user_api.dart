@@ -88,112 +88,47 @@ class UserApi {
     }
   }
 
-  Future<String> getUserProfileURL() async {
-    try{
-      final result = await _serverService.getDynamicMap("User/profileUrl");
-      if(result.isNotEmpty){
-        return result.entries.first.value;
-      }
-      else{
-        return "https://i.sstatic.net/l60Hf.png";
-      }
-    }
-    catch(error , stacktrace){
-      _logger.error("There was an error while trying to get ProfileURL | E:$error ||| StackTrace:$stacktrace");
-      return "https://i.sstatic.net/l60Hf.png";
-    }
+  /// The signed-in user's photo URL, or an empty string when there is none or
+  /// it can't be loaded (the avatar then shows a letter or an icon).
+  Future<String> getUserProfileURL() => _getPictureURL("User/profileUrl");
+
+  /// Same as [getUserProfileURL], for another user.
+  Future<String> getOtherUserProfileURL(String userID) => _getPictureURL("User/userAvatarUrl/$userID");
+
+  Future<String> _getPictureURL(String endpoint) async {
+    final result = await _serverService.request(HttpMethod.get, endpoint);
+    return switch (result.mapData((payload) => _firstStringOrEmpty(payload.data))) {
+      OkResult<String>(:final data) || OkResultPaginated<String>(:final data) => data,
+      // Already logged by the client.
+      ErrorResult<String>() => "",
+    };
   }
 
-  Future<String> getOtherUserProfileURL(String userID) async{
-    try{
-      final result = await _serverService.getDynamicMap("User/userAvatarUrl/$userID");
-      if(result.isNotEmpty && (result.entries.first.value as String).isNotEmpty){
-        _logger.info("Retrieved UserProfileURL: ${result.entries.first.value}");
-        return result.entries.first.value;
-      }
-      else{
-        return "https://i.sstatic.net/l60Hf.png";
-      }
-    }
-    catch(error , stacktrace){
-      _logger.error("There was an error while trying to get Other User ProfileURL | E:$error ||| StackTrace:$stacktrace");
-      return "https://i.sstatic.net/l60Hf.png";
-    }
+  /// One text field of the signed-in user's profile; empty when not set yet.
+  Future<ApiResult<String>> getProfileDisplayParam(ProfileDisplayPropertyType type) async {
+    final endpoint = switch (type) {
+      ProfileDisplayPropertyType.Name => "User/profileName",
+      ProfileDisplayPropertyType.Surname => "User/profileSurname",
+      ProfileDisplayPropertyType.DisplayName => "User/profileDisplayName",
+    };
+    final result = await _serverService.request(HttpMethod.get, endpoint);
+    return result.mapData((payload) {
+      final value = _firstStringOrEmpty(payload.data);
+      return _legacyPlaceholders.contains(value) ? "" : value;
+    });
   }
 
-  Future<bool> getChangeProfilePictureDisplayStatus() async{
-    try{
-      final result = await _serverService.getDynamicMap("User/profileDisplayChanged");
-      if(result.isNotEmpty){
-        return result["isProfileConfigurable"];
-      }
-      else{
-        return false;
-      }
-    }
-    catch(error , stacktrace){
-      _logger.error("There was an error while trying to get ProfileDisplayChanged | E:$error ||| StackTrace:$stacktrace");
-      return false;
-    }
-  }
+  /// Older app versions put these texts into the profile fields when a value
+  /// was missing, and could save them to the server.
+  static const Set<String> _legacyPlaceholders = {"Profile Name is null", "Error while loading data", "Error"};
 
-  Future<String> getChangeProfileNameStatus() async{
-    try{
-      final result = await _serverService.getDynamicMap("User/profileName");
-      if(result.isNotEmpty && result.entries.first.value != null){
-        return result.entries.first.value;
-      }
-      else if(result.isNotEmpty && result.entries.first.value == null){
-        return "Profile Name is null";
-      }
-      else{
-        return "Error while loading data";
-      }
-    }
-    catch(error , stacktrace){
-      _logger.error("There was an error while trying to get getChangeProfileNameStatus | E:$error ||| StackTrace:$stacktrace");
-      return "Error while loading data";
-    }
-  }
-
-  Future<String> getChangeProfileSurnameStatus() async
-  {
-    try{
-      final result = await _serverService.getDynamicMap("User/profileSurname");
-      if(result.isNotEmpty && result.entries.first.value != null){
-        return result.entries.first.value;
-      }
-      else if(result.isNotEmpty && result.entries.first.value == null){
-        return "Profile Name is null";
-      }
-      else{
-        return "Error while loading data";
-      }
-    }
-    catch(error , stacktrace){
-      _logger.error("There was an error while trying to get getChangeProfileSurnameStatus | E:$error ||| StackTrace:$stacktrace");
-      return "Error while loading data";
-    }
-  }
-
-  Future<String> getChangeProfileDisplayNameStatus() async
-  {
-    try{
-      final result = await _serverService.getDynamicMap("User/profileDisplayName");
-      if(result.isNotEmpty && result.entries.first.value != null){
-        return result.entries.first.value;
-      }
-      else if(result.isNotEmpty && result.entries.first.value == null){
-        return "Profile Name is null";
-      }
-      else{
-        return "Error while loading data";
-      }
-    }
-    catch(error , stacktrace){
-      _logger.error("There was an error while trying to get getChangeProfileDisplayNameStatus | E:$error ||| StackTrace:$stacktrace");
-      return "Error while loading data";
-    }
+  /// The profile endpoints answer with a flat object whose first value is the
+  /// requested field (e.g. `{"profileName": "Jan"}`).
+  static String _firstStringOrEmpty(dynamic data) {
+    final value = data is Map ? data.values.firstOrNull : data;
+    if (value == null) return "";
+    if (value is String) return value;
+    throw FormatException("Expected a text value, got: $data");
   }
 
   /// The backend (Cosmos) ID of the signed-in user. Use `currentUserProvider`
@@ -220,28 +155,16 @@ class UserApi {
     throw FormatException("No user ID in response: $data");
   }
 
-  Future<bool> setProfileDisplayParam(String value, ProfileDisplayPropertyType type) async {
-    try{
-      final typeString = type.name;
-      final result = await _serverService.patch("User/setProfileDisplayParam/$typeString" ,
-        body: {
-          'Value': value,
-          'Type': typeString,
-        },);
-      int resultResponseCode = result['statusCode'];
-      if(resultResponseCode == 200){
-        _logger.info("Successfully updated ProfileDisplayParam with Value: $value with type: $type");
-        return true;
-      }
-      else{
-        _logger.error("Could not update ProfileDisplayParam with Value: $value with type: $type , response code: $resultResponseCode");
-        return false;
-      }
-    }
-    catch(e , stacktrace){
-      _logger.error("There was an error while trying to get setProfileDisplayParam | E:$e  ||| StackTrace:$stacktrace");
-      return false;
-    }
-
+  Future<ApiResult<bool>> setProfileDisplayParam(String value, ProfileDisplayPropertyType type) async {
+    final typeString = type.name;
+    final result = await _serverService.request(
+      HttpMethod.patch,
+      "User/setProfileDisplayParam/$typeString",
+      body: {
+        'Value': value,
+        'Type': typeString,
+      },
+    );
+    return result.mapData((_) => true);
   }
 } 

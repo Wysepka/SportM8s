@@ -30,7 +30,7 @@
     "auth_EmailVeryficationContinue": "Proceed to app",
     "auth_ResetPasswordEmail": "Reset Password",
     "auth_ResetPasswordButton": "Send",
-    "auth_ResetPasswordEmailSuccesfull": "Reset password email delivered succesfully to: `email`",
+    "auth_ResetPasswordEmailSuccesfull": "We sent a password reset link to `email`",
     "auth_ResetPasswordEmailWrong": "Reset password could not be delivered to: `email`",
     "auth_ResetPasswordScreenReturnButton": "Return",
     "auth_ResetPasswordScreenTitle": "Reset password",
@@ -45,14 +45,14 @@
 
     "profile_Title_EditProfile": "Edit Profile",
     "profile_Subtitle_PublicInfo": "Public Info",
-    "profile_Subtitle_UpdatePublicData": "Update your name , surname, and display name shown for other users",
+    "profile_Subtitle_UpdatePublicData": "Set your name, surname and the display name other users will see",
     "profile_Button_Save": "Save",
     "profile_Button_Continue": "Continue",
     "profile_Button_DataMalformed": "Data Malformed",
     "profile_Name": "Name",
     "profile_NameExample": "e.g. John",
     "profile_Surname": "Surname",
-    "profile_SurnameExample": "e.g. John",
+    "profile_SurnameExample": "e.g. Smith",
     "profile_DisplayNameHelper": "What other users will see when displaying your participation in event",
     "profile_DisplayNameLabel": "Display Name",
     "profile_DisplayNameHint": "What other users will see",
@@ -245,6 +245,51 @@
     "calendar_Filter_Clear": "Clear filters",
     "calendar_PickDate": "Pick a date",
     "calendar_PreviousWeek": "Previous week",
-    "calendar_NextWeek": "Next week"
+    "calendar_NextWeek": "Next week",
+
+    "authError_UserDisabled": "This account has been disabled.",
+    "authError_WrongCredentials": "Wrong email or password.",
+    "authError_EmailInUse": "An account with this email already exists.",
+    "authError_WeakPassword": "The password is too weak.",
+    "authError_NotEnabled": "This sign-in method is not available.",
+    "auth_Login_Tagline": "Find people to play sports with near you",
+    "auth_Or": "or",
+    "auth_NoAccount": "New to SportM8s?",
+    "auth_HaveAccount": "Already have an account?",
+    "auth_SignIn_Title": "Welcome back",
+    "auth_SignUp_Title": "Create your account",
+    "auth_ForgotPassword": "Forgot password?",
+    "auth_ShowPassword": "Show password",
+    "auth_HidePassword": "Hide password",
+    "auth_SigningIn": "Signing in…",
+    "auth_CreatingAccount": "Creating account…",
+    "auth_Verify_Title": "Check your inbox",
+    "auth_Verify_Body": "We sent a link to {email}. Open it to confirm your address, then come back here.",
+    "@auth_Verify_Body": {
+        "placeholders": {
+            "email": { "type": "String" }
+        }
+    },
+    "auth_Verify_Check": "I've confirmed it",
+    "auth_Verify_NotYet": "Not confirmed yet. Open the link from the email first.",
+    "auth_Verify_Resend": "Send the email again",
+    "auth_Verify_ResendIn": "Send again in {seconds} s",
+    "@auth_Verify_ResendIn": {
+        "placeholders": {
+            "seconds": { "type": "int" }
+        }
+    },
+    "auth_Verify_Resent": "Email sent. Check the spam folder too.",
+    "auth_Verify_SendFailed": "Your account was created, but the email could not be sent. Send it again.",
+    "auth_Verify_OtherAccount": "Use a different account",
+    "auth_Verified_Body": "Your account is ready.",
+    "auth_Reset_Body": "Enter your email and we'll send you a link to set a new password.",
+    "auth_Reset_Sending": "Sending…",
+    "auth_ResetSuccess_Body": "You can now sign in with your new password.",
+
+    "profile_Onboarding_Title": "Set up your profile",
+    "profile_Saving": "Saving…",
+    "profile_LoadFailed": "Could not load your profile",
+    "profile_SaveFailed": "Could not save your profile"
 
 }

@@ -37,6 +37,10 @@ class $AssetsIllustrationsGen {
   SvgGenImage get brandMark =>
       const SvgGenImage('assets/illustrations/brand_mark.svg');
 
+  /// File path: assets/illustrations/google_logo.svg
+  SvgGenImage get googleLogo =>
+      const SvgGenImage('assets/illustrations/google_logo.svg');
+
   /// File path: assets/illustrations/location_pin.svg
   SvgGenImage get locationPin =>
       const SvgGenImage('assets/illustrations/location_pin.svg');
@@ -46,7 +50,8 @@ class $AssetsIllustrationsGen {
       const SvgGenImage('assets/illustrations/map_illustration.svg');
 
   /// List of all assets
-  List<SvgGenImage> get values => [brandMark, locationPin, mapIllustration];
+  List<SvgGenImage> get values =>
+      [brandMark, googleLogo, locationPin, mapIllustration];
 }
 
 class $AssetsLogosGen {

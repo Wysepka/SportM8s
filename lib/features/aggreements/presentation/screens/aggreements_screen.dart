@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sportm8s/features/aggreements/domain/aggreement_type.dart';
 import 'package:sportm8s/features/aggreements/data/aggreement_storage.dart';
 import 'package:sportm8s/features/aggreements/presentation/screens/privacy_policy_screen.dart';
+import 'package:sportm8s/features/auth/data/auth_service.dart';
 import 'package:sportm8s/features/user/data/profile_storage.dart';
 import 'package:sportm8s/core/logging/logger_service.dart';
 import 'package:sportm8s/shared/theme/sportm8s_theme.dart';
@@ -15,12 +16,7 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class AggreementsScreen extends ConsumerStatefulWidget
 {
-  /// Opened by [AuthGate] for an already signed-in user (app restart) instead
-  /// of after a fresh login. Once all agreements are accepted it goes straight
-  /// to the map when this account already confirmed its profile on this device.
-  final bool resumingSession;
-
-  const AggreementsScreen({super.key, this.resumingSession = false});
+  const AggreementsScreen({super.key});
 
   @override
   ConsumerState<AggreementsScreen> createState() => _AggreementsScreenState();
@@ -215,7 +211,9 @@ class _AggreementsScreenState extends ConsumerState<AggreementsScreen>{
                     if (!mounted) return;
                     final profileStorage = await ref.read(profileStorageProvider.future);
                     if (!context.mounted) return;
-                    final nextRoute = widget.resumingSession && profileStorage.hasConfirmedProfile
+                    // Each account is asked for its profile only once.
+                    final firebaseUid = ref.read(authServiceProvider).currentUser?.uid;
+                    final nextRoute = firebaseUid != null && profileStorage.hasConfirmedProfile(firebaseUid)
                         ? '/map-root-screen'
                         : '/change-profile-screen';
                     _logger.info('All agreements accepted, navigating to $nextRoute');

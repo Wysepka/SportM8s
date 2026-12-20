@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sportm8s/features/user/data/profile_storage.dart';
+import 'package:sportm8s/features/user/application/user_avatar_provider.dart';
+import 'package:sportm8s/features/user/presentation/widgets/profile_picture_widget.dart';
 import 'package:sportm8s/shared/feedback/confirm_dialog.dart';
 import 'package:sportm8s/shared/theme/sportm8s_tokens.dart';
 import 'package:sportm8s/shared/widgets/info_chip.dart';
@@ -28,21 +29,11 @@ class MapEventParticipantWidget extends ConsumerStatefulWidget{
 
 class _MapEventParticipantWidget extends ConsumerState<MapEventParticipantWidget>{
 
-  /// Created once per participant, not on every build.
-  Future<String>? _pictureFuture;
-  String? _pictureFutureForID;
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-
-    final storage = ref.watch(profileStorageProvider).valueOrNull;
-    if (storage != null && _pictureFutureForID != widget.participantID) {
-      _pictureFutureForID = widget.participantID;
-      _pictureFuture = storage.getOtherUserPictureURL(ref, widget.participantID);
-    }
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 4),
@@ -54,13 +45,10 @@ class _MapEventParticipantWidget extends ConsumerState<MapEventParticipantWidget
       ),
       child: Row(
         children: [
-          FutureBuilder<String>(
-            future: _pictureFuture,
-            builder: (context, snapshot) => _ParticipantAvatar(
-              name: widget.displayName,
-              radius: widget.profileAvatarRadius,
-              pictureUrl: snapshot.data,
-            ),
+          ProfilePictureWidget(
+            name: widget.displayName,
+            pictureRadius: widget.profileAvatarRadius,
+            pictureUrl: ref.watch(userAvatarUrlProvider(widget.participantID)).valueOrNull,
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -110,37 +98,5 @@ class _MapEventParticipantWidget extends ConsumerState<MapEventParticipantWidget
     );
     if (!confirmed || !mounted) return;
     widget.deleteParticipantCallback?.call(widget);
-  }
-}
-
-/// Photo when available; the first letter of the name meanwhile / otherwise.
-class _ParticipantAvatar extends StatelessWidget {
-  final String name;
-  final double radius;
-  final String? pictureUrl;
-
-  const _ParticipantAvatar({required this.name, required this.radius, required this.pictureUrl});
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final initial = name.trim().isEmpty ? '?' : name.trim().characters.first.toUpperCase();
-    final hasPicture = pictureUrl != null && pictureUrl!.startsWith('http');
-
-    return CircleAvatar(
-      radius: radius,
-      backgroundColor: colorScheme.primary.withValues(alpha: 0.18),
-      foregroundImage: hasPicture ? NetworkImage(pictureUrl!) : null,
-      // A broken URL keeps showing the initial instead of throwing.
-      onForegroundImageError: hasPicture ? (_, __) {} : null,
-      child: Text(
-        initial,
-        style: TextStyle(
-          color: colorScheme.primary,
-          fontWeight: FontWeight.w800,
-          fontSize: radius * 0.85,
-        ),
-      ),
-    );
   }
 }
