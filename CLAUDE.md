@@ -58,8 +58,8 @@ fvm flutter analyze                        # uses analysis_options.yaml (flutter
 fvm flutter test test/features
 ```
 
-Tests cover agreements, auth, calendar, credits and profile (`test/features/`); the map, the engine and the
-event forms have none yet. `test/widget_test.dart` is the default counter scaffold and **always
+Tests cover agreements, auth, calendar, credits, profile and the event place search (`test/features/`); the
+main map, the engine and the event forms have none yet. `test/widget_test.dart` is the default counter scaffold and **always
 fails**, so run `test/features`, not the whole folder.
 
 ## Tech stack at a glance

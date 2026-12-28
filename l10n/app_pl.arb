@@ -192,6 +192,12 @@
     "event_SelectLocation_Title": "Miejsce wydarzenia",
     "event_SelectLocation_Hint": "Przesuń mapę, aby ustawić pinezkę",
     "event_SelectLocation_Confirm": "Potwierdź lokalizację",
+    "event_PlaceSearch_Hint": "Szukaj ulicy lub miejsca",
+    "event_PlaceSearch_Empty": "Nie znaleziono miejsc",
+    "event_PlaceSearch_Failed": "Wyszukiwanie nie powiodło się. Spróbuj ponownie.",
+    "event_Section_Place": "Miejsce",
+    "event_Place_Loading": "Sprawdzanie nazwy miejsca…",
+    "event_Place_Unknown": "Nieznane miejsce",
 
     "calendar_Section_Participating": "Twoje nadchodzące wydarzenia",
     "calendar_Section_Upcoming": "Nadchodzące wydarzenia",

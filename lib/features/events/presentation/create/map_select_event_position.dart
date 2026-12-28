@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sportm8s/core/logging/logger_service.dart';
 import 'package:sportm8s/core/location/location_utility.dart';
+import 'package:sportm8s/core/location/place_search_api.dart';
+import 'package:sportm8s/core/network/api_result.dart';
+import 'package:sportm8s/features/events/presentation/create/widgets/place_search_field.dart';
 import 'package:sportm8s/gen/assets.gen.dart';
 import 'package:sportm8s/shared/animations/fade_slide_in.dart';
 import 'package:sportm8s/shared/theme/sportm8s_tokens.dart';
@@ -12,8 +16,9 @@ import 'package:sportm8s/features/map/presentation/map_view_initializer.dart';
 import 'package:sportm8s/features/map/presentation/panels/map_location_pin_widget.dart';
 import 'package:vector_map_tiles/vector_map_tiles.dart';
 
-/// Step 1 of creating an event: move the map under a fixed centre pin, then
-/// confirm. The map centre (= the pin tip) becomes the event position.
+/// Step 1 of creating an event: search for a place and / or move the map under
+/// a fixed centre pin, then confirm. The map centre (= the pin tip) becomes the
+/// event position.
 class MapSelectEventPosition extends StatefulWidget{
 
   final MapViewDataContainer mapViewDataContainer;
@@ -35,17 +40,46 @@ class _MapSelectEventPosition extends State<MapSelectEventPosition> with TickerP
   /// The pin lifts while the map is being dragged and drops when it stops.
   bool _isMoving = false;
 
+  final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocusNode = FocusNode(debugLabel: "PlaceSearchFocusNode");
+
   @override
   void initState() {
     super.initState();
 
     mapAnimations = MapAnimations(mapController: mapController, vsync: this , mapViewDataContainer: widget.mapViewDataContainer);
+    widget.mapViewDataContainer.addListener(_onMapPositionChanged);
   }
 
   @override
   void dispose() {
+    widget.mapViewDataContainer.removeListener(_onMapPositionChanged);
     mapAnimations.dispose();
+    _searchController.dispose();
+    _searchFocusNode.dispose();
     super.dispose();
+  }
+
+  /// Forgets the picked place once the pin is too far from it.
+  void _onMapPositionChanged(){
+    final container = widget.mapViewDataContainer;
+    // While flying to a place the map is still far away from it.
+    if(mapAnimations.isAnimating || container.selectedPlace == null || container.isNearSelectedPlace){
+      return;
+    }
+    container.selectedPlace = null;
+    _searchController.clear();
+  }
+
+  Future<ApiResult<List<PlaceSuggestion>>> _searchPlaces(String query) =>
+      ProviderScope.containerOf(context, listen: false)
+          .read(placeSearchApiProvider)
+          .search(query, near: widget.mapViewDataContainer.position);
+
+  void _onPlaceSelected(PlaceSuggestion place){
+    mapAnimations.animateTo(destination: place.position, zoom: place.zoom);
+    // After animateTo: its first tick still reports the old position.
+    widget.mapViewDataContainer.selectedPlace = place;
   }
 
   @override
@@ -64,6 +98,9 @@ class _MapSelectEventPosition extends State<MapSelectEventPosition> with TickerP
             maxZoom: 16,
             cameraConstraint: CameraConstraint.containCenter(bounds: LocationUtility.polandLatLngBounds),
             onMapEvent: (event){
+              // The user takes over: stop flying to a place, close the search.
+              if (event is MapEventMoveStart || event is MapEventDoubleTapZoomStart) mapAnimations.stop();
+              if (event is MapEventMoveStart || event is MapEventTap) _searchFocusNode.unfocus();
               if (event is MapEventDoubleTapZoomEnd ||
                   event is MapEventDoubleTapZoomStart
                   || event is MapEventMoveStart ||
@@ -97,10 +134,27 @@ class _MapSelectEventPosition extends State<MapSelectEventPosition> with TickerP
         Positioned(
           left: 16,
           right: 80,
-          top: 16,
+          top: 76,
           child: FadeSlideIn(
             offset: const Offset(0, -0.6),
             child: _HintPill(text: l10n?.event_SelectLocation_Hint ?? "Move the map to place the pin"),
+          ),
+        ),
+
+        // Above the hint, so the result list covers it.
+        Positioned(
+          left: 16,
+          right: 80,
+          top: 16,
+          child: FadeSlideIn(
+            offset: const Offset(0, -0.6),
+            child: PlaceSearchField(
+              controller: _searchController,
+              focusNode: _searchFocusNode,
+              onSearch: _searchPlaces,
+              onSelected: _onPlaceSelected,
+              onCleared: () => widget.mapViewDataContainer.selectedPlace = null,
+            ),
           ),
         ),
 
@@ -129,6 +183,10 @@ class _MapSelectEventPosition extends State<MapSelectEventPosition> with TickerP
   }
 
   void onConfirmedLocationClicked(BuildContext context){
+    mapAnimations.stop();
+    _searchFocusNode.unfocus();
+    // The point under the pin right now, also when the map was still gliding.
+    widget.mapViewDataContainer.setMapPosition(mapController.camera.center);
     widget.onConfirmedLocationCallback(context);
   }
 

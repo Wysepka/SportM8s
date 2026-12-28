@@ -208,6 +208,12 @@
     "event_SelectLocation_Title": "Event location",
     "event_SelectLocation_Hint": "Move the map to place the pin",
     "event_SelectLocation_Confirm": "Confirm location",
+    "event_PlaceSearch_Hint": "Search street or place",
+    "event_PlaceSearch_Empty": "No places found",
+    "event_PlaceSearch_Failed": "Search failed. Try again.",
+    "event_Section_Place": "Place",
+    "event_Place_Loading": "Checking the place name…",
+    "event_Place_Unknown": "Unknown place",
 
     "calendar_Section_Participating": "Your upcoming events",
     "calendar_Section_Upcoming": "Upcoming events",

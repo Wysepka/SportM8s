@@ -16,6 +16,7 @@ class MapAnimations {
   LatLng? _targetCenter;
   double? _startZoom;
   double? _targetZoom;
+  Curve _curve = Curves.easeInOut;
 
   MapAnimations({
     required this.mapController,
@@ -43,25 +44,18 @@ class MapAnimations {
     _startZoom = camera.zoom;
     _targetZoom = zoom;
 
-    _animationController
-      ..stop()
-      ..reset();
-
-    final animation = CurvedAnimation(
-      parent: _animationController,
-      curve: curve,
-    );
-
-    _animationController.removeListener(_onTick);
-    _animationController.addListener(() {
-      _onTickWithValue(animation.value);
-    });
+    _curve = curve;
 
     _animationController.forward(from: 0);
   }
 
+  bool get isAnimating => _animationController.isAnimating;
+
+  /// Leaves the map where it is, e.g. when the user starts dragging it.
+  void stop() => _animationController.stop();
+
   void _onTick() {
-    _onTickWithValue(_animationController.value);
+    _onTickWithValue(_curve.transform(_animationController.value));
   }
 
   void _onTickWithValue(double t) {

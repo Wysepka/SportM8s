@@ -87,6 +87,16 @@ All methods return `ApiResult` except `fetchUpdate`.
 - There is no server-side creator check: the app compares `event.creatorID` with
   `currentUserProvider` locally.
 
+- Events carry an optional `eventPlaceName` (POI / street name). It is sent only when known; the server
+  must store and return it for other users to see it.
+
+### `PlaceSearchApi` (`core/location/place_search_api.dart`, `placeSearchApiProvider`)
+- `search(query, near:)` → `ApiResult<List<PlaceSuggestion>>` from `GET Places/search?q&lat&lon`. The server
+  forwards it to its own Photon instance (OpenStreetMap data) and returns Photon's GeoJSON. The position
+  is rounded to about 1 km. Results are limited to Poland.
+- **The endpoint is not on the server yet** (December 2026): until it is, the search box shows "Search
+  failed" and the pin has to be placed by hand.
+
 ### `UserApi` (`features/user/data/user_api.dart`, `userApiProvider`)
 - `getUserID()` → `ApiResult<String>` — use `currentUserProvider` instead of calling it directly.
 - `updateUserData(user, client, token)` — called by `AuthConnectionApi` for a new user.
@@ -117,6 +127,7 @@ Both keep only flags, keyed by Firebase uid, and never call the server. The flag
 | PATCH  | `SportMap/updateSportEvent` | edit event |
 | PATCH  | `SportMap/removeParticipantFromEvent` | creator removes a participant |
 | DELETE | `SportMap/deleteSportEvent/{eventID}` | delete event |
+| GET    | `Places/search?q&lat&lon` | street / POI search (server part still to be built) |
 | POST   | `User/getUsersDisplayName` | participant display names |
 | GET    | `User/getUserID` | `currentUserProvider` |
 | PATCH  | `User/agreements` · GET `user/agreement/{name}` | agreements |

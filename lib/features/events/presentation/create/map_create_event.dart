@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:sportm8s/core/location/location_providers.dart';
+import 'package:sportm8s/features/events/presentation/widgets/event_place_section.dart';
 import 'package:sportm8s/features/events/presentation/sport_utility.dart';
 import 'package:sportm8s/features/events/presentation/widgets/max_participants_field.dart';
 import 'package:sportm8s/features/events/presentation/widgets/sport_type_picker.dart';
@@ -21,11 +24,15 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 class MapCreateEventPanel extends StatefulWidget{
   final void Function(MapEventData , BuildContext) onApplyClicked;
   final EventsApi serverSportService;
+  /// Chosen on the previous screen; here only used for the place name.
+  final LatLng position;
+  /// Place picked in the search box, `null` when only the pin was moved.
+  final String? selectedPlaceName;
 
   @override
   State<StatefulWidget> createState() => _MapCreateEventPanel();
 
-  const MapCreateEventPanel(this.onApplyClicked , this.serverSportService, {super.key});
+  const MapCreateEventPanel(this.onApplyClicked , this.serverSportService, {super.key, required this.position, this.selectedPlaceName});
 }
 
 class _MapCreateEventPanel extends State<MapCreateEventPanel>{
@@ -89,6 +96,7 @@ class _MapCreateEventPanel extends State<MapCreateEventPanel>{
           ],
         ),
       ),
+      EventPlaceSection(placeName: widget.selectedPlaceName ?? '', position: widget.position),
       CardContainer(
         title: l10n?.event_Title_SportType ?? "Sport Type",
         icon: Icons.sports_rounded,
@@ -140,8 +148,14 @@ class _MapCreateEventPanel extends State<MapCreateEventPanel>{
       return;
     }
 
+    // The same name the Place card shows. Empty while it isn't known.
+    final placeName = widget.selectedPlaceName ??
+        ProviderScope.containerOf(context, listen: false).read(placeNameProvider(widget.position)).valueOrNull ??
+        '';
+
     MapEventData mapEventData = MapEventData(
         eventName: _controller.eventNameValue,
+        eventPlaceName: placeName,
         eventDescription: _controller.eventDescriptionValue,
         sportEventType: _controller.sportEventTypeValue,
         //This is zero, but in MapSideView is providing a value

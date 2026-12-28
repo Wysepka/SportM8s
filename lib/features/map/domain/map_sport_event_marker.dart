@@ -48,6 +48,7 @@ class MapSportEventData
         eventStartDate: DateTime.tryParse(value["eventDateTime"] as String? ?? '') ?? DateTime.now(),
         eventDuration: parseTimeOfDay(value["eventTime"] as String?),
         capacity: Capacity.fromJson(value['capacity'] as Map<String, dynamic>?),
+        eventPlaceName: value['eventPlaceName'] as String? ?? '',
     );
 
     Marker marker = _buildMarker(position, markerData.mapIconEvent(eventData));

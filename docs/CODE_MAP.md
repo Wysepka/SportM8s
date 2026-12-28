@@ -52,7 +52,8 @@ lib/
 │   ├── logging/                      # logger_config (LoggerConfig, `log`), logger_service ([WYSPA WORKS] prefix)
 │   ├── state_machine/                # StateInstance, StateMachineResolver (generic FSM)
 │   ├── location/                     # location_utility (user location, distances, Poland bounds, place names),
-│   │                                 #   location_providers (currentPositionProvider, placeNameProvider), location_name_utility
+│   │                                 #   location_providers (currentPositionProvider, placeNameProvider), location_name_utility,
+│   │                                 #   place_search_api (PlaceSearchApi, PlaceSuggestion: search by street / POI name)
 │   ├── time/                         # time_utility, calendar_week_day (CalendarWeekDay enum)
 │   └── extensions/                   # date_time_formatting (DateTime/TimeOfDay), input_formatters (GreaterThanFormatter)
 │
@@ -118,12 +119,13 @@ lib/
     │       ├── controllers/map_modify_event_controller.dart
     │       ├── validators/map_modify_event_validator.dart
     │       ├── preview/event_preview_sheet.dart  # showEventPreviewSheet: quick look after a marker tap
-    │       ├── create/                    # map_create_event (MapCreateEventPanel), map_select_event_position, widgets/date_picker
+    │       ├── create/                    # map_create_event (MapCreateEventPanel), map_select_event_position,
+    │       │                              #   widgets/date_picker, widgets/place_search_field
     │       ├── edit/                      # map_edit_event (MapEditEvent), widgets/update + delete buttons
     │       ├── join/                      # map_join_event, map_event_join_scroll_view, widgets/map_event_join_button
     │       └── widgets/                   # sport_badge, event_hero_header, event_participants_section, sport_type_picker,
     │                                      #   max_participants_field, map_event_panel_container, map_event_text_field_widget,
-    │                                      #   map_event_participant_widget
+    │                                      #   map_event_participant_widget, event_place_section
     │
     ├── map/
     │   ├── engine/                        # sport_event_engine (10s poll), sport_event_repository (id-diff),
@@ -212,6 +214,7 @@ Enum value names are part of the wire format (sent via `.name`), so they stay Up
 | Get the current backend user | `lib/features/user/application/current_user_provider.dart` |
 | Read / save the user's profile | `lib/features/user/application/user_profile_provider.dart` |
 | Get the user's position or a place name | `lib/core/location/location_providers.dart` |
+| Change the street / place search | `lib/core/location/place_search_api.dart` |
 | Find an enum | see "Where the enums live" above |
 | Change how events load / the poll loop | `lib/features/map/engine/sport_event_engine.dart` |
 | Change marker rendering | `lib/features/map/presentation/markers/map_icon.dart` |

@@ -213,6 +213,7 @@ class _MapEditEvent extends ConsumerState<MapEditEvent>{
           eventDescription: _controller.eventDescriptionValue,
           sportEventType: _controller.sportEventTypeValue,
           position: widget.mapEventData.position,
+          eventPlaceName: widget.mapEventData.eventPlaceName,
           capacity: Capacity(maxParticipants: _controller.maxParticipantsValue, currentParticipants: widget.mapEventData.capacity.currentParticipants),
           eventID: widget.mapEventData.eventID,
           creatorID: widget.mapEventData.creatorID,

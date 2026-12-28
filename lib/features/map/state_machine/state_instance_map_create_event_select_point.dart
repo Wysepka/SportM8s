@@ -28,11 +28,15 @@ class StateInstanceMapCreateEventSelectPoint extends StateInstance{
     }
     if(context.mounted) {
       isViewOpened = true;
+      // A place picked for an earlier event must not name this one.
+      mapInitializationDataResult.selectedPlace = null;
       pushStateRoute(
         context,
         MaterialPageRoute(
             builder: (context) =>
                 Scaffold(
+                  // The keyboard covers the map instead of squeezing it.
+                  resizeToAvoidBottomInset: false,
                   appBar: AppBar(
                     title: Text(AppLocalizations.of(context)?.event_SelectLocation_Title ?? "Event location"),
                   ),

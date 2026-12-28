@@ -10,17 +10,15 @@ import 'package:sportm8s/shared/theme/sportm8s_tokens.dart';
 import 'package:sportm8s/shared/widgets/info_chip.dart';
 
 /// Top card of an event screen: sport badge, sport name, event name on a
-/// gradient tinted with the sport colour, then fact chips (date, time, place
-/// and any [extraChips], e.g. a status).
+/// gradient tinted with the sport colour, then fact chips (date, time and any
+/// [extraChips], e.g. a status).
 class EventHeroHeader extends StatelessWidget {
   final MapEventData event;
-  final Future<String>? placeNameFuture;
   final List<Widget> extraChips;
 
   const EventHeroHeader({
     super.key,
     required this.event,
-    this.placeNameFuture,
     this.extraChips = const [],
   });
 
@@ -99,19 +97,6 @@ class EventHeroHeader extends StatelessWidget {
                 label: event.eventDuration.to24h(),
                 color: SportM8sColors.info,
               ),
-              if (placeNameFuture != null)
-                FutureBuilder<String>(
-                  future: placeNameFuture,
-                  builder: (context, snapshot) {
-                    // Only shown once known: a geocoding failure just hides it.
-                    if (!snapshot.hasData || snapshot.data!.isEmpty) return const SizedBox.shrink();
-                    return InfoChip(
-                      icon: Icons.place_rounded,
-                      label: snapshot.data!,
-                      color: SportM8sColors.info,
-                    );
-                  },
-                ),
               ...extraChips,
             ],
           ),

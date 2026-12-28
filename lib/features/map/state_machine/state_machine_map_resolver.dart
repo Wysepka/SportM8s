@@ -23,7 +23,7 @@ class StateMachineMapResolver extends StateMachineResolver{
   void init(BuildContext context){
     StateInstanceMapIdle mapIdleState = StateInstanceMapIdle(this , mapInitializationDataResult);
     StateInstanceMapCreateEventSelectPoint selectPointState = StateInstanceMapCreateEventSelectPoint(this , mapSideViewController , mapInitializationDataResult , sportEventEngine);
-    StateInstanceMapCreateEventScreen eventScreenState = StateInstanceMapCreateEventScreen(this ,sportEventEngine.sportService , mapCallbacksContainer.onCreateEventCallback);
+    StateInstanceMapCreateEventScreen eventScreenState = StateInstanceMapCreateEventScreen(this ,sportEventEngine.sportService , mapCallbacksContainer.onCreateEventCallback , mapInitializationDataResult);
     StateInstanceMapJoinEvent mapJoinEvent = StateInstanceMapJoinEvent(this , mapCallbacksContainer.getCurrentMapEventData , sportEventEngine);
     StateInstanceMapEditEvent mapEditEvent = StateInstanceMapEditEvent(this, mapCallbacksContainer.getCurrentMapEventData, mapCallbacksContainer.onEditEventCallback , sportEventEngine);
 

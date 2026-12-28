@@ -218,7 +218,11 @@ In-place updates of one event reach its widgets through `MapEventData.registerTo
     `MapModifyEventValidator`; builds a `MapEventData` with a placeholder position (real position
     injected in `MapSideView`).
   - `create/map_select_event_position.dart` — full-screen map to pick the coordinates; the pin's tip
-    marks the point and lifts while the map moves.
+    marks the point and lifts while the map moves. `create/widgets/place_search_field.dart` on top
+    finds a street / POI and flies to it. The picked place is `MapViewDataContainer.selectedPlace`; it is
+    dropped once the pin is more than 1 km away.
+  - `widgets/event_place_section.dart` — read-only "Place" card on the create and join screens:
+    `eventPlaceName`, or a name looked up from the position (`placeNameProvider`) when it is empty.
   - `edit/map_edit_event.dart` — `MapEditEvent` (`ConsumerStatefulWidget`): the same cards **plus the
     participants list** with remove, and Save / Delete buttons. Removing and deleting ask for
     confirmation; errors via `showApiError`.

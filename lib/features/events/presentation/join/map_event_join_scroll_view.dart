@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sportm8s/core/location/location_utility.dart';
+import 'package:sportm8s/features/events/presentation/widgets/event_place_section.dart';
 import 'package:sportm8s/features/events/domain/event_enums.dart';
 import 'package:sportm8s/features/events/domain/event_utility.dart';
 import 'package:sportm8s/features/events/presentation/widgets/event_hero_header.dart';
@@ -35,7 +35,6 @@ class MapEventJoinScrollView extends StatefulWidget{
 
 class _MapEventJoinScrollView extends State<MapEventJoinScrollView>{
   late Future<List<UserDisplayNameIDDTO>> _participantsFuture;
-  late final Future<String> _placeNameFuture;
   // Local copy: refreshed from the repository after join/leave.
   late MapEventData _mapEventData;
 
@@ -44,8 +43,6 @@ class _MapEventJoinScrollView extends State<MapEventJoinScrollView>{
     super.initState();
     _mapEventData = widget.mapEventData;
     _participantsFuture = _getEventParticipantsDisplayNames();
-    _placeNameFuture = LocationUtility.getShortPlaceNameFromLatLng(_mapEventData.position)
-        .then((name) => name == 'Unknown place' ? '' : name);
   }
 
   @override
@@ -59,11 +56,11 @@ class _MapEventJoinScrollView extends State<MapEventJoinScrollView>{
           final statusChip = _statusChip(ref.watch(currentUserProvider).valueOrNull, l10n);
           return EventHeroHeader(
             event: _mapEventData,
-            placeNameFuture: _placeNameFuture,
             extraChips: [if (statusChip != null) statusChip],
           );
         },
       ),
+      EventPlaceSection(placeName: _mapEventData.eventPlaceName, position: _mapEventData.position),
       if (_mapEventData.eventDescription.trim().isNotEmpty)
         CardContainer(
           title: l10n?.event_Title_EventDescription ?? "Event Description",

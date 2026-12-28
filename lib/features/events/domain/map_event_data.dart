@@ -11,6 +11,8 @@ class MapEventData
   String eventDescription;
   SportEventType sportEventType;
   final LatLng position;
+  /// POI / street name picked by the creator. Empty when unknown (older events).
+  String eventPlaceName;
   Capacity capacity;
   final String eventID;
   final String creatorID;
@@ -31,6 +33,7 @@ class MapEventData
       required this.eventStartDate,
       required this.eventDuration,
       required this.capacity,
+      this.eventPlaceName = '',
   });
 
   MapEventData copyProvidePosition(MapEventData mapEventData, LatLng position){
@@ -45,6 +48,7 @@ class MapEventData
         eventStartDate: mapEventData.eventStartDate,
         eventDuration: mapEventData.eventDuration,
         capacity: mapEventData.capacity,
+        eventPlaceName: mapEventData.eventPlaceName,
     );
   }
 
@@ -61,6 +65,7 @@ class MapEventData
   Map<String, dynamic> _toWireJson({required bool includeEventID, required int currentParticipants}) => {
     'eventName': eventName,
     'eventDescription': eventDescription,
+    if (eventPlaceName.isNotEmpty) 'eventPlaceName': eventPlaceName,
     'sportEventType': sportEventType.index,
     if (includeEventID) 'eventID': eventID,
     'eventPosition': {
@@ -86,6 +91,10 @@ class MapEventData
     }
     if(eventDescription != otherMatching.eventDescription){
       eventDescription = otherMatching.eventDescription;
+      invokeOnDataChangedCallbacks();
+    }
+    if(eventPlaceName != otherMatching.eventPlaceName){
+      eventPlaceName = otherMatching.eventPlaceName;
       invokeOnDataChangedCallbacks();
     }
     if(sportEventType != otherMatching.sportEventType){
