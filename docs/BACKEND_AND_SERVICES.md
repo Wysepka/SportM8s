@@ -1,7 +1,7 @@
 # SportM8s — Backend & Services
 
 How the Flutter app talks to the outside world. For the widgets that consume this, see
-`ARCHITECTURE.md`. Paths are as of the 2026-12-06 folder reorganization.
+`ARCHITECTURE.md`. Up to date with the UI/UX rework of December 2026.
 
 ## The big picture
 
@@ -44,8 +44,8 @@ How the Flutter app talks to the outside world. For the widgets that consume thi
   — sends an authenticated request to `/api/<endpoint>`, 10 s timeout, removes the envelope.
   **Never throws**: missing user, timeout, socket/TLS/client errors and bad JSON all come back as
   `ErrorResult` with an `ApiErrorCodes` value.
-- Legacy throwing API, kept only for `UserApi` until it is migrated: `post`, `patch`,
-  `getDynamicMap` (throw `HttpException` on failure).
+- Legacy throwing API: `post`, `patch`, `getDynamicMap` (throw `HttpException` on failure). Only
+  `UserApi.resetAllAgreements` still uses one (`post`), and nothing calls that. Don't use them.
 
 ### Result types
 - **`api_result.dart`** — sealed `ApiResult<T>` (`success`, `statusCode`):
@@ -67,7 +67,8 @@ How the Flutter app talks to the outside world. For the widgets that consume thi
 ### Showing errors (`lib/shared/feedback/api_error_snackbar.dart`)
 `showApiError(context, result, {failedAction})` — logs the error and shows a localized SnackBar
 for an `ErrorResult` (no-op on success). Returns `true` when an error was shown:
-`if (showApiError(context, result)) return;`.
+`if (showApiError(context, result)) return;`. `apiErrorMessage(l10n, errorResult)` gives only the
+text, for error states inside a screen.
 
 ## Feature APIs
 
@@ -75,7 +76,6 @@ for an `ErrorResult` (no-op on success). Returns `true` when an error was shown:
 - `connectToServer(APIAuthConnectionType)` → `POST /api/auth/connect` with
   `{authConnectionType: "login" | "signin"}` (mapped by `AuthConnectionTypeMapper`). On
   `isNewUser` it calls `UserApi.updateUserData`. Handles 500 and a manual 307 redirect. Returns `bool`.
-- `testConnection()` → `GET /api/auth/health` (diagnostic logging only).
 
 ### `EventsApi` (`features/events/data/events_api.dart`, `eventsApiProvider`)
 All methods return `ApiResult` except `fetchUpdate`.
@@ -92,21 +92,25 @@ All methods return `ApiResult` except `fetchUpdate`.
 ### `UserApi` (`features/user/data/user_api.dart`, `userApiProvider`)
 - `getUserID()` → `ApiResult<String>` — use `currentUserProvider` instead of calling it directly.
 - `updateUserData(user, client, token)` — called by `AuthConnectionApi` for a new user.
-- Agreements: `updateAgreement`, `resetAllAgreements`, `checkAgreementStatus` (legacy throwing calls).
-- Profile: `getUserProfileURL`, `getOtherUserProfileURL`, `getChangeProfilePictureDisplayStatus`,
-  `getChangeProfileNameStatus` / `Surname` / `DisplayName`, `setProfileDisplayParam`.
+- Agreements: `checkAgreementStatus(name)`, `updateAgreement(…)` → `ApiResult<bool>`. Use
+  `pendingAggreementsProvider` instead of calling them directly. (`resetAllAgreements` is unused.)
+- Profile: `getProfileDisplayParam(type)` → `ApiResult<String>`, `setProfileDisplayParam(value, type)` →
+  `ApiResult<bool>`, one request per field. Use `userProfileProvider` to load and save.
+- Pictures: `getUserProfileURL`, `getOtherUserProfileURL(userID)` → plain `String`, empty when there is
+  none or the request failed. For other users use `userAvatarUrlProvider`, which caches it.
 
 ### Local storage wrappers (SharedPreferences)
-- `AggreementStorage` (`features/aggreements/data/aggreement_storage.dart`) — agreement flags; a
-  local `true` is confirmed with the server (`checkAgreementStatus`); accepting notifies the server.
-- `ProfileStorage` (`features/user/data/profile_storage.dart`) — profile reads/writes through
-  `UserApi` + the local `ProfileDisplayChanged` flag (`hasConfirmedProfile`, cleared on sign-out).
+Both keep only flags, keyed by Firebase uid, and never call the server. The flags survive signing out.
+- `AggreementStorage` (`features/aggreements/data/aggreement_storage.dart`) — what the server already
+  confirmed as accepted. Read only when the server can't answer.
+- `ProfileStorage` (`features/user/data/profile_storage.dart`) — `hasConfirmedProfile` /
+  `markProfileConfirmed`. An older app-wide flag (`ProfileDisplayChanged`) is moved to the account
+  that signs out (`releaseLegacyFlag`).
 
 ## Known endpoints (as used by the app; all under `/api/`)
 
 | Method | Path | Used by |
 |--------|------|---------|
-| GET    | `auth/health` | `AuthConnectionApi.testConnection` |
 | POST   | `auth/connect` | `AuthConnectionApi.connectToServer` (login/signup handshake) |
 | POST   | `user/update` | `UserApi.updateUserData` (new user) |
 | GET    | `SportMap/getSportEvents?pageSize&continuationToken` | event polling |
@@ -118,8 +122,8 @@ All methods return `ApiResult` except `fetchUpdate`.
 | GET    | `SportMap/{eventID}/isCurrentUserEventCreator` | (unused by UI now) |
 | POST   | `User/getUsersDisplayName` | participant display names |
 | GET    | `User/getUserID` | `currentUserProvider` |
-| PATCH  | `User/agreements` · POST `User/agreementsReset` · GET `user/agreement/{name}` | agreements |
-| GET    | `User/profileUrl`, `User/userAvatarUrl/{userID}`, `User/profileDisplayChanged`, `User/profileName`, `User/profileSurname`, `User/profileDisplayName` | profile reads |
+| PATCH  | `User/agreements` · GET `user/agreement/{name}` · POST `User/agreementsReset` (unused) | agreements |
+| GET    | `User/profileUrl`, `User/userAvatarUrl/{userID}`, `User/profileName`, `User/profileSurname`, `User/profileDisplayName` | profile reads |
 | PATCH  | `User/setProfileDisplayParam/{type}` | profile writes |
 
 ## Networking notes
