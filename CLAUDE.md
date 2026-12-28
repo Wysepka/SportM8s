@@ -53,10 +53,14 @@ fvm flutter gen-l10n
 
 # Static analysis (expected result: "No issues found!")
 fvm flutter analyze                        # uses analysis_options.yaml (flutter_lints)
+
+# Tests (expected result: all pass)
+fvm flutter test test/features
 ```
 
-There is effectively **no test suite** — only the default `test/widget_test.dart` counter
-scaffold (it pumps `SportM8sApp` and fails at runtime). Tests are Phase 1 step 6 of the plan.
+Tests cover agreements, auth, calendar and profile (`test/features/`); the map, the engine and the
+event forms have none yet. `test/widget_test.dart` is the default counter scaffold and **always
+fails**, so run `test/features`, not the whole folder.
 
 ## Tech stack at a glance
 
@@ -64,9 +68,9 @@ scaffold (it pumps `SportM8sApp` and fails at runtime). Tests are Phase 1 step 6
 - **Identity:** `firebase_core`, `firebase_auth`, `google_sign_in`
 - **Map:** `flutter_map` + `vector_map_tiles` (custom style at `maps.sportm8s.app`), `latlong2`, `geolocator`, `geocoding`
 - **Networking:** `http` (via `IOClient`), wrapped by `ApiClient` (`lib/core/network/api_client.dart`)
-- **State:** `flutter_riverpod` (DI, auth stream, current user) **and** `flutter_bloc` (calendar filters only) **and** a hand-rolled state machine + many `ChangeNotifier` controllers
-- **Storage:** `shared_preferences` (agreement + profile flags)
-- **Other:** `flutter_html` (legal docs), `app_links` (deep links), `logger`, `uuid`, `intl`
+- **State:** `flutter_riverpod` (DI, auth stream, current user, profile, agreements, location) **and** `flutter_bloc` (calendar filters only) **and** a hand-rolled state machine + many `ChangeNotifier` controllers
+- **Storage:** `shared_preferences` (agreement + profile flags, per account)
+- **Other:** `flutter_svg` (illustrations), `flutter_html` (legal docs), `app_links` (deep links), `logger`, `uuid`, `intl`
 
 ## `lib/` layout (feature-first, reorganized 2026-12-06)
 
@@ -75,17 +79,17 @@ lib/
 ├── main.dart          bootstrap only (logger, Firebase, orientation, runApp)
 ├── app/               SportM8sApp (MaterialApp), app_routes, deep_link_handler
 ├── core/              no feature knowledge: config, network, logging, state_machine, location, time, extensions
-├── shared/            reusable UI: theme, widgets (CardContainer…), feedback (showApiError), l10n helpers
+├── shared/            reusable UI: theme + tokens, animations, widgets (CardContainer, EmptyState…), feedback (showApiError, showConfirmDialog), l10n helpers
 ├── dev/               test-data helpers only (random_utility) — never imported by app code
 ├── gen/               flutter_gen output (do not edit)
 └── features/
-    ├── auth/          sign-in/up, email verify, reset password, AuthGate, sign-out flow
-    ├── aggreements/   legal consent screens + AggreementStorage
-    ├── user/          UserApi, ProfileStorage, currentUserProvider, profile screen
-    ├── events/        MapEventData + EventsApi + create/edit/join event UI
+    ├── auth/          sign-in/up, email verify, reset password, AuthGate, sign-out flow, AuthScaffold widgets
+    ├── aggreements/   legal consent screen, pendingAggreementsProvider, AggreementStorage
+    ├── user/          UserApi, ProfileStorage, current user / profile / avatar providers, profile screen
+    ├── events/        MapEventData + EventsApi + preview sheet + create/edit/join event UI
     ├── map/           map view, marker engine (poll + collision), map state machine
-    ├── calendar/      calendar screen, filter bloc, query filter
-    └── home/          HomeScreen (switches Map/Calendar/Profile) + HomeDrawer
+    ├── calendar/      calendar screen, filter bloc, query filter, sections
+    └── home/          HomeScreen (bottom NavigationBar: Map/Calendar/Profile) + account sheet
 ```
 
 **Dependency rules** (verified clean after the reorg — keep it that way):
@@ -102,13 +106,15 @@ widgets, controllers), plus `engine/`, `state_machine/`, `bloc/` where those app
 
 - **Four state mechanisms coexist** (Riverpod, Bloc, a bespoke state machine, and `ChangeNotifier` controllers). Match whatever the surrounding feature already uses. See `docs/ARCHITECTURE.md §2`.
 - **Riverpod in StatefulWidgets:** keep the `State` pattern; use a `Consumer` builder in `build`, `ProviderScope.containerOf(context)` outside it. Don't convert to `ConsumerState` just for that.
-- **Enums live with their feature** (there is no central enum registry any more): `events/domain/event_enums.dart`, `map/domain/map_enums.dart`, `calendar/domain/calendar_enums.dart`, `aggreements/domain/aggreement_type.dart`, `user/domain/profile_display_property_type.dart`, `auth/data/auth_connection_type.dart`, `auth/domain/reset_password_email_state.dart`; core-level: `core/time/calendar_week_day.dart`, `core/state_machine/state_instance_widget_type.dart`. Enum value names are part of the wire format (sent via `.name`) → they stay UpperCamelCase (`// ignore_for_file: constant_identifier_names`).
-- **API calls return `ApiResult<T>`** (sealed: `OkResult` / `OkResultPaginated` / `ErrorResult`) and never throw. Show failures with `showApiError(context, result)` (`shared/feedback/api_error_snackbar.dart`). `UserApi` still has a few legacy throwing calls (`ApiClient.post/patch/getDynamicMap`).
+- **Enums live with their feature** (there is no central enum registry any more): `events/domain/event_enums.dart`, `map/domain/map_enums.dart`, `calendar/domain/calendar_enums.dart`, `aggreements/domain/aggreement_type.dart`, `user/domain/profile_display_property_type.dart`, `auth/data/auth_connection_type.dart`; core-level: `core/time/calendar_week_day.dart`, `core/state_machine/state_instance_widget_type.dart`. Enum value names are part of the wire format (sent via `.name`) → they stay UpperCamelCase (`// ignore_for_file: constant_identifier_names`).
+- **API calls return `ApiResult<T>`** (sealed: `OkResult` / `OkResultPaginated` / `ErrorResult`) and never throw. Show failures with `showApiError(context, result)` (`shared/feedback/api_error_snackbar.dart`). `ApiClient.post/patch/getDynamicMap` are a legacy throwing API; only the unused `UserApi.resetAllAgreements` still calls one. Don't use them.
+- **Auth calls return error codes**, not texts (`AuthResult.errorCode`); the UI localizes them with `authErrorMessage` (`auth/presentation/auth_error_message.dart`).
+- **UI building blocks:** radii, durations and curves come from `SportM8sRadius` / `SportM8sMotion` (`shared/theme/sportm8s_tokens.dart`). Everything is rounded. Motion is subtle and uses only `shared/animations/` and Flutter's built-in widgets (no animation package). Check `shared/widgets/` (`BlockingOverlay`, `EmptyState`, `InfoChip`, …) before writing a new widget, and confirm destructive actions with `showConfirmDialog`.
 - **Current user:** use `currentUserProvider` / `readCurrentUserOrShowError` (`features/user/application/current_user_provider.dart`), then `currentUser.isCreatorOf(event)` / `isParticipantOf(event)`. Don't call `UserApi.getUserID()` directly.
 - **Logging:** use `LoggerService` (`lib/core/logging/logger_service.dart`, log lines are prefixed `[WYSPA WORKS]`). `LoggerConfig` is initialized in `main()`.
 - **Data is poll-based, not push:** `SportEventEngine` polls the server every 10s and id-diffs the event list. No websockets / Firestore listeners.
 - **Localization:** add keys to **both** `l10n/app_en.arb` and `l10n/app_pl.arb`; access via generated `AppLocalizations` (`AppLocalizations.of(context)`).
-- **Spelling quirk:** "agreement" is misspelled **"aggreement"** throughout the codebase (`AggreementsScreen`, `AggreementType`, `features/aggreements/`, the `/aggreements` route). Keep it consistent. (`AgreementUpdateNotifier` / `agreementUpdateProvider` are spelled correctly — leave them.)
+- **Spelling quirk:** "agreement" is misspelled **"aggreement"** throughout the codebase (`AggreementsScreen`, `AggreementType`, `features/aggreements/`, the `/aggreements` route). Keep it consistent. (Localization keys use the correct `agreement_…`.)
 - **Imports:** use `package:sportm8s/...` imports.
 - **Secrets are git-ignored:** `google-services.json`, `firebase.json`, keystores, `lib/config/secrets.dart`, `.env`.
 
@@ -118,6 +124,7 @@ widgets, controllers), plus `engine/`, `state_machine/`, `bloc/` where those app
 - `src/` — empty directory. `path/to/` — stray empty folder.
 - `lib/dev/random_utility.dart` — test-marker generator, kept for future use; not imported by app code.
 - `flutter_secure_storage` dependency — in pubspec but not imported anywhere in `lib/`.
+- Left over from the old calendar and forms, unused: `EventUtility.sortMapEventDatasByDay` / `getEventDateTimeContainerWithUserID`, `EventDateTimeContainer`, `EventDataTimeType`, the `getSportEventDropdownButtons…` helpers in `SportEventUtils`.
 - Named route `'/map-root-screen'` opens `HomeScreen` (the route string kept its old name).
 
 ## Open work

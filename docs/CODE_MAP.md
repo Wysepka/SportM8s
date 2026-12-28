@@ -1,17 +1,17 @@
 # SportM8s — Code Map
 
 A directory-oriented index. For behaviour see `ARCHITECTURE.md`; for the API see
-`BACKEND_AND_SERVICES.md`. Layout as of the 2026-12-06 folder reorganization.
+`BACKEND_AND_SERVICES.md`. Up to date with the UI/UX rework of December 2026.
 
 ## Repository root
 
 ```
 sportm8s/
 ├── lib/                      # Flutter app source (see below)
-├── test/                     # widget_test.dart (default counter scaffold only)
+├── test/                     # features/ (widget + unit tests per feature), widget_test.dart (failing default scaffold)
 ├── docs/                     # this documentation (ARCHITECTURE, CODE_MAP, BACKEND_AND_SERVICES)
 ├── l10n/                     # app_en.arb (template) + app_pl.arb
-├── assets/                   # icons (sport_icons_fixed*, events), logos, splash, text (legal HTML)
+├── assets/                   # icons (sport_icons_fixed*, events), illustrations (SVG), logos, splash, text (legal HTML)
 ├── android/ ios/ web/ macos/ linux/ windows/   # platform runners
 ├── backend/                  # PLACEHOLDER only — 1-byte files (intended ASP.NET Core + Azure)
 ├── src/  path/to/            # empty / stray folders
@@ -51,65 +51,79 @@ lib/
 │   │   └── list_response.dart        # ListResponse<T>
 │   ├── logging/                      # logger_config (LoggerConfig, `log`), logger_service ([WYSPA WORKS] prefix)
 │   ├── state_machine/                # StateInstance, StateMachineResolver, StateInstanceWidgetType (generic FSM)
-│   ├── location/                     # location_utility (distances, Poland bounds, place names), location_name_utility
+│   ├── location/                     # location_utility (user location, distances, Poland bounds, place names),
+│   │                                 #   location_providers (currentPositionProvider, placeNameProvider), location_name_utility
 │   ├── time/                         # time_utility, calendar_week_day (CalendarWeekDay enum)
 │   └── extensions/                   # date_time_formatting (DateTime/TimeOfDay), input_formatters (GreaterThanFormatter)
 │
 ├── shared/                           # may import core only
-│   ├── theme/                        # sportm8s_theme (SportM8sColors, SportM8sTheme), text_styles
-│   ├── widgets/                      # card_container (CardContainer), input_decoration_factory
-│   ├── feedback/api_error_snackbar.dart  # showApiError(context, result) — localized SnackBar for ErrorResult
-│   └── l10n/localised_key_value.dart
+│   ├── theme/                        # sportm8s_theme (SportM8sColors, SportM8sTheme), text_styles,
+│   │                                 #   sportm8s_tokens (SportM8sRadius, SportM8sMotion)
+│   ├── animations/                   # fade_slide_in (FadeSlideIn, .staggered), pressable_scale, pulse
+│   ├── widgets/                      # card_container, blocking_overlay, empty_state, info_chip, capacity_bar,
+│   │                                 #   brand_title (BrandTitle, BrandWordmark)
+│   ├── feedback/
+│   │   ├── api_error_snackbar.dart   # showApiError(context, result), apiErrorMessage(l10n, result)
+│   │   └── confirm_dialog.dart       # showConfirmDialog(…) → bool
+│   └── l10n/                         # localised_key_value, relative_day_label ("Today", "Tomorrow", …)
 │
 ├── dev/random_utility.dart           # test-marker generator; not imported by app code
 │
 └── features/
     ├── auth/
     │   ├── data/
-    │   │   ├── auth_service.dart          # AuthService (FirebaseAuth + Google), AuthResult, authServiceProvider, authStateProvider
-    │   │   ├── auth_connection_api.dart   # AuthConnectionApi: /api/auth/connect + /health; authConnectionApiProvider
+    │   │   ├── auth_service.dart          # AuthService (FirebaseAuth + Google), AuthResult, AuthErrorCodes,
+    │   │   │                              #   authServiceProvider, authStateProvider
+    │   │   ├── auth_connection_api.dart   # AuthConnectionApi: /api/auth/connect; authConnectionApiProvider
     │   │   └── auth_connection_type.dart  # APIAuthConnectionType enum + AuthConnectionTypeMapper
-    │   ├── domain/reset_password_email_state.dart
     │   └── presentation/
     │       ├── auth_gate.dart             # start screen: resumes a verified session or shows LoginScreen
-    │       ├── sign_out_flow.dart         # signOutAndReturnToLogin(context)
+    │       ├── sign_out_flow.dart         # signOutAndReturnToLogin(context, {confirm})
+    │       ├── auth_error_message.dart    # authErrorMessage (error code → localized text), showAuthMessage
     │       ├── screens/                   # login, email_auth, email_verify, email_verified, reset_password, password_reset_success
-    │       └── widgets/auth_field_validation_helper.dart  # + AuthFormFieldValidationData, PasswordAPIValidationSession
+    │       └── widgets/                   # auth_scaffold (AuthScaffold, AuthLoadingScreen, AuthBrandMark, AuthStatusIcon,
+    │                                      #   AuthPrimaryButton, AuthSwitchLine), auth_text_fields, auth_field_validation_helper
     │
     ├── aggreements/
-    │   ├── data/aggreement_storage.dart   # AggreementStorage (local flags, server-confirmed), aggreementStorageProvider,
-    │   │                                  #   AgreementUpdateNotifier / agreementUpdateProvider
-    │   ├── domain/aggreement_type.dart    # AggreementType + AggreementTypeCallback
+    │   ├── application/pending_aggreements_provider.dart  # pendingAggreementsProvider: what is left to accept, accept()
+    │   ├── data/aggreement_storage.dart   # AggreementStorage (per-account local flags), aggreementStorageProvider
+    │   ├── domain/aggreement_type.dart    # AggreementType (storageKey, AggreementType.required)
     │   └── presentation/
-    │       ├── screens/                   # aggreements_screen (Privacy Policy → Terms gate), privacy_policy_screen
-    │       └── widgets/aggreement_widget.dart
+    │       ├── screens/aggreements_screen.dart    # shows pending documents one by one, then profile / map
+    │       └── widgets/aggreement_widget.dart     # one document: reading progress + consent panel
     │
     ├── user/
     │   ├── data/
     │   │   ├── user_api.dart              # UserApi + userApiProvider (profile, agreements, getUserID)
-    │   │   ├── profile_storage.dart       # ProfileStorage + profileStorageProvider (profile reads/writes, hasConfirmedProfile)
+    │   │   ├── profile_storage.dart       # ProfileStorage + profileStorageProvider (per-account "profile confirmed" flag)
     │   │   └── user_display_name_id_dto.dart
-    │   ├── domain/profile_display_property_type.dart
-    │   ├── application/current_user_provider.dart  # currentUserProvider, CurrentUser, readCurrentUserOrShowError
+    │   ├── domain/                        # user_profile (UserProfile), profile_display_property_type
+    │   ├── application/
+    │   │   ├── current_user_provider.dart   # currentUserProvider, CurrentUser, CurrentUserLoadException, readCurrentUserOrShowError
+    │   │   ├── user_profile_provider.dart   # userProfileProvider: load once, save()
+    │   │   └── user_avatar_provider.dart    # userAvatarUrlProvider: avatar URL per user ID
     │   └── presentation/
-    │       ├── change_display_profile_screen.dart
+    │       ├── change_display_profile_screen.dart  # after sign-in, or the Profile tab (embedded: true)
     │       └── widgets/profile_picture_widget.dart
     │
     ├── events/
     │   ├── domain/
-    │   │   ├── map_event_data.dart        # MapEventData, Capacity, Participant, EventDateTimeContainer
+    │   │   ├── map_event_data.dart        # MapEventData, Capacity, Participant (+ unused EventDateTimeContainer)
     │   │   ├── event_enums.dart           # SportEventType, EventParamType, UserEventRequestType, EventServiceRequestType,
     │   │   │                              #   EventDataTimeType, EventTimeDisplayType
-    │   │   └── event_utility.dart         # EventUtility: icons, sort by day, participation, past/join/modify display type
+    │   │   └── event_utility.dart         # EventUtility: param icons, event start, past check, past/join/modify display type
     │   ├── data/events_api.dart           # EventsApi + eventsApiProvider: poll fetch + event CRUD/join/leave
     │   └── presentation/
     │       ├── sport_utility.dart         # SportEventUtils: sport → icon / name / colour
     │       ├── controllers/map_modify_event_controller.dart
     │       ├── validators/map_modify_event_validator.dart
+    │       ├── preview/event_preview_sheet.dart  # showEventPreviewSheet: quick look after a marker tap
     │       ├── create/                    # map_create_event (MapCreateEventPanel), map_select_event_position, widgets/date_picker
     │       ├── edit/                      # map_edit_event (MapEditEvent), widgets/update + delete buttons
     │       ├── join/                      # map_join_event, map_event_join_scroll_view, widgets/map_event_join_button
-    │       └── widgets/                   # map_event_panel_container, map_event_text_field_widget, map_event_participant_widget
+    │       └── widgets/                   # sport_badge, event_hero_header, event_participants_section, sport_type_picker,
+    │                                      #   max_participants_field, map_event_panel_container, map_event_text_field_widget,
+    │                                      #   map_event_participant_widget
     │
     ├── map/
     │   ├── engine/                        # sport_event_engine (10s poll), sport_event_repository (id-diff),
@@ -120,17 +134,31 @@ lib/
     │   └── presentation/
     │       ├── map_side_view.dart         # the heart — FlutterMap + markers + state machine host
     │       ├── map_side_view_controller.dart, map_view_initializer.dart (MapViewDataContainer), map_animations.dart
-    │       ├── markers/                   # map_icon (MapIcon), map_icon_controller, marker_info_row
-    │       └── panels/                    # map_view_bottom_panel (+controller), map_location_pin_widget
+    │       ├── markers/                   # map_icon (MapIcon: label + badge + pointer), map_icon_controller
+    │       └── panels/                    # map_view_bottom_panel ("Create event" pill, + controller),
+    │                                      #   map_location_pin_widget ("my location" button)
     │
     ├── calendar/
     │   ├── bloc/                          # CalendarQueryContainerBloc / Event / State (the only Bloc)
-    │   ├── domain/                        # calendar_date_range (fromSelectedDate), calendar_bar_date_container,
-    │   │                                  #   calendar_static_values, calendar_enums, event_query_candidates (CalendarEventQuery)
-    │   └── presentation/                  # calendar_screen + widgets/ (top_bar, week_bar, day_tile, events_sorter,
-    │                                      #   events_browser, events_grid, events_tile, overlapping_avatars, text_icon_container)
+    │   ├── domain/                        # calendar_sections (CalendarSections, CalendarDay), calendar_enums,
+    │   │                                  #   event_query_candidates (CalendarEventQuery)
+    │   └── presentation/                  # calendar_screen + widgets/ (week_bar, day_tile, events_sorter,
+    │                                      #   events_browser, events_tile, overlapping_avatars)
     │
-    └── home/presentation/                 # home_screen (HomeScreen: builds engine, swaps Map/Calendar/Profile), home_drawer
+    └── home/presentation/                 # home_screen (HomeScreen: builds engine, bottom NavigationBar with
+                                           #   Map/Calendar/Profile), account_sheet (AccountAvatarButton, sign out)
+```
+
+## `test/`
+
+```
+test/
+├── widget_test.dart                                 # default counter scaffold, fails (never adapted to the app)
+└── features/
+    ├── aggreements/aggreements_screen_test.dart
+    ├── auth/auth_screens_test.dart                  # all auth screens, validators, ProfileStorage flags
+    ├── calendar/calendar_screen_test.dart           # CalendarSections, CalendarEventQuery, CalendarScreen
+    └── user/profile_screen_test.dart
 ```
 
 ## Dependency rules
@@ -146,11 +174,10 @@ lib/
 |---------|------|
 | `SportEventType`, `EventParamType`, `UserEventRequestType`, `EventServiceRequestType`, `EventDataTimeType`, `EventTimeDisplayType` | `features/events/domain/event_enums.dart` |
 | `MapBodyType`, `MapScreenType`, `MapViewBottomPanelType` | `features/map/domain/map_enums.dart` |
-| `CalendarWeekButtonType`, `EventDistanceQueryType` | `features/calendar/domain/calendar_enums.dart` |
-| `AggreementType` (+ `AggreementTypeCallback`) | `features/aggreements/domain/aggreement_type.dart` |
+| `EventDistanceQueryType` | `features/calendar/domain/calendar_enums.dart` |
+| `AggreementType` | `features/aggreements/domain/aggreement_type.dart` |
 | `ProfileDisplayPropertyType` | `features/user/domain/profile_display_property_type.dart` |
 | `APIAuthConnectionType` | `features/auth/data/auth_connection_type.dart` |
-| `ResetPasswordEmailState` | `features/auth/domain/reset_password_email_state.dart` |
 | `CalendarWeekDay` | `core/time/calendar_week_day.dart` |
 | `StateInstanceWidgetType` | `core/state_machine/state_instance_widget_type.dart` |
 
@@ -164,22 +191,35 @@ Enum value names are part of the wire format (sent via `.name`), so they stay Up
 | Add / change a route | `lib/app/app_routes.dart` |
 | Change deep-link handling | `lib/app/deep_link_handler.dart` |
 | Change the start screen / session resume | `lib/features/auth/presentation/auth_gate.dart` |
+| Change the look of the auth screens | `lib/features/auth/presentation/widgets/auth_scaffold.dart` |
+| Change a sign-in error text | `lib/features/auth/presentation/auth_error_message.dart` |
+| Change which agreements are required | `AggreementType.required` in `lib/features/aggreements/domain/aggreement_type.dart` |
+| Change a legal text | `assets/text/` (file per language, chosen in `aggreement_widget.dart`) |
 | Change the API base URL / env flags | `lib/core/config/app_environment.dart` |
 | Change how HTTP requests / errors work | `lib/core/network/api_client.dart`, `api_envelope.dart` |
 | Change an event endpoint | `lib/features/events/data/events_api.dart` |
 | Change a user/profile/agreement endpoint | `lib/features/user/data/user_api.dart` |
 | Change the login handshake (`/api/auth/connect`) | `lib/features/auth/data/auth_connection_api.dart` |
 | Show an API error to the user | `showApiError` in `lib/shared/feedback/api_error_snackbar.dart` |
+| Ask for confirmation | `showConfirmDialog` in `lib/shared/feedback/confirm_dialog.dart` |
+| Block the screen during a request | `lib/shared/widgets/blocking_overlay.dart` |
+| Show an empty or error state | `lib/shared/widgets/empty_state.dart` |
 | Get the current backend user | `lib/features/user/application/current_user_provider.dart` |
+| Read / save the user's profile | `lib/features/user/application/user_profile_provider.dart` |
+| Get the user's position or a place name | `lib/core/location/location_providers.dart` |
 | Find an enum | see "Where the enums live" above |
 | Change how events load / the poll loop | `lib/features/map/engine/sport_event_engine.dart` |
-| Change marker rendering / info panel | `lib/features/map/presentation/markers/map_icon.dart` |
+| Change marker rendering | `lib/features/map/presentation/markers/map_icon.dart` |
+| Change the sheet shown after a marker tap | `lib/features/events/presentation/preview/event_preview_sheet.dart` |
 | Change marker collision behaviour | `lib/features/map/engine/sport_event_calculator.dart` |
 | Change create/edit/join event forms | `lib/features/events/presentation/{create,edit,join}/` |
 | Change map navigation flow (which screen opens when) | `lib/features/map/state_machine/` |
 | Change calendar filters | `lib/features/calendar/bloc/` + `domain/event_query_candidates.dart` + `presentation/widgets/calendar_events_sorter.dart` |
-| Change the drawer / Map-Calendar-Profile switch | `lib/features/home/presentation/` |
+| Change the calendar's sections / grouping | `lib/features/calendar/domain/calendar_sections.dart` |
+| Change the bottom navigation / tabs | `lib/features/home/presentation/home_screen.dart` |
+| Change the account sheet | `lib/features/home/presentation/account_sheet.dart` |
 | Change colors / theme | `lib/shared/theme/sportm8s_theme.dart` |
+| Change corner radii / animation timing | `lib/shared/theme/sportm8s_tokens.dart` |
 | Add a translated string | `l10n/app_en.arb` **and** `l10n/app_pl.arb` |
 | Distance / location math | `lib/core/location/location_utility.dart` |
 | Sport type ↔ icon/name/color | `lib/features/events/presentation/sport_utility.dart` |
