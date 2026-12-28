@@ -22,11 +22,6 @@ class MapViewDataContainer extends ChangeNotifier{
     notifyListeners();
   }
 
-  void setMapRotation(double rotation){
-    this.rotation = rotation;
-    notifyListeners();
-  }
-
   MapViewDataContainer(this.position,this.style , this.locationIntialized , this.styleInitialized , this.rotation);
 
   factory MapViewDataContainer.returnDummy(){

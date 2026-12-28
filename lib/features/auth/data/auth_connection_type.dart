@@ -17,15 +17,4 @@ class AuthConnectionTypeMapper{
         return "invalid";
     }
   }
-
-  static APIAuthConnectionType authConnectionFromString(String authConnectionType){
-    switch(authConnectionType){
-      case "login":
-        return APIAuthConnectionType.Login;
-      case "signin":
-        return APIAuthConnectionType.Signup;
-      default:
-        return APIAuthConnectionType.Invalid;
-    }
-  }
 }

@@ -106,8 +106,8 @@ widgets, controllers), plus `engine/`, `state_machine/`, `bloc/` where those app
 
 - **Four state mechanisms coexist** (Riverpod, Bloc, a bespoke state machine, and `ChangeNotifier` controllers). Match whatever the surrounding feature already uses. See `docs/ARCHITECTURE.md §2`.
 - **Riverpod in StatefulWidgets:** keep the `State` pattern; use a `Consumer` builder in `build`, `ProviderScope.containerOf(context)` outside it. Don't convert to `ConsumerState` just for that.
-- **Enums live with their feature** (there is no central enum registry any more): `events/domain/event_enums.dart`, `map/domain/map_enums.dart`, `calendar/domain/calendar_enums.dart`, `aggreements/domain/aggreement_type.dart`, `user/domain/profile_display_property_type.dart`, `auth/data/auth_connection_type.dart`; core-level: `core/time/calendar_week_day.dart`, `core/state_machine/state_instance_widget_type.dart`. Enum value names are part of the wire format (sent via `.name`) → they stay UpperCamelCase (`// ignore_for_file: constant_identifier_names`).
-- **API calls return `ApiResult<T>`** (sealed: `OkResult` / `OkResultPaginated` / `ErrorResult`) and never throw. Show failures with `showApiError(context, result)` (`shared/feedback/api_error_snackbar.dart`). `ApiClient.post/patch/getDynamicMap` are a legacy throwing API; only the unused `UserApi.resetAllAgreements` still calls one. Don't use them.
+- **Enums live with their feature** (there is no central enum registry any more): `events/domain/event_enums.dart`, `map/domain/map_enums.dart`, `calendar/domain/calendar_enums.dart`, `aggreements/domain/aggreement_type.dart`, `user/domain/profile_display_property_type.dart`, `auth/data/auth_connection_type.dart`; core-level: `core/time/calendar_week_day.dart`. Enum value names are part of the wire format (sent via `.name`) → they stay UpperCamelCase (`// ignore_for_file: constant_identifier_names`).
+- **API calls return `ApiResult<T>`** (sealed: `OkResult` / `OkResultPaginated` / `ErrorResult`) and never throw. Show failures with `showApiError(context, result)` (`shared/feedback/api_error_snackbar.dart`).
 - **Auth calls return error codes**, not texts (`AuthResult.errorCode`); the UI localizes them with `authErrorMessage` (`auth/presentation/auth_error_message.dart`).
 - **UI building blocks:** radii, durations and curves come from `SportM8sRadius` / `SportM8sMotion` (`shared/theme/sportm8s_tokens.dart`). Everything is rounded. Motion is subtle and uses only `shared/animations/` and Flutter's built-in widgets (no animation package). Check `shared/widgets/` (`BlockingOverlay`, `EmptyState`, `InfoChip`, …) before writing a new widget, and confirm destructive actions with `showConfirmDialog`.
 - **Current user:** use `currentUserProvider` / `readCurrentUserOrShowError` (`features/user/application/current_user_provider.dart`), then `currentUser.isCreatorOf(event)` / `isParticipantOf(event)`. Don't call `UserApi.getUserID()` directly.
@@ -121,10 +121,9 @@ widgets, controllers), plus `engine/`, `state_machine/`, `bloc/` where those app
 ## Known placeholders / dead code (don't be misled)
 
 - `backend/` — only **1-byte placeholder files** (`Dockerfile`, `docker-compose.yml`, `SportM8s.API/Program.cs`, `.github/`). Signals an intended ASP.NET Core + Azure/Docker backend, but **no source is committed here** — the real backend is deployed externally.
-- `src/` — empty directory. `path/to/` — stray empty folder.
+- `src/` — empty directory.
 - `lib/dev/random_utility.dart` — test-marker generator, kept for future use; not imported by app code.
-- `flutter_secure_storage` dependency — in pubspec but not imported anywhere in `lib/`.
-- Left over from the old calendar and forms, unused: `EventUtility.sortMapEventDatasByDay` / `getEventDateTimeContainerWithUserID`, `EventDateTimeContainer`, `EventDataTimeType`, the `getSportEventDropdownButtons…` helpers in `SportEventUtils`.
+- `EventUtility` and `SportEventUtils` still hold unused helpers, kept on purpose: day sorting / grouping (`sortMapEventDatasByDay`, `getEventDateTimeContainerWithUserID`, with `EventDateTimeContainer` and `EventDataTimeType`), param icons / names, and the `getSportEventDropdownButtons…` helpers.
 - Named route `'/map-root-screen'` opens `HomeScreen` (the route string kept its old name).
 
 ## Open work

@@ -141,41 +141,4 @@ class ApiClient {
     _logger.error('$verb $endpoint failed: $message');
     return ErrorResult(error: ApiError(errorCode: code, errorMessage: message), statusCode: 0);
   }
-
-  // ---------------------------------------------------------------------------
-  // Legacy throwing API, kept ONLY for UserApi (migrated in Phase 1
-  // step 4). New code must use [request]. These throw [HttpException] on any
-  // failure, like the old implementation.
-  // ---------------------------------------------------------------------------
-
-  Future<dynamic> post(String endpoint, {Map<String, dynamic>? body}) async =>
-      _legacyBodyOrThrow(await _send(HttpMethod.post, endpoint, body: body), synthesizeEmpty: true);
-
-  Future<dynamic> patch(String endpoint, {Map<String, dynamic>? body}) async =>
-      _legacyBodyOrThrow(await _send(HttpMethod.patch, endpoint, body: body), synthesizeEmpty: true);
-
-  Future<Map<String, dynamic>> getDynamicMap(String endpoint) async {
-    final body = _legacyBodyOrThrow(await _send(HttpMethod.get, endpoint));
-    if (body == null) return {};
-    if (body is Map<String, dynamic>) return body;
-    throw HttpException('Unexpected response format from $endpoint: expected a JSON object');
-  }
-
-  dynamic _legacyBodyOrThrow(ApiResult<dynamic> result, {bool synthesizeEmpty = false}) {
-    switch (result) {
-      case ErrorResult<dynamic>(:final error):
-        throw HttpException(error.errorMessage);
-      case OkResult<dynamic>(:final data, :final statusCode):
-      case OkResultPaginated<dynamic>(:final data, :final statusCode):
-        if (data == null && synthesizeEmpty) {
-          // 2xx with an empty body: synthesize a success result so callers that
-          // index into the response (e.g. response['statusCode']) don't crash.
-          return {
-            'statusCode': statusCode,
-            'okResult': {'statusCode': statusCode, 'data': true},
-          };
-        }
-        return data;
-    }
-  }
 } 

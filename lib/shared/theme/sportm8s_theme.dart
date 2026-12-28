@@ -476,15 +476,4 @@ class SportM8sTheme {
         shape: RoundedRectangleBorder(borderRadius: SportM8sRadius.lgAll),
       ),
     );
-  }
-
-  /// Call this once (e.g. in main()) to match Android status/nav bar to your theme.
-  static void setSystemUi() {
-    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
-      systemNavigationBarColor: SportM8sColors.primary,
-      systemNavigationBarIconBrightness: Brightness.light,
-    ));
-  }
-}
+  }}

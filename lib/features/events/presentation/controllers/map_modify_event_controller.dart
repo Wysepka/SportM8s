@@ -95,10 +95,6 @@ class MapModifyEventController extends ChangeNotifier{
     super.dispose();
   }
 
-  String getSelectedSportEventType(){
-    return sportEventTypeValue.name.split('.').last;
-  }
-
   void _onFocusComponentChanged(FocusNode focusNode){
     if(focusNode.hasFocus){
       focusStack++;

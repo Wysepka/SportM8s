@@ -25,34 +25,6 @@ class TimeUtility{
     }
   }
 
-  static String getRelativeDayLabel(DateTime date) {
-    final DateTime now = DateTime.now();
-
-    final DateTime today = DateTime(now.year, now.month, now.day);
-    final DateTime tomorrow = today.add(const Duration(days: 1));
-    final DateTime target = DateTime(date.year, date.month, date.day);
-
-    if (target == today) {
-      return 'Today';
-    }
-
-    if (target == tomorrow) {
-      return 'Tomorrow';
-    }
-
-    return '${target.day.toString().padLeft(2, '0')}.'
-        '${target.month.toString().padLeft(2, '0')}.'
-        '${target.year}';
-  }
-
-  static String formatHourMinute(TimeOfDay timeOfDay) {
-    final hour = timeOfDay.hourOfPeriod == 0 ? 12 : timeOfDay.hourOfPeriod;
-    final minute = timeOfDay.minute.toString().padLeft(2, '0');
-    final period = timeOfDay.period == DayPeriod.am ? 'AM' : 'PM';
-
-    return '$hour:$minute $period';
-  }
-
   static bool isSameDate(DateTime a, DateTime b) {
     return a.year == b.year &&
         a.month == b.month &&
@@ -82,20 +54,6 @@ class TimeUtility{
     return days;
   }
 
-  static List<int> getDateTimeDays(DateTime startDate, DateTime endDate){
-    final List<int> days = [];
-
-    DateTime current = DateTime(startDate.year, startDate.month, startDate.day);
-    final DateTime end = DateTime(endDate.year, endDate.month, endDate.day);
-
-    while (!current.isAfter(end)) {
-      days.add(current.day);
-      current = current.add(const Duration(days: 1));
-    }
-
-    return days;
-  }
-
   static DateTimeRange getWeekRange(DateTime someDay) {
     final DateTime normalizedDay = DateTime(
       someDay.year,
@@ -111,27 +69,6 @@ class TimeUtility{
       start: startDate,
       end: endDate,
     );
-  }
-
-  static CalendarWeekDay intToWeekDay(int weekDay){
-    switch (weekDay) {
-      case 0:
-        return CalendarWeekDay.Monday;
-      case 1:
-        return CalendarWeekDay.Tuesday;
-      case 2:
-        return CalendarWeekDay.Wednesday;
-      case 3:
-        return CalendarWeekDay.Thursday;
-      case 4:
-        return CalendarWeekDay.Friday;
-      case 5:
-        return CalendarWeekDay.Saturday;
-      case 6:
-        return CalendarWeekDay.Sunday;
-      default:
-        return CalendarWeekDay.Invalid;
-    }
   }
 
   static CalendarWeekDay dateTimeToWeekDay(DateTime someDate) {
@@ -153,31 +90,6 @@ class TimeUtility{
       default:
         return CalendarWeekDay.Invalid;
     }
-  }
-
-  static bool isDateInRangeByDay({
-    required DateTimeRange range,
-    required DateTime date,
-  }) {
-    final DateTime start = DateTime(
-      range.start.year,
-      range.start.month,
-      range.start.day,
-    );
-
-    final DateTime end = DateTime(
-      range.end.year,
-      range.end.month,
-      range.end.day,
-    );
-
-    final DateTime target = DateTime(
-      date.year,
-      date.month,
-      date.day,
-    );
-
-    return !target.isBefore(start) && !target.isAfter(end);
   }
 
   static DateTime combineDateAndTime(DateTime date, TimeOfDay time) {

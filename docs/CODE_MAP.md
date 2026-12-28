@@ -14,10 +14,10 @@ sportm8s/
 ├── assets/                   # icons (sport_icons_fixed*, events), illustrations (SVG), logos, splash, text (legal HTML)
 ├── android/ ios/ web/ macos/ linux/ windows/   # platform runners
 ├── backend/                  # PLACEHOLDER only — 1-byte files (intended ASP.NET Core + Azure)
-├── src/  path/to/            # empty / stray folders
+├── src/                      # empty folder
 ├── configs/                  # flutter_native_splash_full.yaml
 ├── scripts/                  # build_debug_apk_pc.ps1, build_release_apk_vps.ps1
-├── refs/                     # design refs (e.g. calendar screen .pur)
+├── refs/                     # not bundled: design refs (calendar screen .pur), old_assets/ (unused logo artwork)
 ├── notes/  .claude/          # local-only (git-ignored): personal notes, AI-assistant context
 ├── pubspec.yaml              # deps + assets + launcher-icon config
 ├── analysis_options.yaml     # flutter_lints
@@ -50,14 +50,14 @@ lib/
 │   │   ├── api_error.dart            # ApiError + ApiErrorCodes (client-side negative codes)
 │   │   └── list_response.dart        # ListResponse<T>
 │   ├── logging/                      # logger_config (LoggerConfig, `log`), logger_service ([WYSPA WORKS] prefix)
-│   ├── state_machine/                # StateInstance, StateMachineResolver, StateInstanceWidgetType (generic FSM)
+│   ├── state_machine/                # StateInstance, StateMachineResolver (generic FSM)
 │   ├── location/                     # location_utility (user location, distances, Poland bounds, place names),
 │   │                                 #   location_providers (currentPositionProvider, placeNameProvider), location_name_utility
 │   ├── time/                         # time_utility, calendar_week_day (CalendarWeekDay enum)
 │   └── extensions/                   # date_time_formatting (DateTime/TimeOfDay), input_formatters (GreaterThanFormatter)
 │
 ├── shared/                           # may import core only
-│   ├── theme/                        # sportm8s_theme (SportM8sColors, SportM8sTheme), text_styles,
+│   ├── theme/                        # sportm8s_theme (SportM8sColors, SportM8sTheme),
 │   │                                 #   sportm8s_tokens (SportM8sRadius, SportM8sMotion)
 │   ├── animations/                   # fade_slide_in (FadeSlideIn, .staggered), pressable_scale, pulse
 │   ├── widgets/                      # card_container, blocking_overlay, empty_state, info_chip, capacity_bar,
@@ -179,7 +179,6 @@ test/
 | `ProfileDisplayPropertyType` | `features/user/domain/profile_display_property_type.dart` |
 | `APIAuthConnectionType` | `features/auth/data/auth_connection_type.dart` |
 | `CalendarWeekDay` | `core/time/calendar_week_day.dart` |
-| `StateInstanceWidgetType` | `core/state_machine/state_instance_widget_type.dart` |
 
 Enum value names are part of the wire format (sent via `.name`), so they stay UpperCamelCase.
 

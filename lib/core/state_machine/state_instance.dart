@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:sportm8s/core/state_machine/state_instance_widget_type.dart';
 import 'package:sportm8s/core/state_machine/state_machine_resolver.dart';
 
 abstract class StateInstance{
@@ -49,18 +48,6 @@ abstract class StateInstance{
       return StateConnectionResultValue(false, null);
     }
   }
-
-  Widget getStateInstanceWidget(BuildContext context){
-    return Center(
-      child: Text("Error"),
-    );
-  }
-
-  List<Widget> getStateInstanceWidgets(BuildContext context){
-    return [Center(child: Text("SomeData"),)];
-  }
-
-  StateInstanceWidgetType stateInstanceWidgetType = StateInstanceWidgetType.None;
 }
 
 class StateConnectionResultValue{
