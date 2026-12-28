@@ -20,10 +20,6 @@ class $AssetsIconsGen {
   /// Directory path: assets/icons/events
   $AssetsIconsEventsGen get events => const $AssetsIconsEventsGen();
 
-  /// Directory path: assets/icons/sport_icons_fixed
-  $AssetsIconsSportIconsFixedGen get sportIconsFixed =>
-      const $AssetsIconsSportIconsFixedGen();
-
   /// Directory path: assets/icons/sport_icons_fixed_transparent_v2
   $AssetsIconsSportIconsFixedTransparentV2Gen
       get sportIconsFixedTransparentV2 =>
@@ -69,16 +65,11 @@ class $AssetsLogosGen {
   AssetGenImage get sportM8sLogoSplashOrange =>
       const AssetGenImage('assets/logos/SportM8s_Logo_Splash_Orange.png');
 
-  /// File path: assets/logos/SportM8s_colorLogo.png
-  AssetGenImage get sportM8sColorLogo =>
-      const AssetGenImage('assets/logos/SportM8s_colorLogo.png');
-
   /// List of all assets
   List<AssetGenImage> get values => [
         sportM8sLogoBackgroundWithoutOrange,
         sportM8sLogoForeground,
-        sportM8sLogoSplashOrange,
-        sportM8sColorLogo
+        sportM8sLogoSplashOrange
       ];
 }
 
@@ -90,33 +81,18 @@ class $AssetsSplashGen {
       const AssetGenImage(
           'assets/splash/SportM8s_FullLogo_PeopleTraining_Transparent.png');
 
-  /// File path: assets/splash/SportM8s_Logo_AndroidStudio.svg
-  SvgGenImage get sportM8sLogoAndroidStudio =>
-      const SvgGenImage('assets/splash/SportM8s_Logo_AndroidStudio.svg');
-
   /// List of all assets
-  List<dynamic> get values =>
-      [sportM8sFullLogoPeopleTrainingTransparent, sportM8sLogoAndroidStudio];
+  List<AssetGenImage> get values => [sportM8sFullLogoPeopleTrainingTransparent];
 }
 
 class $AssetsTextGen {
   const $AssetsTextGen();
-
-  /// File path: assets/text/privacyPolicyAndroidExample.txt
-  String get privacyPolicyAndroidExample =>
-      'assets/text/privacyPolicyAndroidExample.txt';
-
-  /// File path: assets/text/privacyPolicyV2.txt
-  String get privacyPolicyV2 => 'assets/text/privacyPolicyV2.txt';
 
   /// File path: assets/text/privacyPolicyV3.txt
   String get privacyPolicyV3 => 'assets/text/privacyPolicyV3.txt';
 
   /// File path: assets/text/privacyPolicyV3_PL.txt
   String get privacyPolicyV3PL => 'assets/text/privacyPolicyV3_PL.txt';
-
-  /// File path: assets/text/termsOfServiceExample.txt
-  String get termsOfServiceExample => 'assets/text/termsOfServiceExample.txt';
 
   /// File path: assets/text/termsOfServiceV2.txt
   String get termsOfServiceV2 => 'assets/text/termsOfServiceV2.txt';
@@ -126,11 +102,8 @@ class $AssetsTextGen {
 
   /// List of all assets
   List<String> get values => [
-        privacyPolicyAndroidExample,
-        privacyPolicyV2,
         privacyPolicyV3,
         privacyPolicyV3PL,
-        termsOfServiceExample,
         termsOfServiceV2,
         termsOfServiceV2PL
       ];
@@ -166,89 +139,6 @@ class $AssetsIconsEventsGen {
         iconsEventDescription,
         iconsEventName,
         iconsSportPeople
-      ];
-}
-
-class $AssetsIconsSportIconsFixedGen {
-  const $AssetsIconsSportIconsFixedGen();
-
-  /// File path: assets/icons/sport_icons_fixed/Icon_Badminton.png
-  AssetGenImage get iconBadminton =>
-      const AssetGenImage('assets/icons/sport_icons_fixed/Icon_Badminton.png');
-
-  /// File path: assets/icons/sport_icons_fixed/Icon_Baseball.png
-  AssetGenImage get iconBaseball =>
-      const AssetGenImage('assets/icons/sport_icons_fixed/Icon_Baseball.png');
-
-  /// File path: assets/icons/sport_icons_fixed/Icon_Basketball.png
-  AssetGenImage get iconBasketball =>
-      const AssetGenImage('assets/icons/sport_icons_fixed/Icon_Basketball.png');
-
-  /// File path: assets/icons/sport_icons_fixed/Icon_Billard.png
-  AssetGenImage get iconBillard =>
-      const AssetGenImage('assets/icons/sport_icons_fixed/Icon_Billard.png');
-
-  /// File path: assets/icons/sport_icons_fixed/Icon_Bowling.png
-  AssetGenImage get iconBowling =>
-      const AssetGenImage('assets/icons/sport_icons_fixed/Icon_Bowling.png');
-
-  /// File path: assets/icons/sport_icons_fixed/Icon_Cycling.png
-  AssetGenImage get iconCycling =>
-      const AssetGenImage('assets/icons/sport_icons_fixed/Icon_Cycling.png');
-
-  /// File path: assets/icons/sport_icons_fixed/Icon_Golf.png
-  AssetGenImage get iconGolf =>
-      const AssetGenImage('assets/icons/sport_icons_fixed/Icon_Golf.png');
-
-  /// File path: assets/icons/sport_icons_fixed/Icon_Gym.png
-  AssetGenImage get iconGym =>
-      const AssetGenImage('assets/icons/sport_icons_fixed/Icon_Gym.png');
-
-  /// File path: assets/icons/sport_icons_fixed/Icon_PingPong.png
-  AssetGenImage get iconPingPong =>
-      const AssetGenImage('assets/icons/sport_icons_fixed/Icon_PingPong.png');
-
-  /// File path: assets/icons/sport_icons_fixed/Icon_Rugby.png
-  AssetGenImage get iconRugby =>
-      const AssetGenImage('assets/icons/sport_icons_fixed/Icon_Rugby.png');
-
-  /// File path: assets/icons/sport_icons_fixed/Icon_Running.png
-  AssetGenImage get iconRunning =>
-      const AssetGenImage('assets/icons/sport_icons_fixed/Icon_Running.png');
-
-  /// File path: assets/icons/sport_icons_fixed/Icon_Soccer.png
-  AssetGenImage get iconSoccer =>
-      const AssetGenImage('assets/icons/sport_icons_fixed/Icon_Soccer.png');
-
-  /// File path: assets/icons/sport_icons_fixed/Icon_Sports.png
-  AssetGenImage get iconSports =>
-      const AssetGenImage('assets/icons/sport_icons_fixed/Icon_Sports.png');
-
-  /// File path: assets/icons/sport_icons_fixed/Icon_Tennis.png
-  AssetGenImage get iconTennis =>
-      const AssetGenImage('assets/icons/sport_icons_fixed/Icon_Tennis.png');
-
-  /// File path: assets/icons/sport_icons_fixed/Icon_Voleyball.png
-  AssetGenImage get iconVoleyball =>
-      const AssetGenImage('assets/icons/sport_icons_fixed/Icon_Voleyball.png');
-
-  /// List of all assets
-  List<AssetGenImage> get values => [
-        iconBadminton,
-        iconBaseball,
-        iconBasketball,
-        iconBillard,
-        iconBowling,
-        iconCycling,
-        iconGolf,
-        iconGym,
-        iconPingPong,
-        iconRugby,
-        iconRunning,
-        iconSoccer,
-        iconSports,
-        iconTennis,
-        iconVoleyball
       ];
 }
 
@@ -335,10 +225,6 @@ class $AssetsIconsSportIconsFixedTransparentV2Gen {
   AssetGenImage get iconVoleyball => const AssetGenImage(
       'assets/icons/sport_icons_fixed_transparent_v2/Icon_Voleyball.png');
 
-  /// File path: assets/icons/sport_icons_fixed_transparent_v2/Icons_SportPeople.png
-  AssetGenImage get iconsSportPeople => const AssetGenImage(
-      'assets/icons/sport_icons_fixed_transparent_v2/Icons_SportPeople.png');
-
   /// List of all assets
   List<AssetGenImage> get values => [
         iconBadminton,
@@ -360,8 +246,7 @@ class $AssetsIconsSportIconsFixedTransparentV2Gen {
         iconSportSkiingCrossCountry,
         iconSports,
         iconTennis,
-        iconVoleyball,
-        iconsSportPeople
+        iconVoleyball
       ];
 }
 

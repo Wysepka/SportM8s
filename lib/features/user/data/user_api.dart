@@ -66,16 +66,6 @@ class UserApi {
     return result.mapData((_) => true);
   }
 
-  Future<void> resetAllAgreements() async{
-    try {
-      await _serverService.post(
-        'User/agreementsReset',
-      );
-    } catch (e) {
-      rethrow;
-    }
-  }
-
   /// Whether the signed-in user accepted the agreement. A failed request is an
   /// [ErrorResult], not "not accepted".
   Future<ApiResult<bool>> checkAgreementStatus(String agreementName) async {

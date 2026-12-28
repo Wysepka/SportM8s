@@ -18,9 +18,4 @@ class LoggerService {
 
   void error(dynamic message, [dynamic error, StackTrace? stackTrace]) {
     _logger.e("[WYSPA WORKS] $message", error: error, stackTrace: stackTrace);
-  }
-
-  void wtf(dynamic message, [dynamic error, StackTrace? stackTrace]) {
-    _logger.f("[WYSPA WORKS] $message", error: error, stackTrace: stackTrace);
-  }
-} 
+  }} 

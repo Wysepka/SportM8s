@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:sportm8s/core/state_machine/state_instance_widget_type.dart';
 import 'package:sportm8s/features/map/domain/map_enums.dart';
 import 'package:sportm8s/features/events/presentation/create/map_select_event_position.dart';
 import 'package:sportm8s/features/map/engine/sport_event_engine.dart';
@@ -52,12 +51,6 @@ class StateInstanceMapCreateEventSelectPoint extends StateInstance{
   void onExited(BuildContext context) {
     mapSideViewController.setMapScreenType(MapScreenType.MapSideView);
   }
-
-  final StateInstanceWidgetType _stateInstanceWidgetType = StateInstanceWidgetType.None;
-
-  @override
-  StateInstanceWidgetType get stateInstanceWidgetType => _stateInstanceWidgetType;
-
 
   void goToNextState(BuildContext context){
     stateMachineResolver.goToState(StateInstanceMapCreateEventScreen , context);

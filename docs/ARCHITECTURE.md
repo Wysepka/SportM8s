@@ -100,7 +100,6 @@ A classic **State pattern / graph FSM**, implemented by hand.
   `pushStateRoute(…, returnTo:)` pushes the state's screen and keeps the machine in sync with the
   `Navigator`: however the route is popped (AppBar, system back, code), the machine returns to
   `returnTo` if that state is still current.
-  `StateInstanceWidgetType` (same folder) describes how many widgets a state pushes.
 - **`state_machine_resolver.dart`** — `StateMachineResolver` tracks `currentState`, exposes
   `goToState(Type, context)`, `enterDefaultState()`, `isCurrentStateActive(Type)`.
 - **`state_machine_map_resolver.dart`** — concrete resolver. `init()` instantiates the five map
@@ -293,7 +292,7 @@ In-place updates of one event reach its widgets through `MapEventData.registerTo
 - **`theme/sportm8s_theme.dart`** — `SportM8sColors` brand palette (navy `primary #0F1C2E`, surface
   `#18283A`, sport-orange `accent #FF8C1A`, state colors, M3 surface hierarchy). `SportM8sTheme.dark()`
   builds the M3 dark `ThemeData` incl. component themes (navigation bar, bottom sheet, dialog, chip, …).
-  App is **dark-only**. `theme/text_styles.dart` — event-widget `TextStyle` extensions.
+  App is **dark-only**.
 - **`theme/sportm8s_tokens.dart`** — `SportM8sRadius` and `SportM8sMotion`. Use these instead of
   literal radii, durations and curves. Everything is rounded; there are no sharp corners.
 - **`animations/`** — `FadeSlideIn` (+ `.staggered` for lists), `PressableScale` (tappable cards and

@@ -151,13 +151,6 @@ class LocationUtility {
   static String _titleCase(String s) =>
       s.isEmpty ? s : s[0].toUpperCase() + s.substring(1).toLowerCase();
 
-  /// Example: generate N random points in Poland
-  static List<LatLng> sampleInPoland(int n, {int? seed}) {
-    final rng = (seed == null) ? Random() : Random(seed);
-    final bbox = _euBBoxes['PL']!;
-    return List<LatLng>.generate(n, (_) => bbox.randomPoint(rng));
-  }
-
   static String getDistanceKmText(LatLng a, LatLng b) {
     final double distanceKm = getDistanceKm(a, b);
 

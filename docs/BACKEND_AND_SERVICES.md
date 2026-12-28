@@ -43,9 +43,7 @@ How the Flutter app talks to the outside world. For the widgets that consume thi
 - **`request(HttpMethod method, String endpoint, {body, query})` → `Future<ApiResult<ApiPayload>>`**
   — sends an authenticated request to `/api/<endpoint>`, 10 s timeout, removes the envelope.
   **Never throws**: missing user, timeout, socket/TLS/client errors and bad JSON all come back as
-  `ErrorResult` with an `ApiErrorCodes` value.
-- Legacy throwing API: `post`, `patch`, `getDynamicMap` (throw `HttpException` on failure). Only
-  `UserApi.resetAllAgreements` still uses one (`post`), and nothing calls that. Don't use them.
+  `ErrorResult` with an `ApiErrorCodes` value. It is the client's only request method.
 
 ### Result types
 - **`api_result.dart`** — sealed `ApiResult<T>` (`success`, `statusCode`):
@@ -86,14 +84,14 @@ All methods return `ApiResult` except `fetchUpdate`.
 - `addSportEvent`, `joinSportEvent`, `leaveSportEvent`, `deleteSportEvent`, `updateMapEventData`,
   `removeParticipantFromEvent` → `ApiResult<bool>`
 - `getMapEventParticipantsDisplayNames` → `ApiResult<ListResponse<UserDisplayNameIDDTO>>`
-- `getIsCurrentUserEventCreator(eventID)` — kept, but the app now compares `event.creatorID`
-  with `currentUserProvider` locally instead.
+- There is no server-side creator check: the app compares `event.creatorID` with
+  `currentUserProvider` locally.
 
 ### `UserApi` (`features/user/data/user_api.dart`, `userApiProvider`)
 - `getUserID()` → `ApiResult<String>` — use `currentUserProvider` instead of calling it directly.
 - `updateUserData(user, client, token)` — called by `AuthConnectionApi` for a new user.
 - Agreements: `checkAgreementStatus(name)`, `updateAgreement(…)` → `ApiResult<bool>`. Use
-  `pendingAggreementsProvider` instead of calling them directly. (`resetAllAgreements` is unused.)
+  `pendingAggreementsProvider` instead of calling them directly.
 - Profile: `getProfileDisplayParam(type)` → `ApiResult<String>`, `setProfileDisplayParam(value, type)` →
   `ApiResult<bool>`, one request per field. Use `userProfileProvider` to load and save.
 - Pictures: `getUserProfileURL`, `getOtherUserProfileURL(userID)` → plain `String`, empty when there is
@@ -119,10 +117,9 @@ Both keep only flags, keyed by Firebase uid, and never call the server. The flag
 | PATCH  | `SportMap/updateSportEvent` | edit event |
 | PATCH  | `SportMap/removeParticipantFromEvent` | creator removes a participant |
 | DELETE | `SportMap/deleteSportEvent/{eventID}` | delete event |
-| GET    | `SportMap/{eventID}/isCurrentUserEventCreator` | (unused by UI now) |
 | POST   | `User/getUsersDisplayName` | participant display names |
 | GET    | `User/getUserID` | `currentUserProvider` |
-| PATCH  | `User/agreements` · GET `user/agreement/{name}` · POST `User/agreementsReset` (unused) | agreements |
+| PATCH  | `User/agreements` · GET `user/agreement/{name}` | agreements |
 | GET    | `User/profileUrl`, `User/userAvatarUrl/{userID}`, `User/profileName`, `User/profileSurname`, `User/profileDisplayName` | profile reads |
 | PATCH  | `User/setProfileDisplayParam/{type}` | profile writes |
 
