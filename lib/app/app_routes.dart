@@ -6,6 +6,7 @@ import 'package:sportm8s/features/auth/presentation/screens/email_verified_scree
 import 'package:sportm8s/features/auth/presentation/screens/email_verify_screen.dart';
 import 'package:sportm8s/features/auth/presentation/screens/login_screen.dart';
 import 'package:sportm8s/features/auth/presentation/screens/password_reset_success_screen.dart';
+import 'package:sportm8s/features/credits/presentation/credits_screen.dart';
 import 'package:sportm8s/features/home/presentation/home_screen.dart';
 import 'package:sportm8s/features/user/presentation/change_display_profile_screen.dart';
 
@@ -20,4 +21,5 @@ final Map<String, WidgetBuilder> appRoutes = {
   '/email-verify': (context) => const EmailVerifyScreen(),
   '/email-verified': (context) => const EmailVerifiedScreen(),
   '/password-reset': (context) => const PasswordResetSuccessScreen(),
+  '/credits': (context) => const CreditsScreen(),
 };

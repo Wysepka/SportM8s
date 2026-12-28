@@ -17,13 +17,8 @@ import 'package:vector_graphics/vector_graphics.dart' as _vg;
 class $AssetsIconsGen {
   const $AssetsIconsGen();
 
-  /// Directory path: assets/icons/events
-  $AssetsIconsEventsGen get events => const $AssetsIconsEventsGen();
-
-  /// Directory path: assets/icons/sport_icons_fixed_transparent_v2
-  $AssetsIconsSportIconsFixedTransparentV2Gen
-      get sportIconsFixedTransparentV2 =>
-          const $AssetsIconsSportIconsFixedTransparentV2Gen();
+  /// Directory path: assets/icons/svg
+  $AssetsIconsSvgGen get svg => const $AssetsIconsSvgGen();
 }
 
 class $AssetsIllustrationsGen {
@@ -109,144 +104,110 @@ class $AssetsTextGen {
       ];
 }
 
-class $AssetsIconsEventsGen {
-  const $AssetsIconsEventsGen();
+class $AssetsIconsSvgGen {
+  const $AssetsIconsSvgGen();
 
-  /// File path: assets/icons/events/Icons_Calendar.png
-  AssetGenImage get iconsCalendar =>
-      const AssetGenImage('assets/icons/events/Icons_Calendar.png');
+  /// Directory path: assets/icons/svg/events
+  $AssetsIconsSvgEventsGen get events => const $AssetsIconsSvgEventsGen();
 
-  /// File path: assets/icons/events/Icons_EventClock.png
-  AssetGenImage get iconsEventClock =>
-      const AssetGenImage('assets/icons/events/Icons_EventClock.png');
+  /// Directory path: assets/icons/svg/sport_icons
+  $AssetsIconsSvgSportIconsGen get sportIcons =>
+      const $AssetsIconsSvgSportIconsGen();
+}
 
-  /// File path: assets/icons/events/Icons_EventDescription.png
-  AssetGenImage get iconsEventDescription =>
-      const AssetGenImage('assets/icons/events/Icons_EventDescription.png');
+class $AssetsIconsSvgEventsGen {
+  const $AssetsIconsSvgEventsGen();
 
-  /// File path: assets/icons/events/Icons_EventName.png
-  AssetGenImage get iconsEventName =>
-      const AssetGenImage('assets/icons/events/Icons_EventName.png');
+  /// File path: assets/icons/svg/events/Icon_Calendar.svg
+  SvgGenImage get iconCalendar =>
+      const SvgGenImage('assets/icons/svg/events/Icon_Calendar.svg');
 
-  /// File path: assets/icons/events/Icons_SportPeople.png
-  AssetGenImage get iconsSportPeople =>
-      const AssetGenImage('assets/icons/events/Icons_SportPeople.png');
+  /// File path: assets/icons/svg/events/Icon_EventClock.svg
+  SvgGenImage get iconEventClock =>
+      const SvgGenImage('assets/icons/svg/events/Icon_EventClock.svg');
+
+  /// File path: assets/icons/svg/events/Icon_EventDescription.svg
+  SvgGenImage get iconEventDescription =>
+      const SvgGenImage('assets/icons/svg/events/Icon_EventDescription.svg');
+
+  /// File path: assets/icons/svg/events/Icon_EventName.svg
+  SvgGenImage get iconEventName =>
+      const SvgGenImage('assets/icons/svg/events/Icon_EventName.svg');
+
+  /// File path: assets/icons/svg/events/Icon_SportPeople.svg
+  SvgGenImage get iconSportPeople =>
+      const SvgGenImage('assets/icons/svg/events/Icon_SportPeople.svg');
 
   /// List of all assets
-  List<AssetGenImage> get values => [
-        iconsCalendar,
-        iconsEventClock,
-        iconsEventDescription,
-        iconsEventName,
-        iconsSportPeople
+  List<SvgGenImage> get values => [
+        iconCalendar,
+        iconEventClock,
+        iconEventDescription,
+        iconEventName,
+        iconSportPeople
       ];
 }
 
-class $AssetsIconsSportIconsFixedTransparentV2Gen {
-  const $AssetsIconsSportIconsFixedTransparentV2Gen();
+class $AssetsIconsSvgSportIconsGen {
+  const $AssetsIconsSvgSportIconsGen();
 
-  /// File path: assets/icons/sport_icons_fixed_transparent_v2/Icon_Badminton.png
-  AssetGenImage get iconBadminton => const AssetGenImage(
-      'assets/icons/sport_icons_fixed_transparent_v2/Icon_Badminton.png');
+  /// File path: assets/icons/svg/sport_icons/Icon_Basketball.svg
+  SvgGenImage get iconBasketball =>
+      const SvgGenImage('assets/icons/svg/sport_icons/Icon_Basketball.svg');
 
-  /// File path: assets/icons/sport_icons_fixed_transparent_v2/Icon_Baseball.png
-  AssetGenImage get iconBaseball => const AssetGenImage(
-      'assets/icons/sport_icons_fixed_transparent_v2/Icon_Baseball.png');
+  /// File path: assets/icons/svg/sport_icons/Icon_Cycling.svg
+  SvgGenImage get iconCycling =>
+      const SvgGenImage('assets/icons/svg/sport_icons/Icon_Cycling.svg');
 
-  /// File path: assets/icons/sport_icons_fixed_transparent_v2/Icon_Basketball.png
-  AssetGenImage get iconBasketball => const AssetGenImage(
-      'assets/icons/sport_icons_fixed_transparent_v2/Icon_Basketball.png');
+  /// File path: assets/icons/svg/sport_icons/Icon_Running.svg
+  SvgGenImage get iconRunning =>
+      const SvgGenImage('assets/icons/svg/sport_icons/Icon_Running.svg');
 
-  /// File path: assets/icons/sport_icons_fixed_transparent_v2/Icon_Billard.png
-  AssetGenImage get iconBillard => const AssetGenImage(
-      'assets/icons/sport_icons_fixed_transparent_v2/Icon_Billard.png');
+  /// File path: assets/icons/svg/sport_icons/Icon_Soccer.svg
+  SvgGenImage get iconSoccer =>
+      const SvgGenImage('assets/icons/svg/sport_icons/Icon_Soccer.svg');
 
-  /// File path: assets/icons/sport_icons_fixed_transparent_v2/Icon_Bowling.png
-  AssetGenImage get iconBowling => const AssetGenImage(
-      'assets/icons/sport_icons_fixed_transparent_v2/Icon_Bowling.png');
+  /// File path: assets/icons/svg/sport_icons/Icon_Sport_Climbing_Bouldering.svg
+  SvgGenImage get iconSportClimbingBouldering => const SvgGenImage(
+      'assets/icons/svg/sport_icons/Icon_Sport_Climbing_Bouldering.svg');
 
-  /// File path: assets/icons/sport_icons_fixed_transparent_v2/Icon_Cycling.png
-  AssetGenImage get iconCycling => const AssetGenImage(
-      'assets/icons/sport_icons_fixed_transparent_v2/Icon_Cycling.png');
+  /// File path: assets/icons/svg/sport_icons/Icon_Sport_Climbing_Leading.svg
+  SvgGenImage get iconSportClimbingLeading => const SvgGenImage(
+      'assets/icons/svg/sport_icons/Icon_Sport_Climbing_Leading.svg');
 
-  /// File path: assets/icons/sport_icons_fixed_transparent_v2/Icon_Golf.png
-  AssetGenImage get iconGolf => const AssetGenImage(
-      'assets/icons/sport_icons_fixed_transparent_v2/Icon_Golf.png');
+  /// File path: assets/icons/svg/sport_icons/Icon_Sport_Climbing_TopRope.svg
+  SvgGenImage get iconSportClimbingTopRope => const SvgGenImage(
+      'assets/icons/svg/sport_icons/Icon_Sport_Climbing_TopRope.svg');
 
-  /// File path: assets/icons/sport_icons_fixed_transparent_v2/Icon_Gym.png
-  AssetGenImage get iconGym => const AssetGenImage(
-      'assets/icons/sport_icons_fixed_transparent_v2/Icon_Gym.png');
+  /// File path: assets/icons/svg/sport_icons/Icon_Sport_Skiing_CrossCountry.svg
+  SvgGenImage get iconSportSkiingCrossCountry => const SvgGenImage(
+      'assets/icons/svg/sport_icons/Icon_Sport_Skiing_CrossCountry.svg');
 
-  /// File path: assets/icons/sport_icons_fixed_transparent_v2/Icon_PingPong.png
-  AssetGenImage get iconPingPong => const AssetGenImage(
-      'assets/icons/sport_icons_fixed_transparent_v2/Icon_PingPong.png');
+  /// File path: assets/icons/svg/sport_icons/Icon_Sports.svg
+  SvgGenImage get iconSports =>
+      const SvgGenImage('assets/icons/svg/sport_icons/Icon_Sports.svg');
 
-  /// File path: assets/icons/sport_icons_fixed_transparent_v2/Icon_Rugby.png
-  AssetGenImage get iconRugby => const AssetGenImage(
-      'assets/icons/sport_icons_fixed_transparent_v2/Icon_Rugby.png');
+  /// File path: assets/icons/svg/sport_icons/Icon_Tennis.svg
+  SvgGenImage get iconTennis =>
+      const SvgGenImage('assets/icons/svg/sport_icons/Icon_Tennis.svg');
 
-  /// File path: assets/icons/sport_icons_fixed_transparent_v2/Icon_Running.png
-  AssetGenImage get iconRunning => const AssetGenImage(
-      'assets/icons/sport_icons_fixed_transparent_v2/Icon_Running.png');
-
-  /// File path: assets/icons/sport_icons_fixed_transparent_v2/Icon_Soccer.png
-  AssetGenImage get iconSoccer => const AssetGenImage(
-      'assets/icons/sport_icons_fixed_transparent_v2/Icon_Soccer.png');
-
-  /// File path: assets/icons/sport_icons_fixed_transparent_v2/Icon_Sport_Climbing_Bouldering.png
-  AssetGenImage get iconSportClimbingBouldering => const AssetGenImage(
-      'assets/icons/sport_icons_fixed_transparent_v2/Icon_Sport_Climbing_Bouldering.png');
-
-  /// File path: assets/icons/sport_icons_fixed_transparent_v2/Icon_Sport_Climbing_Leading.png
-  AssetGenImage get iconSportClimbingLeading => const AssetGenImage(
-      'assets/icons/sport_icons_fixed_transparent_v2/Icon_Sport_Climbing_Leading.png');
-
-  /// File path: assets/icons/sport_icons_fixed_transparent_v2/Icon_Sport_Climbing_TopRope.png
-  AssetGenImage get iconSportClimbingTopRope => const AssetGenImage(
-      'assets/icons/sport_icons_fixed_transparent_v2/Icon_Sport_Climbing_TopRope.png');
-
-  /// File path: assets/icons/sport_icons_fixed_transparent_v2/Icon_Sport_Other.png
-  AssetGenImage get iconSportOther => const AssetGenImage(
-      'assets/icons/sport_icons_fixed_transparent_v2/Icon_Sport_Other.png');
-
-  /// File path: assets/icons/sport_icons_fixed_transparent_v2/Icon_Sport_Skiing_CrossCountry.png
-  AssetGenImage get iconSportSkiingCrossCountry => const AssetGenImage(
-      'assets/icons/sport_icons_fixed_transparent_v2/Icon_Sport_Skiing_CrossCountry.png');
-
-  /// File path: assets/icons/sport_icons_fixed_transparent_v2/Icon_Sports.png
-  AssetGenImage get iconSports => const AssetGenImage(
-      'assets/icons/sport_icons_fixed_transparent_v2/Icon_Sports.png');
-
-  /// File path: assets/icons/sport_icons_fixed_transparent_v2/Icon_Tennis.png
-  AssetGenImage get iconTennis => const AssetGenImage(
-      'assets/icons/sport_icons_fixed_transparent_v2/Icon_Tennis.png');
-
-  /// File path: assets/icons/sport_icons_fixed_transparent_v2/Icon_Voleyball.png
-  AssetGenImage get iconVoleyball => const AssetGenImage(
-      'assets/icons/sport_icons_fixed_transparent_v2/Icon_Voleyball.png');
+  /// File path: assets/icons/svg/sport_icons/Icon_Volleyball.svg
+  SvgGenImage get iconVolleyball =>
+      const SvgGenImage('assets/icons/svg/sport_icons/Icon_Volleyball.svg');
 
   /// List of all assets
-  List<AssetGenImage> get values => [
-        iconBadminton,
-        iconBaseball,
+  List<SvgGenImage> get values => [
         iconBasketball,
-        iconBillard,
-        iconBowling,
         iconCycling,
-        iconGolf,
-        iconGym,
-        iconPingPong,
-        iconRugby,
         iconRunning,
         iconSoccer,
         iconSportClimbingBouldering,
         iconSportClimbingLeading,
         iconSportClimbingTopRope,
-        iconSportOther,
         iconSportSkiingCrossCountry,
         iconSports,
         iconTennis,
-        iconVoleyball
+        iconVolleyball
       ];
 }
 

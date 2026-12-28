@@ -57,6 +57,7 @@ dependencies:
   geocoding: ^4.0.0
   flutter_bloc: ^9.1.1
   flutter_svg: ^2.2.0
+  url_launcher: ^6.3.1
 
 dev_dependencies:
   flutter_test:
@@ -117,8 +118,8 @@ flutter:
 
   assets:
     - assets/text/
-    - assets/icons/sport_icons_fixed_transparent_v2/
-    - assets/icons/events/
+    - assets/icons/svg/sport_icons/
+    - assets/icons/svg/events/
     - assets/splash/
     - assets/logos/
     - assets/illustrations/

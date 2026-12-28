@@ -72,26 +72,10 @@
  60. Add overlay screen when backend request sending/receiving in Create/Join screens
  61. Add confirmation popup when deleting event
  62. check if exiting some pop view before backend result comes back breaks anything
- 63. Add credits screen
+ 63. DONED Add credits screen
  64. Check loading overlay when requesting patch/post in Map[Action]Screen
  65. Add MapIcon opacity 50% on past events and text overlay signalling that event is over
  66. English localized strings in polish language version
  67. Analyze and implement a Animations in UI elements
 
 1. DONED Clone repository on Laptop and check whats missing and poppin
-
-CREDITS
-1. https://unblast.com/12-free-sport-icons-ai-sketch ai icons give credtis
-2. https://www.flaticon.com/free-icon/run_4357645?term=running&page=1&position=10&origin=search&related_id=4357645
-3. https://www.flaticon.com/free-icon/cycling_3601647?term=cycling&page=1&position=10&origin=search&related_id=3601647
-4. https://www.flaticon.com/free-icon/balls-sports_5540420?term=sport&page=1&position=19&origin=search&related_id=
-5. https://www.flaticon.com/free-icon/group_921347?term=sport+people&page=1&position=7&origin=search&related_id=921347
-6. https://www.flaticon.com/free-icon/calendar_10691802?term=event&page=1&position=52&origin=search&related_id=10691802
-7. https://www.flaticon.com/free-icon/event_9983554?term=event+name&page=1&position=12&origin=search&related_id=9983554
-8. https://www.flaticon.com/free-icon/event_1636027?term=event+description&page=1&position=3&origin=search&related_id=1636027
-9. https://www.flaticon.com/free-icon/clock_2838590?term=hour&page=2&position=66&origin=search&related_id=2838590
-10. https://www.flaticon.com/free-icon/climbing-wall_3604260
-11. https://www.flaticon.com/free-icon/climb_2808276
-12. https://www.flaticon.com/free-icon/climbing_12258381?term=climbing&page=3&position=14&origin=search&related_id=12258381
-13. https://www.flaticon.com/free-icon/cross-country-skiing_15367063?term=cross+country+skiing&page=1&position=3&origin=search&related_id=15367063
-14. https://www.flaticon.com/free-icon/balls-sports_5540420?term=sport&page=1&position=21&origin=search&related_id=5540420

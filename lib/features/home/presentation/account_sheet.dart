@@ -7,7 +7,7 @@ import 'package:sportm8s/features/auth/presentation/sign_out_flow.dart';
 import 'package:sportm8s/shared/animations/pressable_scale.dart';
 
 /// Round avatar of the signed-in user for the AppBar. Tapping it opens the
-/// account sheet (who is signed in, edit profile, sign out).
+/// account sheet (who is signed in, edit profile, credits, sign out).
 class AccountAvatarButton extends StatelessWidget {
   final VoidCallback onEditProfile;
 
@@ -80,6 +80,12 @@ void _showAccountSheet(BuildContext context, User? user, VoidCallback onEditProf
                 Navigator.of(sheetContext).pop();
                 onEditProfile();
               },
+            ),
+            ListTile(
+              leading: const Icon(Icons.info_outline),
+              title: Text(l10n?.credits_Title ?? 'Credits & licenses'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(sheetContext).popAndPushNamed('/credits'),
             ),
             ListTile(
               leading: Icon(Icons.logout, color: theme.colorScheme.error),

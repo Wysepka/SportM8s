@@ -11,7 +11,7 @@ sportm8s/
 ├── test/                     # features/ (widget + unit tests per feature), widget_test.dart (failing default scaffold)
 ├── docs/                     # this documentation (ARCHITECTURE, CODE_MAP, BACKEND_AND_SERVICES)
 ├── l10n/                     # app_en.arb (template) + app_pl.arb
-├── assets/                   # icons (sport_icons_fixed*, events), illustrations (SVG), logos, splash, text (legal HTML)
+├── assets/                   # icons/svg (sport_icons, events), illustrations (SVG), logos, splash, text (legal HTML)
 ├── android/ ios/ web/ macos/ linux/ windows/   # platform runners
 ├── backend/                  # PLACEHOLDER only — 1-byte files (intended ASP.NET Core + Azure)
 ├── src/                      # empty folder
@@ -136,7 +136,12 @@ lib/
     │       ├── map_side_view_controller.dart, map_view_initializer.dart (MapViewDataContainer), map_animations.dart
     │       ├── markers/                   # map_icon (MapIcon: label + badge + pointer), map_icon_controller
     │       └── panels/                    # map_view_bottom_panel ("Create event" pill, + controller),
-    │                                      #   map_location_pin_widget ("my location" button)
+    │                                      #   map_location_pin_widget ("my location" button),
+    │                                      #   map_attribution_label (map copyright, opens credits)
+    │
+    ├── credits/
+    │   ├── domain/                        # credit_links (CreditLinks)
+    │   └── presentation/                  # credits_screen (support link, map, package licenses)
     │
     ├── calendar/
     │   ├── bloc/                          # CalendarQueryContainerBloc / Event / State (the only Bloc)
@@ -158,6 +163,7 @@ test/
     ├── aggreements/aggreements_screen_test.dart
     ├── auth/auth_screens_test.dart                  # all auth screens, validators, ProfileStorage flags
     ├── calendar/calendar_screen_test.dart           # CalendarSections, CalendarEventQuery, CalendarScreen
+    ├── credits/credits_screen_test.dart             # CreditsScreen, MapAttributionLabel, sport / event icons
     └── user/profile_screen_test.dart
 ```
 
@@ -217,6 +223,7 @@ Enum value names are part of the wire format (sent via `.name`), so they stay Up
 | Change the calendar's sections / grouping | `lib/features/calendar/domain/calendar_sections.dart` |
 | Change the bottom navigation / tabs | `lib/features/home/presentation/home_screen.dart` |
 | Change the account sheet | `lib/features/home/presentation/account_sheet.dart` |
+| Change the support link / map credit links | `lib/features/credits/domain/credit_links.dart` |
 | Change colors / theme | `lib/shared/theme/sportm8s_theme.dart` |
 | Change corner radii / animation timing | `lib/shared/theme/sportm8s_tokens.dart` |
 | Add a translated string | `l10n/app_en.arb` **and** `l10n/app_pl.arb` |

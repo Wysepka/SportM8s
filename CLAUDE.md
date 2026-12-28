@@ -58,7 +58,7 @@ fvm flutter analyze                        # uses analysis_options.yaml (flutter
 fvm flutter test test/features
 ```
 
-Tests cover agreements, auth, calendar and profile (`test/features/`); the map, the engine and the
+Tests cover agreements, auth, calendar, credits and profile (`test/features/`); the map, the engine and the
 event forms have none yet. `test/widget_test.dart` is the default counter scaffold and **always
 fails**, so run `test/features`, not the whole folder.
 
@@ -70,7 +70,7 @@ fails**, so run `test/features`, not the whole folder.
 - **Networking:** `http` (via `IOClient`), wrapped by `ApiClient` (`lib/core/network/api_client.dart`)
 - **State:** `flutter_riverpod` (DI, auth stream, current user, profile, agreements, location) **and** `flutter_bloc` (calendar filters only) **and** a hand-rolled state machine + many `ChangeNotifier` controllers
 - **Storage:** `shared_preferences` (agreement + profile flags, per account)
-- **Other:** `flutter_svg` (illustrations), `flutter_html` (legal docs), `app_links` (deep links), `logger`, `uuid`, `intl`
+- **Other:** `flutter_svg` (illustrations), `flutter_html` (legal docs), `app_links` (deep links), `url_launcher` (external links), `logger`, `uuid`, `intl`
 
 ## `lib/` layout (feature-first, reorganized 2026-12-06)
 
@@ -89,6 +89,7 @@ lib/
     ├── events/        MapEventData + EventsApi + preview sheet + create/edit/join event UI
     ├── map/           map view, marker engine (poll + collision), map state machine
     ├── calendar/      calendar screen, filter bloc, query filter, sections
+    ├── credits/       credits & licenses screen (map data, packages, support link)
     └── home/          HomeScreen (bottom NavigationBar: Map/Calendar/Profile) + account sheet
 ```
 
