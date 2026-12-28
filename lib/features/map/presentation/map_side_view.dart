@@ -18,6 +18,7 @@ import 'package:sportm8s/features/map/presentation/map_side_view_controller.dart
 import 'package:sportm8s/features/events/domain/map_event_data.dart';
 import 'package:sportm8s/features/map/domain/map_marker_rect.dart';
 import 'package:sportm8s/features/map/domain/osm_marker_data_callbacks.dart';
+import 'package:sportm8s/features/map/presentation/panels/map_attribution_label.dart';
 import 'package:sportm8s/features/map/presentation/panels/map_location_pin_widget.dart';
 import 'package:sportm8s/features/map/presentation/panels/map_view_bottom_panel.dart';
 import 'package:sportm8s/features/map/presentation/panels/map_view_bottom_panel_controller.dart';
@@ -256,6 +257,8 @@ class _MapSideView extends State<MapSideView> with TickerProviderStateMixin{
                   SafeArea(child: MarkerLayer(markers: _getMarkers()))
                 ]
             ),
+
+            const MapAttributionLabel(),
 
             MapViewBottomPanel(_bottomPanelController, _onCreateEventTap),
 

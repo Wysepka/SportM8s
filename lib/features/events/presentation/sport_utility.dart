@@ -74,44 +74,22 @@ class SportEventUtils {
     }
   }
 
-  static Image getTransparentIconBasedOnSportEventType(SportEventType type , double width, double height) {
-    switch (type) {
-      case SportEventType.Soccer:
-        return Image.asset(Assets.icons.sportIconsFixedTransparentV2.iconSoccer.path , width: width , height: height);
-
-      case SportEventType.Basketball:
-        return Image.asset(Assets.icons.sportIconsFixedTransparentV2.iconBasketball.path, width: width , height: height);
-
-      case SportEventType.Tennis:
-        return Image.asset(Assets.icons.sportIconsFixedTransparentV2.iconTennis.path, width: width , height: height);
-
-      case SportEventType.Volleyball:
-        return Image.asset(Assets.icons.sportIconsFixedTransparentV2.iconVoleyball.path, width: width , height: height);
-
-      case SportEventType.Running:
-        return Image.asset(Assets.icons.sportIconsFixedTransparentV2.iconRunning.path, width: width , height: height);
-
-      case SportEventType.Cycling:
-        return Image.asset(Assets.icons.sportIconsFixedTransparentV2.iconCycling.path, width: width , height: height);
-
-      case SportEventType.ClimbingBouldering:
-        return Image.asset(Assets.icons.sportIconsFixedTransparentV2.iconSportClimbingBouldering.path , width: width, height: height,);
-
-      case SportEventType.ClimbingLeading:
-        return Image.asset(Assets.icons.sportIconsFixedTransparentV2.iconSportClimbingLeading.path , width: width, height: height,);
-
-      case SportEventType.ClimbingTopRope:
-        return Image.asset(Assets.icons.sportIconsFixedTransparentV2.iconSportClimbingTopRope.path , width: width, height: height,);
-
-      case SportEventType.CrossCountrySkiing:
-        return Image.asset(Assets.icons.sportIconsFixedTransparentV2.iconSportSkiingCrossCountry.path , width: width, height: height,);
-
-      case SportEventType.Other:
-        return Image.asset(Assets.icons.sportIconsFixedTransparentV2.iconSportOther.path , width: width, height: height,);
-
-      default:
-        return Image.asset(Assets.icons.sportIconsFixedTransparentV2.iconSports.path, width: width , height: height);
-    }
+  static Widget getTransparentIconBasedOnSportEventType(SportEventType type , double width, double height) {
+    final icons = Assets.icons.svg.sportIcons;
+    final icon = switch (type) {
+      SportEventType.Soccer => icons.iconSoccer,
+      SportEventType.Basketball => icons.iconBasketball,
+      SportEventType.Tennis => icons.iconTennis,
+      SportEventType.Volleyball => icons.iconVolleyball,
+      SportEventType.Running => icons.iconRunning,
+      SportEventType.Cycling => icons.iconCycling,
+      SportEventType.ClimbingBouldering => icons.iconSportClimbingBouldering,
+      SportEventType.ClimbingLeading => icons.iconSportClimbingLeading,
+      SportEventType.ClimbingTopRope => icons.iconSportClimbingTopRope,
+      SportEventType.CrossCountrySkiing => icons.iconSportSkiingCrossCountry,
+      SportEventType.Other || SportEventType.Invalid => icons.iconSports,
+    };
+    return icon.svg(width: width, height: height);
   }
 
   static String getSportNameLocalisedBasedOnSportEventType(SportEventType sportEventType){

@@ -137,7 +137,9 @@ The event preview sheet (§4) is **not** a state: it is shown before the Join / 
     is rebuilt on every switch, but polling keeps running on the other tabs, and the map keeps its
     style, position and zoom.
 - **`account_sheet.dart`** — `AccountAvatarButton` in the AppBar; opens a bottom sheet with the
-  signed-in account, "edit profile" (switches to the Profile tab) and **Sign out**.
+  signed-in account, "edit profile" (switches to the Profile tab), "Credits & licenses" (route
+  `/credits`, `features/credits/`) and **Sign out**. The map's copyright label
+  (`map_attribution_label.dart`) opens the same credits screen.
 
 ### Map view (`features/map/presentation/`)
 - **`map_side_view.dart`** — the heart. `MapSideView` (Stateful + `TickerProviderStateMixin`) hosts

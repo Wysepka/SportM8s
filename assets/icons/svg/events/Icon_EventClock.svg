@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<circle cx="64" cy="64" r="56" fill="#22B8A6" stroke="#14233A" stroke-width="4"/>
+<circle cx="64" cy="64" r="45" fill="#F7F9FC" stroke="#14233A" stroke-width="4"/>
+<path d="M101 64L106 64" fill="none" stroke="#14233A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M98.6 84L100.4 85" fill="none" stroke="#C9D3E0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M84 98.6L85 100.4" fill="none" stroke="#C9D3E0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M64 101L64 106" fill="none" stroke="#14233A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M44 98.6L43 100.4" fill="none" stroke="#C9D3E0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29.4 84L27.6 85" fill="none" stroke="#C9D3E0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M27 64L22 64" fill="none" stroke="#14233A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29.4 44L27.6 43" fill="none" stroke="#C9D3E0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M44 29.4L43 27.6" fill="none" stroke="#C9D3E0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M64 27L64 22" fill="none" stroke="#14233A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M84 29.4L85 27.6" fill="none" stroke="#C9D3E0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M98.6 44L100.4 43" fill="none" stroke="#C9D3E0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M64 64L46 47" fill="none" stroke="#14233A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M64 64L86 42" fill="none" stroke="#FF8C1A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="64" cy="64" r="6" fill="#FFC93C" stroke="#14233A" stroke-width="3.5"/>
+</svg>

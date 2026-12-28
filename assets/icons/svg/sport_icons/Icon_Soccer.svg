@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<defs><clipPath id="b1"><circle cx="64" cy="64" r="56"/>
+</clipPath></defs>
+<g clip-path="url(#b1)"><circle cx="64" cy="64" r="56" fill="#F7F9FC"/>
+<path d="M64 84L45 70.2L52.2 47.8L75.8 47.8L83 70.2z" fill="#14233A" stroke="#14233A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M64 84L64 100" fill="none" stroke="#14233A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M64 100L49 107.5L48.5 126.1L79.5 126.1L79 107.5z" fill="#14233A" stroke="#14233A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M49 107.5L27.3 91.7" fill="none" stroke="#14233A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M45 70.2L29.8 75.1" fill="none" stroke="#14233A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29.8 75.1L18 63.2L0.2 68.5L9.7 97.9L27.3 91.7z" fill="#14233A" stroke="#14233A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M18 63.2L26.3 37.6" fill="none" stroke="#14233A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52.2 47.8L42.8 34.9" fill="none" stroke="#14233A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M42.8 34.9L50.6 20L40 4.7L15 22.9L26.3 37.6z" fill="#14233A" stroke="#14233A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M50.6 20L77.4 20" fill="none" stroke="#14233A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M75.8 47.8L85.2 34.9" fill="none" stroke="#14233A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M85.2 34.9L101.7 37.6L113 22.9L88 4.7L77.4 20z" fill="#14233A" stroke="#14233A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M101.7 37.6L110 63.2" fill="none" stroke="#14233A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M83 70.2L98.2 75.1" fill="none" stroke="#14233A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M98.2 75.1L100.7 91.7L118.3 97.9L127.8 68.5L110 63.2z" fill="#14233A" stroke="#14233A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M100.7 91.7L79 107.5" fill="none" stroke="#14233A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M106 10Q116 96 12 106L20 130 130 130 130 10z" fill="#14233A" fill-opacity="0.14"/>
+</g>
+<circle cx="64" cy="64" r="56" fill="none" stroke="#14233A" stroke-width="4"/>
+</svg>
